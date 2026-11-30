@@ -25,7 +25,7 @@ function decapModules() {
 }
 
 test("CMS URL overrides legacy href; current navigation output is preserved", () => {
-  assert.deepEqual(settings.nav.map(resolveHref), ["/", "/events", "/community", "/partners"]);
+  assert.deepEqual(settings.nav.map(resolveHref), ["/", "/events", "/community", "/partners", "/insights"]);
   assert.equal(resolveHref({ label: "Community", type: "community", href: "/community", url: "/partners" }), "/partners");
   assert.equal(resolveHref({ label: "Legacy", href: "/community", url: "" }), "/community");
   assert.equal(resolveHref({ label: "Events", type: "events" }), "/events");
