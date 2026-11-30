@@ -7,6 +7,7 @@ const responseHeaders = {
   "Vary": "Origin",
 };
 
+const enquiryNoticeVersion = "enquiry-privacy-v1";
 const consentVersion = "event-updates-v1";
 const consentText = "I agree to receive emails about new Media Collective events and to the processing of my details for this purpose. I can withdraw consent at any time.";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -144,13 +145,15 @@ Deno.serve(async (request) => {
 
   const contact = data.formType === "contact";
   const updates = data.formType === "event-updates";
+  const usesEnquiryNotice = !contact && !updates && data.privacyNoticeVersion === enquiryNoticeVersion;
+  if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   let invitation = false;
   if (contact) {
     if (typeof data.message !== "string" || !data.message.trim() || data.message.length > 5000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
   } else {
     if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
-      !singleLine(data.howEngage, 500) || data.consent !== "Y") return receipt(false);
+      !singleLine(data.howEngage, 500) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
     const choices = data.howEngage.split(", ");
     if (updates) {
       if (data.consentVersion !== consentVersion || typeof data.requestId !== "string" ||
@@ -185,12 +188,13 @@ Deno.serve(async (request) => {
     const email = data.emailAddress.trim().toLowerCase();
     if (updates) return await subscribe(email, data.requestId);
     if (!invitation) {
-      const saved = await rpc("portal_record_staging_website_enquiry", {
+      const saved = await rpc(usesEnquiryNotice ? "portal_record_staging_enquiry_with_notice" : "portal_record_staging_website_enquiry", {
         p_kind: contact ? "contact" : "commercial", p_name: data.fullName.trim(), p_email: email,
         p_message: contact ? data.message.trim() : null,
         p_company: contact ? null : data.companyName.trim(),
         p_event: contact ? null : data.event.trim(),
         p_engagement: contact ? null : data.howEngage,
+        ...(usesEnquiryNotice ? { p_notice_version: enquiryNoticeVersion } : {}),
       }, serviceKey!);
       if (saved !== true) return receipt(false, true);
       await acknowledge(contact ? "contact" : "commercial", email, contact
@@ -200,9 +204,10 @@ Deno.serve(async (request) => {
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const sourceRef = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const saved = await rpc("portal_record_website_invitation", {
+    const saved = await rpc(usesEnquiryNotice ? "portal_record_website_invitation_with_notice" : "portal_record_website_invitation", {
       p_key: key, p_source_ref: sourceRef, p_name: data.fullName.trim(),
       p_company: data.companyName.trim(), p_email: email, p_event: data.event.trim(), p_engagement: data.howEngage,
+      ...(usesEnquiryNotice ? { p_notice_version: enquiryNoticeVersion } : {}),
     }, publishableKey!);
     if (saved !== true) return receipt(false, true);
     await acknowledge("invitation", email, [data.fullName.trim(), data.companyName.trim(), data.event.trim(), data.howEngage]);

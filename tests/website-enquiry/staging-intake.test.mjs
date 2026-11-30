@@ -101,3 +101,31 @@ test("rejected persistence never emails and provider failure preserves a saved r
   assert.equal((await (await unavailable.submit(contact)).json()).success, true);
   assert.equal(unavailable.calls.length, 3);
 });
+
+test("versioned invitation and partnership notices are recorded without marketing consent", async () => {
+  const { consent, ...details } = registration;
+  for (const [howEngage, rpc] of [
+    ["Attend", "portal_record_website_invitation_with_notice"],
+    ["Sponsor", "portal_record_staging_enquiry_with_notice"],
+  ]) {
+    const { submit, calls } = mount();
+    const response = await submit({ ...details, howEngage, privacyNoticeVersion: "enquiry-privacy-v1" });
+    assert.equal((await response.json()).success, true);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].url, project + "/rest/v1/rpc/" + rpc);
+    assert.equal(JSON.parse(calls[1].options.body).p_notice_version, "enquiry-privacy-v1");
+  }
+});
+
+test("an unknown notice or a notice in place of email opt-in cannot create a submission", async () => {
+  const { consent, ...details } = registration;
+  for (const payload of [
+    { ...details, howEngage: "Sponsor", privacyNoticeVersion: "unknown-notice" },
+    { ...details, howEngage: "Receive new event notifications", formType: "event-updates",
+      privacyNoticeVersion: "enquiry-privacy-v1", consentVersion: "event-updates-v1", requestId: crypto.randomUUID() },
+  ]) {
+    const { submit, calls } = mount();
+    assert.equal((await (await submit(payload)).json()).success, false);
+    assert.equal(calls.length, 0);
+  }
+});

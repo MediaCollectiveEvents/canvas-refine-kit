@@ -27,6 +27,12 @@ Reviewed on 30 November 2026 against the website forms, analytics controls and p
 - Preserve historical invitation consent timestamps. Add a neutral receipt timestamp and notice-version evidence for requests collected under legitimate interests. Owner queue ordering, duplicate suppression, CAPTCHA verification and acknowledgement delivery should continue to work. Avoid recording new requests as consent simply because earlier clients required a checkbox.
 - Test both submission paths, rejects and retries using synthetic requests in rehearsal. Verify that an invitation or partnership enquiry creates no event-update subscription. Move the policy wording, forms and service contract to production together after the relevant transfer checks are complete. The draft public table reflects the approved basis for the future release. The live forms still use the earlier consent wording.
 
+## Rehearsal implementation
+
+The staging form sends notice version `enquiry-privacy-v1` for invitations and partnership enquiries. The server accepts that version for enquiry intake and continues to accept the legacy consent payload during rollout. Event updates still require their own affirmative consent. Apply rehearsal migration `202611300058_staging_enquiry_privacy_notice.sql` before deploying the revised rehearsal Edge Function and staging site. The migration uses a neutral receipt time for owner ordering and preserves historical invitation consent timestamps.
+
+The hosted rehearsal test and production implementation remain outstanding. The production interaction uses its own partnership endpoint and schema. The staging migration also depends on the staging commercial enquiry table, so the production release needs a production-specific migration and handler changes.
+
 ## Public provider evidence and account checks
 
 | Provider and use | Published evidence | Account evidence still needed |
