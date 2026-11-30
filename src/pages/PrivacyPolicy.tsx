@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { CookieSettingsButton } from "@/components/shared/CookieConsent";
 import { analyticsConsentPolicy } from "@/lib/analyticsConsentPolicy";
 import { privacySeo } from "@/lib/pageSeo";
-import { isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
+import { enquiryPrivacyNoticeEnabled, isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import ClosingCTA from "@/components/shared/ClosingCTA";
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "framer-motion";
@@ -38,6 +38,8 @@ const PrivacyPolicy = () => {
     cookiesSection.current?.scrollIntoView({ block: "start" });
     cookiesSection.current?.focus({ preventScroll: true });
   }, [hash, key]);
+  const invitationUsesNotice = enquiryPrivacyNoticeEnabled && usesSupabaseEventEnquiries;
+  const partnershipUsesNotice = enquiryPrivacyNoticeEnabled && partnershipEnquiriesEnabled;
   return (
     <div className="min-h-screen bg-background">
       <Seo {...privacySeo()} />
@@ -139,13 +141,17 @@ const PrivacyPolicy = () => {
               </p>
               <ul className="list-disc pl-6 text-muted-foreground font-body space-y-3">
                 <li>
-                  <strong>Consent (Article 6(1)(a)):</strong> When you explicitly consent to receive marketing communications or register for events
+                  <strong>Consent (Article 6(1)(a)):</strong> When you choose to receive event updates, allow analytics or submit a form that asks for consent.
                 </li>
                 <li>
                   <strong>Contract (Article 6(1)(b)):</strong> When processing is necessary to fulfill our contractual obligations, such as event registration
                 </li>
                 <li>
-                  <strong>Legitimate Interests (Article 6(1)(f)):</strong> For business operations, improving our services, and networking facilitation, where such interests are not overridden by your rights
+                  <strong>Legitimate Interests (Article 6(1)(f)):</strong> For business operations and networking where our interests are not overridden by your rights.
+                  {(invitationUsesNotice || partnershipUsesNotice) &&
+                    " This includes reviewing and responding to " +
+                    (invitationUsesNotice && partnershipUsesNotice ? "invitation requests and partnership enquiries." :
+                      invitationUsesNotice ? "invitation requests." : "partnership enquiries.")}
                 </li>
                 <li>
                   <strong>Legal Obligation (Article 6(1)(c)):</strong> When we are required to process data to comply with legal requirements
@@ -215,8 +221,8 @@ const PrivacyPolicy = () => {
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>
                     <tr>
-                      <th scope="row">Partnership and other event enquiries</th>
-                      <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
+                      <th scope="row">{partnershipUsesNotice ? "Partnership enquiries" : "Partnership and other event enquiries"}</th>
+                      <td>Name, email address, company, event or series of interest, how you want to take part{partnershipUsesNotice ? "." : " and consent to process the request."}</td>
                       <td>{partnershipEnquiriesEnabled
                         ? "We record partnership enquiries in Supabase so we can review your interests and follow up. Resend uses your email address to send an acknowledgement."
                         : "We record the enquiry in Google Sheets via Google Apps Script so we can review your interests and follow up."}</td>
@@ -224,7 +230,7 @@ const PrivacyPolicy = () => {
                     </tr>
                     <tr>
                       <th scope="row">Event invitation request</th>
-                      <td>Name, email address, company, event of interest, attendance choice and consent to process the request.</td>
+                      <td>Name, email address, company, event of interest and attendance choice{invitationUsesNotice ? "." : ", plus consent to process the request."}</td>
                       <td>We record the request in {usesSupabaseEventEnquiries ? "Supabase" : "Google Sheets via Google Apps Script"} to review it and contact you about the outcome.</td>
                       <td>Generally up to 12 months after the event or final decision, whichever is later.</td>
                     </tr>

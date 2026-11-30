@@ -1,0 +1,56 @@
+# Privacy review and provider transfers
+
+Reviewed on 30 November 2026 against the website forms, analytics controls and public provider terms. The production contact form stores messages in Google Sheets via Apps Script. Supabase receives configured production invitation and partnership requests. Resend provides partnership acknowledgements. The staging project has its own enquiry intake and test acknowledgements. HubSpot testing and deletion-time verification are paused.
+
+## Lawful-basis decision and assessment
+
+| Activity | Proposed basis and scope | Evidence and limits |
+| --- | --- | --- |
+| General enquiries, invitation requests and partnership enquiries | Legitimate interests in receiving, reviewing and responding to requests people choose to send. | The review concerns a reply, event suitability or partnership follow-up for that request. It excludes subscription marketing and sharing with sponsors for their own purposes. |
+| Confirmed registrations and agreed services | Contract where the data is necessary to perform an agreement with the individual or take requested steps before entering into that agreement. | Confirm the applicable registration or service terms. Review other purposes separately. |
+| Optional event updates and optional analytics | Consent through their existing separate choices. | Keep subscription and analytics decisions independent from submitting an enquiry. HubSpot testing remains paused. |
+| Form security | Legitimate interests in protecting the site and visitors from spam and abuse, subject to the security assessment below. | Separately determine whether reCAPTCHA’s browser storage can rely on an applicable PECR exception and whether a less intrusive alternative is suitable. |
+| Legal requirements | Legal obligation for the specific processing required by applicable law. | Identify the relevant legal obligation when relying on this basis. |
+
+### Legitimate-interests assessment draft
+
+- **Purpose.** Receive and route correspondence, review event invitation and partnership requests, respond to the sender, and protect the public submission endpoints from abuse.
+- **Necessity.** Email and a name allow a reply. The contact message or event and engagement selection gives the team context to make a decision. Confirm whether a company name must be mandatory for every invitation. Check whether server rate limiting or a less intrusive service could provide adequate protection for public forms before deciding how to handle reCAPTCHA storage.
+- **Balance.** Someone submitting a form can reasonably expect their information to be used to handle that request. The approved scope should limit access to staff who need it, avoid reusing the details for marketing without a separate choice, explain the right to object, and allow follow-up without requesting additional information unnecessarily. Open-text enquiries can contain unexpected sensitive details, so the notice should discourage submitting sensitive information where it is unnecessary. Document the effects of automated spam checks and provide a contact option if a person cannot complete verification.
+- **Implementation.** The invitation and partnership forms currently require a consent tick box. The production functions validate the submitted consent indicator, and invitation storage records a consent timestamp. If the controller approves legitimate interests for future intake, revise the policy, form wording, server validation and record semantics together. Preserve existing consent records as historical evidence. Retain the separate affirmative choice for event-update subscriptions.
+- **Decision record.** The site owner approved legitimate interests for handling invitation and partnership enquiries. Confirm the outstanding form-security and minimum-data questions below, then record the effective date of the coordinated release.
+
+### Invitation and partnership release requirements
+
+- Replace the mandatory consent statement for these two purposes with wording such as: “We use your details to review your request and contact you about it. Read our Privacy Policy.” Submission should capture the version of the privacy notice shown. Keep the existing affirmative email-update opt-in and its separate consent record.
+- Add and deploy server support for a versioned notice before enabling the new form wording. Continue accepting existing clients during the rollout. For the legacy Google handler, establish the executing account and confirm the destination before enabling the new contract on any path that still uses it.
+- Preserve historical invitation consent timestamps. Add a neutral receipt timestamp and notice-version evidence for requests collected under legitimate interests. Owner queue ordering, duplicate suppression, CAPTCHA verification and acknowledgement delivery should continue to work. Avoid recording new requests as consent simply because earlier clients required a checkbox.
+- Test both submission paths, rejects and retries using synthetic requests in rehearsal. Verify that an invitation or partnership enquiry creates no event-update subscription. Move the policy wording, forms and service contract to production together after the relevant transfer checks are complete. The draft public table reflects the approved basis for the future release. The live forms still use the earlier consent wording.
+
+## Rehearsal implementation
+
+The staging form sends notice version `enquiry-privacy-v1` for invitations and partnership enquiries. The server accepts that version for enquiry intake and continues to accept the legacy consent payload during rollout. Event updates still require their own affirmative consent. Apply rehearsal migration `202611300058_staging_enquiry_privacy_notice.sql` before deploying the revised rehearsal Edge Function and staging site. The migration uses a neutral receipt time for owner ordering and preserves historical invitation consent timestamps.
+
+The hosted rehearsal passed for one synthetic invitation and one synthetic partnership enquiry. Each record contained the notice version. The invitation contained no consent timestamp.
+
+## Production release candidate
+
+Apply production migration `202611300059_production_enquiry_privacy_notice.sql` before deploying the production versions of `website-enquiry` and `partnership-enquiry`. Both handlers continue accepting existing clients. Verify the production destination and account-specific transfer evidence below before setting `PRODUCTION_ENQUIRY_PRIVACY_NOTICE=true` and deploying the website. The new wording only applies to the configured Supabase invitation and partnership routes. The legacy Apps Script fallback retains its existing payload. After release, verify each form with one approved synthetic record and confirm the notice version, owner inbox and existing acknowledgement behaviour.
+
+## Public provider evidence and account checks
+
+| Provider and use | Published evidence | Account evidence still needed |
+| --- | --- | --- |
+| Google Analytics | [UK Google Analytics terms](https://marketingplatform.google.com/about/analytics/terms/gb/) and [Google Ads data processing terms](https://business.safety.google/adsprocessorterms/). | Confirm the contracting entity, accepted terms, applicable UK transfer mechanism and relevant product settings. |
+| Google Apps Script, Sheets and reCAPTCHA | [Google Workspace data processing terms](https://workspace.google.com/terms/dpa_terms.html), [Google transfer frameworks](https://policies.google.com/privacy/frameworks?hl=en-GB) and [reCAPTCHA terms](https://developers.google.com/recaptcha/terms). | The production EventsRegistrations spreadsheet is owned by a personal Gmail address in Drive metadata. The Apps Script execution account and any applicable Workspace or separately agreed terms remain unverified. Establish which terms and roles apply to reCAPTCHA separately. |
+| Cloudflare Web Analytics | [Cloudflare customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/). | Confirm applicability to the Web Analytics account and identify the mechanism and location for the relevant data flows. |
+| Supabase enquiry storage | [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) includes a UK Addendum. | The production project dashboard shows Central EU (Frankfurt). Confirm the contracting entity, DPA coverage and onward transfers, including subprocessors. The database region establishes where the project is hosted. Support, logs and subprocessors may use other locations. |
+| HubSpot event updates | [HubSpot DPA](https://legal.hubspot.com/dpa) describes UK transfer provisions. | Confirm the portal’s region, applicable agreement and routing when the paused HubSpot work resumes. |
+| Resend acknowledgement email | [Resend DPA](https://resend.com/legal/dpa) describes UK transfer provisions. | Confirm the agreement for the production sending account and which safeguard covers message processing. |
+| IONOS hosting | [IONOS DPA setup](https://www.ionos.co.uk/help/index.php?id=3212). | An IONOS contract confirmation is available in the account email. The linked hosting DPA and locations remain unverified because the account dashboard required sign-in. |
+
+For each restricted transfer, record the importer, service, destination, categories of data and applicable safeguard. Check any required UK data protection test against the [ICO’s transfer guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/). Public provider terms establish the published options. The controller’s agreements and account configuration establish which option applies. Add the confirmed mechanisms to section 9 before treating the transfer review as complete.
+
+## Fonts
+
+Montserrat, Source Sans 3 and Satisfy are served from `public/fonts` for both the website and CMS preview. The upstream font files, supported subsets and existing weight ranges are retained. The same directory includes the SIL Open Font License texts for Montserrat and Source Sans 3 and the Apache licence for Satisfy.
