@@ -73,7 +73,7 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
   const upcomingEvents = getUpcomingEvents(undefined, content);
   const pastEvents = getPastEvents(content);
   return (
-      <main className="bg-[#101d24] site-header-clearance">
+      <main id="main-content" tabIndex={-1} className="bg-[#101d24] site-header-clearance">
         {/* HERO */}
         <PageHero
           presentation="public" mobileArtworkPath="/events"
