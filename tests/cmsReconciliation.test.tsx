@@ -25,7 +25,7 @@ function decapModules() {
 }
 
 test("CMS URL overrides legacy href; current navigation output is preserved", () => {
-  assert.deepEqual(settings.nav.map(resolveHref), ["/", "/events", "/community", "/partners"]);
+  assert.deepEqual(settings.nav.map(resolveHref), ["/", "/events", "/community", "/partners", "/insights"]);
   assert.equal(resolveHref({ label: "Community", type: "community", href: "/community", url: "/partners" }), "/partners");
   assert.equal(resolveHref({ label: "Legacy", href: "/community", url: "" }), "/community");
   assert.equal(resolveHref({ label: "Events", type: "events" }), "/events");
@@ -163,10 +163,9 @@ test("FAQ adapter and preview registration precede manual Decap initialization",
   const source = readFileSync("src/cms/preview.tsx", "utf8");
   assert.ok(source.indexOf("registerFaqRootArrayAdapter(CMS)") < source.indexOf("CMS.init()"));
   assert.ok(source.indexOf('registerPreviewTemplate("faqAnswers"') < source.indexOf("CMS.init()"));
-  // Public font links are not inherited by the preview iframe.
-  const publicHtml = readFileSync("index.html", "utf8");
-  const fontLinks = [...publicHtml.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^\"]+)"/g)].map(match => match[1]);
-  for (const url of new Set(fontLinks)) assert.ok(source.includes(`registerPreviewStyle("${url}", { raw: false })`));
+  assert.match(readFileSync("index.html", "utf8"), /href="\/fonts\/site-fonts.css"/);
+  assert.ok(source.includes('registerPreviewStyle("/fonts/site-fonts.css", { raw: false })'));
+  assert.doesNotMatch(source, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
 
 

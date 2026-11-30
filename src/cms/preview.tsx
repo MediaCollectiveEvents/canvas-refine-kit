@@ -73,9 +73,8 @@ async function boot() {
     registerContentValidation(CMS);
     CMS.registerPreviewTemplate("blogPosts", adaptPreview(ArticlesPreview));
 
-    // Preview iframes do not inherit the font links in the public index.html.
-    CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Satisfy&display=swap", { raw: false });
-    CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap", { raw: false });
+    // Preview iframes do not inherit the site's stylesheet links.
+    CMS.registerPreviewStyle("/fonts/site-fonts.css", { raw: false });
     // Use the same CSS/palette as the live pages.
     CMS.registerPreviewStyle(previewCss + `:root{--background-dark:${settings.palette.backgroundDark};--background-light:${settings.palette.backgroundLight}}`, { raw: true });
 

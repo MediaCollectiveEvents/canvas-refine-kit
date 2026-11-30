@@ -34,10 +34,10 @@ test("rendered policy separates verified GA retention from unverified Cloudflare
   assert.match(text, /Cloudflare's total deletion timing, backend retention and any alternative account controls remain unverified/);
 });
 
-test("rendered policy describes remote fonts and the distinct deferred verification flows", () => {
+test("rendered policy describes self-hosted fonts and the distinct deferred verification flows", () => {
   const text = policyText();
-  assert.match(text, /Montserrat, Source Sans 3 and Satisfy from Google Fonts/);
-  assert.match(text, /external requests occur independently of analytics permission/);
+  assert.match(text, /serve Montserrat, Source Sans 3 and Satisfy directly from this website/);
+  assert.doesNotMatch(text, /from Google Fonts/);
   assert.match(text, /mounts reCAPTCHA at the consent\/verification step/);
   assert.match(text, /mounts reCAPTCHA on first opening/);
   assert.match(text, /closing them does not unload third-party code/);
