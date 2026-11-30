@@ -385,7 +385,7 @@ const PrivacyPolicy = () => {
               </p>
               <h3 className="font-display text-lg text-foreground mb-3 mt-6">Fonts and verification, separate from analytics</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                The site requests Montserrat, Source Sans 3 and Satisfy from Google Fonts. These external requests occur independently of analytics permission.
+                We serve Montserrat, Source Sans 3 and Satisfy directly from this website.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
                 Google reCAPTCHA helps assess automated form submissions and is independent of the analytics choice. No reCAPTCHA script is loaded by the closed lazy forms on initial Home/event load. Registration first loads its form on opening, and mounts reCAPTCHA at the consent/verification step. The contact form needs verification for its one-page submission flow and mounts reCAPTCHA on first opening. Once opened, form components remain mounted to preserve values; closing them does not unload third-party code that has already loaded. Google documents _GRECAPTCHA for its risk analysis, and other Google/partitioned storage depends on the browser and existing Google session. This description does not classify these services as legally necessary or exempt.

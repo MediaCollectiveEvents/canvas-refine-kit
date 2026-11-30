@@ -85,17 +85,17 @@ test("custom artwork does not inherit the default artwork's responsive candidate
   assert.doesNotMatch(html, /website-hero-mobile/);
 });
 
-test("fonts keep their families and weights but leave the CSS import waterfall", () => {
+test("the site keeps the same font families and weight ranges on its own origin", () => {
   const html = readFileSync("index.html", "utf8");
-  assert.doesNotMatch(readFileSync("src/index.css", "utf8"), /@import[^;]*fonts.googleapis/);
-  const active = html.replace(/<noscript>[\s\S]*?<\/noscript>/, "");
-  const sheets = active.match(/<link[^>]*rel="stylesheet"[^>]*>/g) ?? [];
-  assert.equal(sheets.length, 2);
-  assert.ok(sheets.every(tag => tag.includes('media="print"') && tag.includes("this.media='all'")));
-  assert.match(html, /family=Montserrat:wght@300;400;500;600;700&family=Source\+Sans\+3:wght@400;500;600&display=swap/);
-  assert.match(html, /family=Satisfy&display=swap/);
-  assert.match(html, /<noscript>[\s\S]*rel="stylesheet"[\s\S]*<\/noscript>/);
-  assert.match(html, /rel="preconnect" href="https:\/\/fonts.gstatic.com" crossorigin/);
+  const css = readFileSync("public/fonts/site-fonts.css", "utf8");
+  assert.match(html, /<link rel="stylesheet" href="\/fonts\/site-fonts.css"/);
+  assert.doesNotMatch(html + css + readFileSync("src/index.css", "utf8"), /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  assert.match(css, /font-family: 'Montserrat';[^}]+font-weight: 300 700;/);
+  assert.match(css, /font-family: 'Source Sans 3';[^}]+font-weight: 400 600;/);
+  assert.match(css, /font-family: 'Satisfy';[^}]+font-weight: 400;/);
+  const files = [...css.matchAll(/url\((\/fonts\/[^)]+\.woff2)\)/g)];
+  assert.ok(files.length >= 3);
+  for (const [, file] of files) assert.equal(readFileSync(`public${file}`).subarray(0, 4).toString(), "wOF2");
 });
 
 test("secondary mobile artwork uses the supplied page images, leaving Home unchanged", () => {

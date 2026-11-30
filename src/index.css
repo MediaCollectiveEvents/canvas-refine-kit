@@ -2,7 +2,7 @@
    FONTS
 ----------------------------------------------------------- */
 
-/* Font stylesheets are discovered directly and non-blockingly in index.html. */
+/* Public pages and CMS previews load the shared, self-hosted font stylesheet. */
 
 /* Tailwind base layers MUST come before custom layers */
 @tailwind base;

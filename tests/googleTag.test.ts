@@ -120,7 +120,7 @@ test("banner has named, equally available accept/reject controls and a settings 
   assert.doesNotMatch(settings, /fixed/);
   assert.match(html, /privacy-policy#cookies/);
   assert.match(html, /Google Analytics and Cloudflare Web Analytics/);
-  assert.match(html, /Google Fonts and form verification are separate/);
+  assert.match(html, /Form verification operates separately from your analytics choice/);
   const app = readFileSync("src/App.tsx", "utf8");
   assert.ok(app.indexOf("<CookieConsent />") > app.indexOf("</Suspense>"), "banner remains mounted during lazy route navigation");
 });
