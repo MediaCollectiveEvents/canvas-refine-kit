@@ -144,7 +144,7 @@ const PrivacyPolicy = () => {
                   </thead>
                   <tbody className="[&_td]:p-3 [&_th]:p-3 [&_tr]:border-b [&_tr]:border-border [&_tr]:align-top">
                     <tr><th scope="row">Respond to general enquiries</th><td>Legitimate interests in answering messages and managing correspondence.</td></tr>
-                    <tr><th scope="row">Review an invitation request or a partnership enquiry</th><td>Consent you give on the form to handle that request.</td></tr>
+                    <tr><th scope="row">Review an invitation request or a partnership enquiry</th><td>Legitimate interests in assessing the request, responding to you and following up about that request.</td></tr>
                     <tr><th scope="row">Manage a confirmed registration or provide an agreed service</th><td>Contract, where the information is needed to fulfil an agreement with you.</td></tr>
                     <tr><th scope="row">Send event-update emails</th><td>Consent you give when you sign up. You can unsubscribe at any time.</td></tr>
                     <tr><th scope="row">Measure website use and performance</th><td>Consent you give in Cookie settings.</td></tr>
@@ -214,13 +214,13 @@ const PrivacyPolicy = () => {
                     </tr>
                     <tr>
                       <th scope="row">Partnership and other event enquiries</th>
-                      <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
+                      <td>Name, email address, company, event or series of interest, and how you want to take part.</td>
                       <td>We record the enquiry in {usesSupabaseEventEnquiries ? "Supabase" : "Google Sheets via Google Apps Script"} so we can review your interests and follow up.</td>
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>
                     <tr>
                       <th scope="row">Event invitation request</th>
-                      <td>Name, email address, company, event of interest, attendance choice and consent to process the request.</td>
+                      <td>Name, email address, company, event of interest and attendance choice.</td>
                       <td>We record the request in {usesSupabaseEventEnquiries ? "Supabase" : "Google Sheets via Google Apps Script"} to review it and contact you about the outcome.</td>
                       <td>Generally up to 12 months after the event or final decision, whichever is later.</td>
                     </tr>

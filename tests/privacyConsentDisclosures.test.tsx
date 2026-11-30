@@ -44,7 +44,7 @@ test("rendered policy describes self-hosted fonts and when verification loads", 
 test("rendered policy maps purposes to their basis and gives a route to transfer details", () => {
   const text = policyText();
   assert.match(text, /Respond to general enquiries Legitimate interests/);
-  assert.match(text, /Review an invitation request or a partnership enquiry Consent you give on the form/);
+  assert.match(text, /Review an invitation request or a partnership enquiry Legitimate interests/);
   assert.match(text, /Manage a confirmed registration or provide an agreed service Contract/);
   assert.match(text, /Send event-update emails Consent/);
   assert.match(text, /Measure website use and performance Consent/);

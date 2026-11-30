@@ -2,7 +2,7 @@
 
 Reviewed on 30 November 2026 against the website forms, analytics controls and public provider terms. The production contact form stores messages in Google Sheets via Apps Script. Supabase receives configured production invitation and partnership requests. Resend provides partnership acknowledgements. The staging project has its own enquiry intake and test acknowledgements. HubSpot testing and deletion-time verification are paused.
 
-## Lawful-basis assessment for controller approval
+## Lawful-basis decision and assessment
 
 | Activity | Proposed basis and scope | Evidence and limits |
 | --- | --- | --- |
@@ -18,7 +18,14 @@ Reviewed on 30 November 2026 against the website forms, analytics controls and p
 - **Necessity.** Email and a name allow a reply. The contact message or event and engagement selection gives the team context to make a decision. Confirm whether a company name must be mandatory for every invitation. Check whether server rate limiting or a less intrusive service could provide adequate protection for public forms before deciding how to handle reCAPTCHA storage.
 - **Balance.** Someone submitting a form can reasonably expect their information to be used to handle that request. The approved scope should limit access to staff who need it, avoid reusing the details for marketing without a separate choice, explain the right to object, and allow follow-up without requesting additional information unnecessarily. Open-text enquiries can contain unexpected sensitive details, so the notice should discourage submitting sensitive information where it is unnecessary. Document the effects of automated spam checks and provide a contact option if a person cannot complete verification.
 - **Implementation.** The invitation and partnership forms currently require a consent tick box. The production functions validate the submitted consent indicator, and invitation storage records a consent timestamp. If the controller approves legitimate interests for future intake, revise the policy, form wording, server validation and record semantics together. Preserve existing consent records as historical evidence. Retain the separate affirmative choice for event-update subscriptions.
-- **Decision record.** Record controller approval, the necessity and balancing findings, the form-security decision and the effective date before replacing the current consent wording. The draft public table still reflects the current forms.
+- **Decision record.** The site owner approved legitimate interests for handling invitation and partnership enquiries. Confirm the outstanding form-security and minimum-data questions below, then record the effective date of the coordinated release.
+
+### Invitation and partnership release requirements
+
+- Replace the mandatory consent statement for these two purposes with wording such as: “We use your details to review your request and contact you about it. Read our Privacy Policy.” Submission should capture the version of the privacy notice shown. Keep the existing affirmative email-update opt-in and its separate consent record.
+- Add and deploy server support for a versioned notice before enabling the new form wording. Continue accepting existing clients during the rollout. For the legacy Google handler, establish the executing account and confirm the destination before enabling the new contract on any path that still uses it.
+- Preserve historical invitation consent timestamps. Add a neutral receipt timestamp and notice-version evidence for requests collected under legitimate interests. Owner queue ordering, duplicate suppression, CAPTCHA verification and acknowledgement delivery should continue to work. Avoid recording new requests as consent simply because earlier clients required a checkbox.
+- Test both submission paths, rejects and retries using synthetic requests in rehearsal. Verify that an invitation or partnership enquiry creates no event-update subscription. Move the policy wording, forms and service contract to production together after the relevant transfer checks are complete. The draft public table reflects the approved basis for the future release. The live forms still use the earlier consent wording.
 
 ## Public provider evidence and account checks
 
