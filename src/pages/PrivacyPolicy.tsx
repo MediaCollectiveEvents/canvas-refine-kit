@@ -57,7 +57,7 @@ const PrivacyPolicy = () => {
               Privacy Policy
             </h1>
             <p className="text-muted-foreground font-display text-sm uppercase tracking-widest">
-              Last Updated: 27 November 2026
+              Last Updated: 30 November 2026
             </p>
           </motion.div>
         </div>
@@ -81,7 +81,7 @@ const PrivacyPolicy = () => {
                 This Privacy Policy explains how {controllerName} ("we", "our" or "us") handles personal data when you use The Media Collective website, register for our events, or interact with our services.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                This policy complies with the General Data Protection Regulation (GDPR) (EU) 2016/679 and the UK GDPR. By using our services, you acknowledge that you have read and understood this Privacy Policy.
+                This notice explains your choices and rights under data protection law. You choose separately whether to allow analytics and whether to sign up for event updates.
               </p>
             </div>
 
@@ -129,47 +129,39 @@ const PrivacyPolicy = () => {
               </ul>
             </div>
 
-            {/* Legal Basis */}
             <div className="mb-12">
               <h2 className="font-display text-2xl font-medium text-foreground mb-4">
-                4. Legal Basis for Processing
+                4. Why We Use Your Data
               </h2>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We process your personal data based on the following legal grounds under GDPR Article 6:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground font-body space-y-3">
-                <li>
-                  <strong>Consent (Article 6(1)(a)):</strong> When you explicitly consent to receive marketing communications or register for events
-                </li>
-                <li>
-                  <strong>Contract (Article 6(1)(b)):</strong> When processing is necessary to fulfill our contractual obligations, such as event registration
-                </li>
-                <li>
-                  <strong>Legitimate Interests (Article 6(1)(f)):</strong> For business operations, improving our services, and networking facilitation, where such interests are not overridden by your rights
-                </li>
-                <li>
-                  <strong>Legal Obligation (Article 6(1)(c)):</strong> When we are required to process data to comply with legal requirements
-                </li>
-              </ul>
+              <div className="overflow-x-auto rounded-lg border border-border text-muted-foreground font-body">
+                <table className="w-full border-collapse text-left text-sm">
+                  <caption className="sr-only">Purposes and lawful bases for using personal data</caption>
+                  <thead>
+                    <tr className="border-b border-border text-foreground">
+                      <th scope="col" className="p-3">What we do</th>
+                      <th scope="col" className="p-3">Lawful basis</th>
+                    </tr>
+                  </thead>
+                  <tbody className="[&_td]:p-3 [&_th]:p-3 [&_tr]:border-b [&_tr]:border-border [&_tr]:align-top">
+                    <tr><th scope="row">Respond to general enquiries</th><td>Legitimate interests in answering messages and managing correspondence.</td></tr>
+                    <tr><th scope="row">Review an invitation request or a partnership enquiry</th><td>Consent you give on the form to handle that request.</td></tr>
+                    <tr><th scope="row">Manage a confirmed registration or provide an agreed service</th><td>Contract, where the information is needed to fulfil an agreement with you.</td></tr>
+                    <tr><th scope="row">Send event-update emails</th><td>Consent you give when you sign up. You can unsubscribe at any time.</td></tr>
+                    <tr><th scope="row">Measure website use and performance</th><td>Consent you give in Cookie settings.</td></tr>
+                    <tr><th scope="row">Protect website forms against spam and abuse</th><td>Legitimate interests in protecting the website and its users.</td></tr>
+                    <tr><th scope="row">Meet legal requirements</th><td>Legal obligation, where a law requires us to keep or disclose information.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            {/* How We Use Your Data */}
             <div className="mb-12">
               <h2 className="font-display text-2xl font-medium text-foreground mb-4">
-                5. How We Use Your Data
+                5. What You Choose to Share
               </h2>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We use your personal data for the following purposes:
+              <p className="text-muted-foreground font-body leading-[1.7]">
+                You can browse the site without submitting a form. We need the required details on a form to respond to the enquiry, review the request or set up the subscription you choose. Sections 6 and 7 explain what we collect through each form and how long we generally keep it.
               </p>
-              <ul className="list-disc pl-6 text-muted-foreground font-body space-y-2">
-                <li>To process event registrations and manage your attendance</li>
-                <li>To communicate about upcoming events, industry news, and opportunities</li>
-                <li>To facilitate networking between members and attendees</li>
-                <li>To process sponsorship and speaking inquiries</li>
-                <li>To improve our website and services</li>
-                <li>To comply with legal and regulatory requirements</li>
-                <li>To send marketing communications (with your consent)</li>
-              </ul>
             </div>
 
             {/* Data Sharing */}
@@ -261,8 +253,7 @@ const PrivacyPolicy = () => {
                 <li><strong>Enquiries:</strong> We generally keep them for up to 12 months after they close.</li>
                 <li><strong>Event and invitation requests:</strong> We generally keep them for up to 12 months after the event or final decision, whichever is later.</li>
                 <li><strong>Event updates:</strong> We review subscriptions after 12 months without meaningful engagement, such as a reply, link click or event registration. We keep evidence of consent while we rely on it to send you updates. After you unsubscribe, we review what evidence we still need to keep and retain the minimum information needed to respect your choice.</li>
-                <li><strong>Google Analytics:</strong> Event-data and user-data retention are both set to 2 months, with reset on new user activity disabled. These controls concern detailed data associated with identifiers and do not limit most standard aggregated reports.</li>
-                <li><strong>Cloudflare Web Analytics:</strong> Published reporting and aggregation periods are described below. Total deletion timing remains unverified.</li>
+                <li><strong>Analytics:</strong> See the <a href="#cookies" className="text-primary underline underline-offset-4">Cookies section</a> for the reporting and retention periods.</li>
               </ul>
             </div>
 
@@ -308,7 +299,7 @@ const PrivacyPolicy = () => {
                 9. International Data Transfers
               </h2>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                The service providers described in this notice may process personal data outside the UK. You can contact us for details about where your information is processed and the safeguards that apply to any international transfer.
+                Providers that help us run the site, including Google, Cloudflare, Supabase, HubSpot and Resend where used, may process personal data outside the UK. Where UK law requires a safeguard for a transfer, the applicable safeguard depends on the provider and where it processes the data. Email us at <PrivacyEmailLink /> for details about a specific transfer or to request a copy of the relevant safeguards.
               </p>
             </div>
 
@@ -365,35 +356,23 @@ const PrivacyPolicy = () => {
                   </tbody>
                 </table>
               </div>
-              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Analytics and preferences</h3>
+              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Your analytics choice</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                With your permission, we use Google Analytics and Cloudflare Web Analytics to understand site usage and performance and improve the website. Neither analytics script loads or sends measurement requests until you accept analytics. Rejecting analytics leaves both services off. Google Analytics uses first-party _ga and _ga_… cookies; Cloudflare documents its beacon as not using cookies or browser storage. That description does not decide its privacy classification.
+                Google Analytics and Cloudflare Web Analytics help us understand how people use the site. Both services stay off until you accept analytics. Advertising consent stays off. We serve the site’s fonts directly from this website.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Google Consent Mode defaults analytics and advertising consent to denied. Acceptance grants analytics only before GA4 configuration. Advertising consent stays denied; Google signals and advertising personalisation signals are disabled. Route visits begin with the page you are viewing when you accept; earlier visits are not replayed.
+                Use Cookie settings to change your choice. If you withdraw permission, select Reject and reload. Finish any open form first because reloading clears unsent entries. Withdrawing permission stops future analytics and clears the Google Analytics cookies this site can remove. It leaves previously collected data subject to the retention periods below.
+              </p>
+              <h3 className="font-display text-lg text-foreground mb-3 mt-6">How long analytics data is kept</h3>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
+                Google Analytics is set to keep detailed user and event data for two months. New activity does not restart that period. Standard summary reports are governed separately.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We remember your choice in this browser's local storage under tmc.analytics-consent.v2, with the choice, format version and time it was saved. It applies to both analytics services. The saved choice expires after 180 days, for both acceptance and rejection, or sooner if changed or cleared by you or your browser. Expiry is evaluated on the next document load or cross-tab preference update, so a long-open form is not abruptly reloaded solely because time passes. Choices are separate between browsers and between production and staging origins. Invalid or expired stored records are discarded. Clearing storage or an invalid/expired preference brings the choice interface back and keeps analytics blocked. The earlier GA-only preference is not treated as permission for Cloudflare.
+                Cloudflare says it keeps detailed Web Analytics data for seven days before combining it into summaries. Its reports cover the previous six months. Cloudflare does not publish a final deletion date for the summaries in its Web Analytics FAQ.
               </p>
+              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Form verification</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Use Cookie settings to review or change your choice. Withdrawing acceptance requires a reload to unload both analytics runtimes. The interface warns that unfinished registration/enquiry entries will be lost and offers Keep current choice or Reject and reload. Dirty forms also request a browser warning on document unload, including when another tab withdraws analytics. Cancelling the interface warning retains the existing choice and form values. Form values are not stored across reloads. Accessible GA cookies are cleared on withdrawal; this does not erase data providers have already received. Requests already sent before withdrawal cannot be recalled.
-              </p>
-              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Provider retention</h3>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                In our Google Analytics property, event-data and user-data retention are both set to 2 months, with reset on new user activity disabled. These provider controls concern detailed data associated with identifiers and do not limit most standard aggregated reports. They are separate from the 180-day browser preference.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                According to Cloudflare's published Web Analytics documentation, unsampled beacon data is retained for 7 days and is then aggregated for longer-term storage; reports provide access to the previous six months. These are provider-published details, not independently verified account settings or a promise of complete deletion after either period. The reviewed site settings expose no retention control. Cloudflare's total deletion timing, backend retention and any alternative account controls remain unverified.
-              </p>
-              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Fonts and verification, separate from analytics</h3>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                The site requests Montserrat, Source Sans 3 and Satisfy from Google Fonts. These external requests occur independently of analytics permission.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Google reCAPTCHA helps assess automated form submissions and is independent of the analytics choice. No reCAPTCHA script is loaded by the closed lazy forms on initial Home/event load. Registration first loads its form on opening, and mounts reCAPTCHA at the consent/verification step. The contact form needs verification for its one-page submission flow and mounts reCAPTCHA on first opening. Once opened, form components remain mounted to preserve values; closing them does not unload third-party code that has already loaded. Google documents _GRECAPTCHA for its risk analysis, and other Google/partitioned storage depends on the browser and existing Google session. This description does not classify these services as legally necessary or exempt.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Section 6 explains which services receive your data when you submit an enquiry, request an invitation or sign up for event updates.
+                We use Google reCAPTCHA to check for automated submissions. It loads when you open the contact form or reach the verification step on an event form. Form verification operates separately from your analytics choice. Google may receive information about your browser and connection when the check runs.
               </p>
             </div>
 

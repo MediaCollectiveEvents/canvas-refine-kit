@@ -15,31 +15,39 @@ function policyText() {
 test("rendered policy discloses the shared analytics choice and configured expiry", () => {
   const text = policyText();
   assert.match(text, /Google Analytics and Cloudflare Web Analytics/);
-  assert.match(text, /Neither analytics script loads or sends measurement requests until you accept/);
-  assert.match(text, /Rejecting analytics leaves both services off/);
-  assert.match(text, /Advertising consent stays denied/);
+  assert.match(text, /Both services stay off until you accept analytics/);
+  assert.match(text, /Advertising consent stays off/);
   assert.match(text, /tmc\.analytics-consent\.v2/);
-  assert.match(text, new RegExp(`expires after ${analyticsConsentPolicy.maxAgeMs / 86400000} days`));
-  assert.match(text, /Keep current choice or Reject and reload/);
-  assert.match(text, /Cancelling the interface warning retains the existing choice and form values/);
+  assert.match(text, new RegExp(`honours your choice for ${analyticsConsentPolicy.maxAgeMs / 86400000} days`));
+  assert.match(text, /select Reject and reload/);
+  assert.match(text, /reloading clears unsent entries/);
 });
 
 test("rendered policy separates verified GA retention from unverified Cloudflare deletion", () => {
   const text = policyText();
   assert.doesNotMatch(text, /26 months/);
-  assert.match(text, /event-data and user-data retention are both set to 2 months, with reset on new user activity disabled/);
-  assert.match(text, /unsampled beacon data is retained for 7 days/);
+  assert.match(text, /keep detailed user and event data for two months/);
+  assert.match(text, /New activity does not restart that period/);
+  assert.match(text, /keeps detailed Web Analytics data for seven days/);
   assert.match(text, /previous six months/);
-  assert.match(text, /not independently verified account settings or a promise of complete deletion/);
-  assert.match(text, /Cloudflare's total deletion timing, backend retention and any alternative account controls remain unverified/);
+  assert.match(text, /does not publish a final deletion date for the summaries/);
 });
 
-test("rendered policy describes remote fonts and the distinct deferred verification flows", () => {
+test("rendered policy describes self-hosted fonts and when verification loads", () => {
   const text = policyText();
-  assert.match(text, /Montserrat, Source Sans 3 and Satisfy from Google Fonts/);
-  assert.match(text, /external requests occur independently of analytics permission/);
-  assert.match(text, /mounts reCAPTCHA at the consent\/verification step/);
-  assert.match(text, /mounts reCAPTCHA on first opening/);
-  assert.match(text, /closing them does not unload third-party code/);
-  assert.match(text, /does not classify these services as legally necessary or exempt/);
+  assert.match(text, /serve the site’s fonts directly from this website/);
+  assert.match(text, /loads when you open the contact form or reach the verification step on an event form/);
+  assert.match(text, /Form verification operates separately from your analytics choice/);
+  assert.doesNotMatch(text, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+});
+
+test("rendered policy maps purposes to their basis and gives a route to transfer details", () => {
+  const text = policyText();
+  assert.match(text, /Respond to general enquiries Legitimate interests/);
+  assert.match(text, /Review an invitation request or a partnership enquiry Consent you give on the form/);
+  assert.match(text, /Manage a confirmed registration or provide an agreed service Contract/);
+  assert.match(text, /Send event-update emails Consent/);
+  assert.match(text, /Measure website use and performance Consent/);
+  assert.match(text, /Protect website forms against spam and abuse Legitimate interests/);
+  assert.match(text, /request a copy of the relevant safeguards/);
 });
