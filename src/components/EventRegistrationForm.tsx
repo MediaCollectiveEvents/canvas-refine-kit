@@ -64,6 +64,7 @@ interface EventRegistrationFormProps {
   attendanceOnly?: boolean;
   eventUpdatesOnly?: boolean;
   partnershipOnly?: boolean;
+  partnershipBookingUrl?: string;
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
   event?: EventItem;
 }
@@ -101,6 +102,7 @@ const EventRegistrationForm = ({
   attendanceOnly = false,
   eventUpdatesOnly = false,
   partnershipOnly = false,
+  partnershipBookingUrl,
   onCloseAutoFocus,
   event
 }: EventRegistrationFormProps) => {
@@ -298,7 +300,16 @@ const EventRegistrationForm = ({
           <h3 className="font-display text-xl">{eventUpdatesOnly ? "Event updates requested" : attendanceOnly ? "Request sent" : "Enquiry sent"}</h3>
           <p>Your request has been received.</p>
           <p>{eventUpdatesOnly ? "Your request to receive new-event emails has been received. If your address needs verification, follow the link in the confirmation email. This does not request or confirm attendance at an event." : attendanceOnly ? "Requests are reviewed. If accepted, you receive a link to register. Sending a request does not confirm attendance." : "Sending an enquiry does not confirm attendance or a partnership. Your details are used to respond to your enquiry."}</p>
-          <Button variant="brand" onClick={handleClose}>Close</Button>
+          <div className="flex flex-wrap gap-3">
+            {partnershipBookingUrl && (
+              <Button asChild variant="brand">
+                <a href={partnershipBookingUrl} target="_blank" rel="noopener noreferrer">
+                  Book a meeting on Calendly (opens in a new tab)
+                </a>
+              </Button>
+            )}
+            <Button variant={partnershipBookingUrl ? "outline" : "brand"} onClick={handleClose}>Close</Button>
+          </div>
         </div> : <>
         {attendanceOnly && <div className="mb-2"><p className="mt-1 text-base text-muted-foreground">{event && getAttendanceSelection(event) ? eventOptions.find(option => option.id === selectedId)?.displayLabel : "Choose an upcoming event or express interest in future gatherings."}</p></div>}
         <ProgressIndicator currentStage={stages.indexOf(currentStage) + 1} totalStages={stages.length} labels={labels} />
