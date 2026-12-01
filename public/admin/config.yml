@@ -1206,7 +1206,7 @@ collections:
         format: json
         fields:
           - { label: Subject, name: subject, widget: string, pattern: ['^.{1,150}$', 'Enter up to 150 characters.'] }
-          - { label: Message, name: body, widget: text, hint: "Plain text. Publishing the website makes this copy live for new partnership acknowledgements.", pattern: ['^[\s\S]{1,4000}$', 'Enter up to 4,000 characters.'] }
+          - { label: Message, name: body, widget: text, hint: "Plain text. CMS changes go to staging. The copy takes effect for new acknowledgements after it is released to production.", pattern: ['^[\s\S]{1,4000}$', 'Enter up to 4,000 characters.'] }
 
   - name: settings
     label: Site Settings
