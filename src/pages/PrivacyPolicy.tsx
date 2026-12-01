@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { CookieSettingsButton } from "@/components/shared/CookieConsent";
 import { analyticsConsentPolicy } from "@/lib/analyticsConsentPolicy";
 import { privacySeo } from "@/lib/pageSeo";
-import { aboutEnquiriesOnSupabase, isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
+import { aboutEnquiriesOnSupabase, contactEnquiriesOnSupabase, isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import ClosingCTA from "@/components/shared/ClosingCTA";
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "framer-motion";
@@ -190,7 +190,7 @@ const PrivacyPolicy = () => {
                 All third-party processors are required to implement appropriate security measures and process data only on our instructions.
               </p>
               <p className="mt-4 text-muted-foreground font-body leading-[1.7]">
-                We use Google Apps Script and Google Sheets for contact enquiries. We use Google reCAPTCHA to help prevent automated submissions.
+                We use {contactEnquiriesOnSupabase ? "Supabase" : "Google Apps Script and Google Sheets"} for contact enquiries. We use Google reCAPTCHA to help prevent automated submissions.
               </p>
               <p className="mt-4 text-muted-foreground font-body leading-[1.7]">
                 Requesting an event invitation does not subscribe you to event updates.
@@ -211,7 +211,7 @@ const PrivacyPolicy = () => {
                     <tr>
                       <th scope="row">Contact enquiry</th>
                       <td>Name, email address and message.</td>
-                      <td>We record the enquiry in Google Sheets via Google Apps Script so we can respond and follow up.</td>
+                      <td>We record the enquiry in {contactEnquiriesOnSupabase ? "Supabase" : "Google Sheets via Google Apps Script"} so we can respond and follow up.</td>
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>
                     <tr>

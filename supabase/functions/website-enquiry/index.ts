@@ -91,25 +91,33 @@ Deno.serve(async (request) => {
   }
 
   if (!data || typeof data !== "object" || Array.isArray(data)) return receipt(false);
-  const token = data["g-recaptcha-response"];
-  if (!singleLine(token, 4096) || !singleLine(data.emailAddress, 255) || !emailPattern.test(data.emailAddress.trim()) ||
-    !singleLine(data.fullName, 100) || !singleLine(data.companyName, 100) ||
-    !singleLine(data.event, 1000) || !singleLine(data.howEngage, 500) || data.consent !== "Y") return receipt(false);
-
   const updates = data.formType === "event-updates";
   const about = siteOrigin === "https://www.mediacollective.events" && data.formType === "about-enquiry";
-  const choices = data.howEngage.split(", ");
-  if (updates) {
-    if (data.consentVersion !== consentVersion || typeof data.requestId !== "string" ||
-      !requestIdPattern.test(data.requestId) || data.howEngage !== "Receive new event notifications") return receipt(false);
-  } else if ((about ? choices.includes("Attend") : data.formType !== undefined || !choices.includes("Attend")) ||
-    choices.some((choice: string) => !engagementOptions.includes(choice)) || new Set(choices).size !== choices.length) return receipt(false);
+  const contact = siteOrigin === "https://www.mediacollective.events" && data.formType === "contact";
+  const token = data["g-recaptcha-response"];
+  if (!singleLine(token, 4096) || !singleLine(data.emailAddress, 255) || !emailPattern.test(data.emailAddress.trim()) ||
+    !singleLine(data.fullName, 100)) return receipt(false);
+
+  if (contact) {
+    if (typeof data.message !== "string" || data.message.length > 5000 || !data.message.trim() ||
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
+  } else {
+    if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
+      !singleLine(data.howEngage, 500) || data.consent !== "Y") return receipt(false);
+    const choices = data.howEngage.split(", ");
+    if (updates) {
+      if (data.consentVersion !== consentVersion || typeof data.requestId !== "string" ||
+        !requestIdPattern.test(data.requestId) || data.howEngage !== "Receive new event notifications") return receipt(false);
+    } else if ((about ? choices.includes("Attend") : data.formType !== undefined || !choices.includes("Attend")) ||
+      choices.some((choice: string) => !engagementOptions.includes(choice)) || new Set(choices).size !== choices.length) return receipt(false);
+  }
 
   const secret = Deno.env.get("WEBSITE_ENQUIRY_RECAPTCHA_SECRET");
   const key = Deno.env.get("WEBSITE_INVITATION_WRITE_KEY");
   const publishableKey = Deno.env.get("WEBSITE_INVITATION_PUBLISHABLE_KEY");
-  const aboutKey = about ? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") : undefined;
-  if (!secret || (about && !aboutKey) || (!updates && !about && (!key || !publishableKey))) return receipt(false);
+  const serviceKey = about || contact ? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") : undefined;
+  if (!secret || ((about || contact) && !serviceKey) ||
+    (!updates && !about && !contact && (!key || !publishableKey))) return receipt(false);
 
   try {
     const verification = await fetch("https://www.google.com/recaptcha/api/siteverify", {
@@ -127,11 +135,17 @@ Deno.serve(async (request) => {
   try {
     const email = data.emailAddress.trim().toLowerCase();
     if (updates) return await subscribe(email, data.requestId);
-    if (aboutKey) {
+    if (contact && serviceKey) {
+      const saved = await rpc("portal_record_contact_website_enquiry", {
+        p_name: data.fullName.trim(), p_email: email, p_message: data.message.trim(),
+      }, serviceKey);
+      return saved === true ? receipt(true) : receipt(false, true);
+    }
+    if (about && serviceKey) {
       const saved = await rpc("portal_record_about_website_enquiry", {
         p_name: data.fullName.trim(), p_email: email, p_company: data.companyName.trim(),
         p_event: data.event.trim(), p_engagement: data.howEngage,
-      }, aboutKey);
+      }, serviceKey);
       return saved === true ? receipt(true) : receipt(false, true);
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));

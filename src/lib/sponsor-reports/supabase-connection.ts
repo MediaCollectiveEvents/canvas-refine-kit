@@ -170,6 +170,11 @@ export class FrankfurtOwnerClient {
       p_ref: ref, p_status: status, p_expected_version: expectedVersion,
     }) as unknown as InvitationRequests;
   }
+  async contactEnquiries() {
+    return await this.call('/rest/v1/rpc/portal_owner_contact_website_enquiries') as unknown as {
+      id: string; fullName: string; email: string; message: string; receivedAt: string;
+    }[];
+  }
   async aboutEnquiries() {
     return await this.call('/rest/v1/rpc/portal_owner_about_website_enquiries') as unknown as PartnershipEnquiry[];
   }
