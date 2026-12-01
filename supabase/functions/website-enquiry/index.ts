@@ -97,17 +97,19 @@ Deno.serve(async (request) => {
     !singleLine(data.event, 1000) || !singleLine(data.howEngage, 500) || data.consent !== "Y") return receipt(false);
 
   const updates = data.formType === "event-updates";
+  const about = siteOrigin === "https://www.mediacollective.events" && data.formType === "about-enquiry";
   const choices = data.howEngage.split(", ");
   if (updates) {
     if (data.consentVersion !== consentVersion || typeof data.requestId !== "string" ||
       !requestIdPattern.test(data.requestId) || data.howEngage !== "Receive new event notifications") return receipt(false);
-  } else if (data.formType !== undefined || !choices.includes("Attend") ||
+  } else if ((about ? choices.includes("Attend") : data.formType !== undefined || !choices.includes("Attend")) ||
     choices.some((choice: string) => !engagementOptions.includes(choice)) || new Set(choices).size !== choices.length) return receipt(false);
 
   const secret = Deno.env.get("WEBSITE_ENQUIRY_RECAPTCHA_SECRET");
   const key = Deno.env.get("WEBSITE_INVITATION_WRITE_KEY");
   const publishableKey = Deno.env.get("WEBSITE_INVITATION_PUBLISHABLE_KEY");
-  if (!secret || (!updates && (!key || !publishableKey))) return receipt(false);
+  const aboutKey = about ? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") : undefined;
+  if (!secret || (about && !aboutKey) || (!updates && !about && (!key || !publishableKey))) return receipt(false);
 
   try {
     const verification = await fetch("https://www.google.com/recaptcha/api/siteverify", {
@@ -125,6 +127,13 @@ Deno.serve(async (request) => {
   try {
     const email = data.emailAddress.trim().toLowerCase();
     if (updates) return await subscribe(email, data.requestId);
+    if (aboutKey) {
+      const saved = await rpc("portal_record_about_website_enquiry", {
+        p_name: data.fullName.trim(), p_email: email, p_company: data.companyName.trim(),
+        p_event: data.event.trim(), p_engagement: data.howEngage,
+      }, aboutKey);
+      return saved === true ? receipt(true) : receipt(false, true);
+    }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const sourceRef = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     const saved = await rpc("portal_record_website_invitation", {

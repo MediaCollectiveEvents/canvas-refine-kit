@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { CookieSettingsButton } from "@/components/shared/CookieConsent";
 import { analyticsConsentPolicy } from "@/lib/analyticsConsentPolicy";
 import { privacySeo } from "@/lib/pageSeo";
-import { isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
+import { aboutEnquiriesOnSupabase, isStagingEnquiryBuild, partnershipEnquiriesEnabled, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import ClosingCTA from "@/components/shared/ClosingCTA";
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "framer-motion";
@@ -215,13 +215,19 @@ const PrivacyPolicy = () => {
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>
                     <tr>
-                      <th scope="row">Partnership and other event enquiries</th>
+                      <th scope="row">{aboutEnquiriesOnSupabase ? "Partnership enquiries" : "Partnership and other event enquiries"}</th>
                       <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
                       <td>{partnershipEnquiriesEnabled
                         ? "We record partnership enquiries in Supabase so we can review your interests and follow up. Resend uses your email address to send an acknowledgement."
                         : "We record the enquiry in Google Sheets via Google Apps Script so we can review your interests and follow up."}</td>
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>
+                    {aboutEnquiriesOnSupabase && <tr>
+                      <th scope="row">About page enquiry</th>
+                      <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
+                      <td>We record the enquiry in Supabase so we can review it and follow up.</td>
+                      <td>Generally up to 12 months after the enquiry closes.</td>
+                    </tr>}
                     <tr>
                       <th scope="row">Event invitation request</th>
                       <td>Name, email address, company, event of interest, attendance choice and consent to process the request.</td>

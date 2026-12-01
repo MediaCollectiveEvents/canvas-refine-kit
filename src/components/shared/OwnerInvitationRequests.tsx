@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { partnershipEnquiriesEnabled } from '@/lib/enquiryTransport';
+import { aboutEnquiriesOnSupabase, partnershipEnquiriesEnabled } from '@/lib/enquiryTransport';
 import { Button } from '@/components/ui/button';
 import {
   websiteInvitationStatuses,
@@ -17,6 +17,8 @@ const legacyHeading = ['Name', 'Company', 'Email', 'Requested', 'Status', 'Actio
 export default function OwnerInvitationRequests({ client }: { client: FrankfurtOwnerClient }) {
   const [data, setData] = useState<InvitationRequests | null>(null);
   const [partnerships, setPartnerships] = useState<PartnershipEnquiry[] | null>(null);
+  const [aboutEnquiries, setAboutEnquiries] = useState<PartnershipEnquiry[] | null>(null);
+  const [aboutError, setAboutError] = useState(false);
   const [partnershipError, setPartnershipError] = useState(false);
   const [event, setEvent] = useState('');
   const [status, setStatus] = useState('');
@@ -30,6 +32,15 @@ export default function OwnerInvitationRequests({ client }: { client: FrankfurtO
   const refresh = useCallback(async () => {
     if (mutation.current) return;
     const version = ++requestVersion.current;
+    if (aboutEnquiriesOnSupabase) {
+      void client.aboutEnquiries().then(rows => {
+        if (requestVersion.current !== version) return;
+        setAboutEnquiries(rows);
+        setAboutError(false);
+      }).catch(() => {
+        if (requestVersion.current === version) setAboutError(true);
+      });
+    }
     if (partnershipEnquiriesEnabled) {
       void client.partnershipEnquiries().then(rows => {
         if (requestVersion.current !== version) return;
@@ -110,6 +121,17 @@ export default function OwnerInvitationRequests({ client }: { client: FrankfurtO
       {message && <p role="status" className="my-4 text-primary">{message}</p>}
       {error && <p role="alert" className="my-4 text-red-200">{error}</p>}
       <Button variant="outline" disabled={!!saving} onClick={() => void refresh()}>Refresh requests</Button>
+
+      {aboutEnquiriesOnSupabase && <div className="mt-6">
+        <h3 className="font-display text-xl">About page enquiries</h3>
+        {aboutError && <p role="alert">About page enquiries could not be refreshed.</p>}
+        {!aboutError && aboutEnquiries?.length === 0 && <p className="text-sm text-white/65">No About page enquiries received.</p>}
+        {aboutEnquiries?.map(row => <details key={row.id} className="my-3 rounded border border-white/15 p-3">
+          <summary>{row.fullName} · {row.company} · {new Date(row.receivedAt).toLocaleString('en-GB')}</summary>
+          <p className="mt-2 break-words">{row.email}</p>
+          <p>{row.eventLabel} · {row.engagement}</p>
+        </details>)}
+      </div>}
 
       {partnershipEnquiriesEnabled && <div className="mt-6">
         <h3 className="font-display text-xl">Partnership enquiries</h3>

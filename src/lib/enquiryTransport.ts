@@ -9,11 +9,12 @@ export const partnershipEnquiriesEnabled = !isStagingEnquiryBuild && import.meta
 const partnershipEndpoint = "https://qtmbioguefmtwtngbava.supabase.co/functions/v1/partnership-enquiry";
 
 export const usesSupabaseEventEnquiries = Boolean(eventEnquiryEndpoint);
+export const aboutEnquiriesOnSupabase = !isStagingEnquiryBuild && usesSupabaseEventEnquiries;
 
 function getEndpoint(payload: unknown) {
   if (!eventEnquiryEndpoint || !payload || typeof payload !== "object") return legacyEndpoint;
   const enquiry = payload as { formType?: unknown; howEngage?: unknown };
-  if (enquiry.formType === "event-updates" || (enquiry.formType === undefined &&
+  if (enquiry.formType === "about-enquiry" || enquiry.formType === "event-updates" || (enquiry.formType === undefined &&
     typeof enquiry.howEngage === "string" && enquiry.howEngage.split(", ").includes("Attend"))) {
     return eventEnquiryEndpoint;
   }

@@ -21,7 +21,7 @@ const About = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <EventRegistrationForm open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <EventRegistrationForm aboutEnquiry open={isFormOpen} onOpenChange={setIsFormOpen} />
 
       {/* Top padding to clear fixed header (same as Home) */}
       <main className="site-header-clearance">
