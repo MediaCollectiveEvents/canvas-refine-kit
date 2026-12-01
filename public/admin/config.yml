@@ -1195,6 +1195,19 @@ collections:
               - { label: Contribution / Focus, name: contribution, widget: text, required: false }
 
 
+  - name: enquiryEmails
+    label: Enquiry emails
+    editor:
+      preview: false
+    files:
+      - name: partnershipAcknowledgement
+        label: Partnership acknowledgement
+        file: public/partnership-acknowledgement.json
+        format: json
+        fields:
+          - { label: Subject, name: subject, widget: string, pattern: ['^.{1,150}$', 'Enter up to 150 characters.'] }
+          - { label: Message, name: body, widget: text, hint: "Plain text. Publishing the website makes this copy live for new partnership acknowledgements.", pattern: ['^[\s\S]{1,4000}$', 'Enter up to 4,000 characters.'] }
+
   - name: settings
     label: Site Settings
     files:

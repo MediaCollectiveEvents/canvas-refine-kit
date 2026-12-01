@@ -18,6 +18,30 @@ function singleLine(value: unknown, max: number): value is string {
     value.trim().length > 0 && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
+const defaultAcknowledgement = {
+  subject: "We received your partnership enquiry",
+  text: "Thank you for your interest in partnering with The Media Collective. We’ve received your enquiry and will review it before following up.",
+};
+
+async function getAcknowledgement() {
+  try {
+    const response = await fetch(siteOrigin + "/partnership-acknowledgement.json", {
+      redirect: "error",
+      signal: AbortSignal.timeout(1500),
+    });
+    if (response.ok) {
+      const copy = await response.json();
+      if (singleLine(copy?.subject, 150) && typeof copy.body === "string" &&
+        copy.body.length <= 4000 && copy.body.trim() && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(copy.body)) {
+        return { subject: copy.subject.trim(), text: copy.body.trim() };
+      }
+    }
+  } catch {
+    // Use the default acknowledgement when published copy is unavailable.
+  }
+  return defaultAcknowledgement;
+}
+
 Deno.serve(async (request) => {
   if (Deno.env.get("SUPABASE_URL") !== productionProject || request.headers.get("origin") !== siteOrigin) {
     return new Response(null, { status: 403 });
@@ -98,8 +122,7 @@ Deno.serve(async (request) => {
       body: JSON.stringify({
         from: sender,
         to: [email],
-        subject: "We received your partnership enquiry",
-        text: "Thank you for your interest in partnering with The Media Collective. We’ve received your enquiry and will review it before following up.",
+        ...await getAcknowledgement(),
       }),
       signal: AbortSignal.timeout(5000),
     });
