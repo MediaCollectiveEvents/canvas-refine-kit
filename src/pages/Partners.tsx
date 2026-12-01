@@ -16,6 +16,9 @@ const Partners = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { hero, sections } = partnersContent;
+  const bookingUrl = hero.primaryCta.url.startsWith("https://calendly.com/")
+    ? hero.primaryCta.url
+    : undefined;
 
   const openRegister = () => setIsFormOpen(true);
 
@@ -24,7 +27,12 @@ const Partners = () => {
       <Seo {...partnersSeo()} />
       <Header />
 
-      <EventRegistrationForm partnershipOnly={partnershipEnquiriesEnabled} open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <EventRegistrationForm
+        partnershipOnly={partnershipEnquiriesEnabled}
+        partnershipBookingUrl={bookingUrl}
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+      />
 
       {/* Match header clearance with other pages */}
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
