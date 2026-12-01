@@ -1,6 +1,6 @@
 # Privacy review and provider transfers
 
-Reviewed on 30 November 2026 against the website forms, analytics controls and public provider terms. The production contact form stores messages in Google Sheets via Apps Script. Supabase receives configured production invitation and partnership requests. Resend provides partnership acknowledgements. The staging project has its own enquiry intake and test acknowledgements. HubSpot testing and deletion-time verification are paused.
+Reviewed on 30 November 2026 and updated after the production form migrations on 1 December. Supabase receives new Contact us, About, invitation and partnership submissions. Historical spreadsheet entries remain in Google Sheets. Resend provides partnership acknowledgements. The staging project has its own enquiry intake and test acknowledgements. HubSpot testing and deletion-time verification are paused.
 
 ## Lawful-basis decision and assessment
 
@@ -23,7 +23,7 @@ Reviewed on 30 November 2026 against the website forms, analytics controls and p
 ### Invitation and partnership release requirements
 
 - Replace the mandatory consent statement for these two purposes with wording such as: “We use your details to review your request and contact you about it. Read our Privacy Policy.” Submission should capture the version of the privacy notice shown. Keep the existing affirmative email-update opt-in and its separate consent record.
-- Add and deploy server support for a versioned notice before enabling the new form wording. Continue accepting existing clients during the rollout. For the legacy Google handler, establish the executing account and confirm the destination before enabling the new contract on any path that still uses it.
+- Add and deploy server support for a versioned notice before enabling the new form wording. Continue accepting existing clients during the rollout. Verify that the versioned invitation and partnership notice is sent only to the configured Supabase routes.
 - Preserve historical invitation consent timestamps. Add a neutral receipt timestamp and notice-version evidence for requests collected under legitimate interests. Owner queue ordering, duplicate suppression, CAPTCHA verification and acknowledgement delivery should continue to work. Avoid recording new requests as consent simply because earlier clients required a checkbox.
 - Test both submission paths, rejects and retries using synthetic requests in rehearsal. Verify that an invitation or partnership enquiry creates no event-update subscription. Move the policy wording, forms and service contract to production together after the relevant transfer checks are complete. The draft public table reflects the approved basis for the future release. The live forms still use the earlier consent wording.
 
@@ -35,14 +35,14 @@ The hosted rehearsal passed for one synthetic invitation and one synthetic partn
 
 ## Production release candidate
 
-Apply production migration `202611300059_production_enquiry_privacy_notice.sql` before deploying the production versions of `website-enquiry` and `partnership-enquiry`. Both handlers continue accepting existing clients. Verify the production destination and account-specific transfer evidence below before setting `PRODUCTION_ENQUIRY_PRIVACY_NOTICE=true` and deploying the website. The new wording only applies to the configured Supabase invitation and partnership routes. The legacy Apps Script fallback retains its existing payload. After release, verify each form with one approved synthetic record and confirm the notice version, owner inbox and existing acknowledgement behaviour.
+Apply production migration `202611300059_production_enquiry_privacy_notice.sql` before deploying the production versions of `website-enquiry` and `partnership-enquiry`. Both handlers continue accepting existing clients. Verify the production destination and account-specific transfer evidence below before setting `PRODUCTION_ENQUIRY_PRIVACY_NOTICE=true` and deploying the website. The new wording only applies to the configured Supabase invitation and partnership routes. The Contact us and About routes already on production continue to work with the updated handler. The legacy Apps Script URL stays in the bundle during this release. After release, verify each form with one approved synthetic record and confirm the notice version, owner inbox and existing acknowledgement behaviour.
 
 ## Public provider evidence and account checks
 
 | Provider and use | Published evidence | Account evidence still needed |
 | --- | --- | --- |
 | Google Analytics | [UK Google Analytics terms](https://marketingplatform.google.com/about/analytics/terms/gb/) and [Google Ads data processing terms](https://business.safety.google/adsprocessorterms/). | Confirm the contracting entity, accepted terms, applicable UK transfer mechanism and relevant product settings. |
-| Google Apps Script, Sheets and reCAPTCHA | [Google Workspace data processing terms](https://workspace.google.com/terms/dpa_terms.html), [Google transfer frameworks](https://policies.google.com/privacy/frameworks?hl=en-GB) and [reCAPTCHA terms](https://developers.google.com/recaptcha/terms). | The production EventsRegistrations spreadsheet is owned by a personal Gmail address in Drive metadata. On 1 December 2026, Manage deployments matched the live About form URL and showed that the web app executes as the same personal Google account. Workspace or separately agreed processing terms for that account remain unverified. Establish which terms and roles apply to reCAPTCHA separately. |
+| Google Apps Script, Sheets and reCAPTCHA | [Google Workspace data processing terms](https://workspace.google.com/terms/dpa_terms.html), [Google transfer frameworks](https://policies.google.com/privacy/frameworks?hl=en-GB) and [Google Cloud Fraud Defense data processing FAQ](https://docs.cloud.google.com/recaptcha/docs/faq#data-processing). | The production EventsRegistrations spreadsheet is owned by a personal Gmail address in Drive metadata. On 1 December 2026, Manage deployments matched the live About form URL and showed that the web app executes as the same personal Google account. Current public form routes use Supabase. Workspace or separately agreed processing terms for historical Sheets data remain unverified. Google says Fraud Defense customer data is processed under the Google Cloud terms and Cloud Data Processing Addendum from 2 April 2026. Confirm whether the production reCAPTCHA key is covered, and document the cookie assessment separately. |
 | Cloudflare Web Analytics | [Cloudflare customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/). | Confirm applicability to the Web Analytics account and identify the mechanism and location for the relevant data flows. |
 | Supabase enquiry storage | [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum) includes a UK Addendum. | The production project dashboard shows Central EU (Frankfurt). The organisation dashboard confirms DPA coverage on the Free plan. See the Supabase findings below for the contracting entity, published safeguards and remaining project checks. |
 | HubSpot event updates | [HubSpot DPA](https://legal.hubspot.com/dpa) describes UK transfer provisions. | Confirm the portal’s region, applicable agreement and routing when the paused HubSpot work resumes. |
@@ -60,9 +60,11 @@ For each restricted transfer, record the importer, service, destination, categor
 
 ## Live enquiry routing
 
-On 1 December 2026 the deployed website bundle had both production Supabase endpoints enabled. Dedicated invitation requests include Attend and go to `website-enquiry`. The Partners page uses the dedicated `partnership-enquiry` endpoint. The client makes one request and reports a delivery error if the selected destination fails.
+On 1 December 2026 the deployed website bundle and production form callers were checked together. Contact us, About submissions without Attend, invitation requests and event-update requests route to the production `website-enquiry` function. The Partners page uses the dedicated `partnership-enquiry` endpoint. About submissions that include Attend go to the invitation queue. The site owner confirmed the live form receipt checks. A failed request reports a delivery error.
 
-The general enquiry form on About uses the shared routing rule. A submission with Attend goes to Supabase. A general enquiry without Attend goes directly to Google Apps Script. The deployment execution account is confirmed as the same personal Google account that owns the spreadsheet. Keep this route in the provider review until the applicable processing terms are established. This check used the deployed routing code and repository form callers. It did not submit live data.
+The Apps Script URL is still present as a legacy route, but none of the current configured public form paths select it. Before retiring the deployment, check for direct or older clients, Google Apps Script triggers and the spreadsheet's Sponsor Portal bridge. Historical records and their applicable terms remain in scope. No Apps Script deployment or spreadsheet was changed during this review.
+
+Paskell’s original feedback was not available in the connected mail searches, so this review cannot confirm closure of each original item.
 
 ## Resend acknowledgement email
 

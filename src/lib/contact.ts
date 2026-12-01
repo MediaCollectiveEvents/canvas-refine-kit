@@ -1,4 +1,4 @@
-import { sendEnquiry } from "./enquiryTransport";
+import { contactEnquiriesOnSupabase, sendEnquiry } from "./enquiryTransport";
 import { z } from "zod";
 
 export const contactSchema = z.object({
@@ -17,7 +17,7 @@ export function contactPayload(data: ContactData, captchaToken: string) {
     emailAddress: values.email,
     message: values.message,
     "g-recaptcha-response": captchaToken,
-    token: "3Fv9XqT7bLpK2zR8YwS6dN1mHjUaV5eG",
+    ...(!contactEnquiriesOnSupabase ? { token: "3Fv9XqT7bLpK2zR8YwS6dN1mHjUaV5eG" } : {}),
   };
 }
 

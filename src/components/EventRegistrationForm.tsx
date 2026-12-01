@@ -1,6 +1,6 @@
 import { EVENT_UPDATES_CONSENT_TEXT, getEventUpdatesMetadata } from "@/lib/eventUpdates";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
-import { enquiryPrivacyNoticeEnabled, sendEnquiry, EnquiryDeliveryError, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
+import { aboutEnquiriesOnSupabase, enquiryPrivacyNoticeEnabled, sendEnquiry, EnquiryDeliveryError, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import { useState, useRef, useEffect, useMemo, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,6 +66,7 @@ interface EventRegistrationFormProps {
   attendanceOnly?: boolean;
   eventUpdatesOnly?: boolean;
   partnershipOnly?: boolean;
+  aboutEnquiry?: boolean;
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
   event?: EventItem;
 }
@@ -103,6 +104,7 @@ const EventRegistrationForm = ({
   attendanceOnly = false,
   eventUpdatesOnly = false,
   partnershipOnly = false,
+  aboutEnquiry = false,
   onCloseAutoFocus,
   event
 }: EventRegistrationFormProps) => {
@@ -234,7 +236,9 @@ const EventRegistrationForm = ({
         .map(id => engagementOptions.find(e => e.id === id)?.label || id)
         .join(", ");
 
+      const isGeneralAboutEnquiry = aboutEnquiry && aboutEnquiriesOnSupabase && !data.engagementTypes.includes("attend");
       const webhookData = {
+        ...(isGeneralAboutEnquiry ? { formType: "about-enquiry" } : {}),
         fullName: data.fullName,
         companyName: data.companyName,
         emailAddress: data.email,
@@ -245,7 +249,7 @@ const EventRegistrationForm = ({
           : { consent: data.gdprConsent ? "Y" : "N" }),
         ...(eventUpdatesOnly ? getEventUpdatesMetadata(updatesRequestId.current ??= crypto.randomUUID()) : {}),
         "g-recaptcha-response": captchaToken,
-        ...(!partnershipOnly ? { token: "3Fv9XqT7bLpK2zR8YwS6dN1mHjUaV5eG" } : {}),
+        ...(!partnershipOnly && !isGeneralAboutEnquiry ? { token: "3Fv9XqT7bLpK2zR8YwS6dN1mHjUaV5eG" } : {}),
       };
 
       setSubmissionPhase("sending");
