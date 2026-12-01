@@ -58,6 +58,12 @@ For each restricted transfer, record the importer, service, destination, categor
 - The [October 2026 subprocessor list](https://supabase.com/legal/subprocessor-list/October-12-2026.pdf) identifies AWS for hosting, Supabase Inc. for US support, and US providers for monitoring and tracing. The list describes service-wide relationships. The [public Transfer Impact Assessment](https://supabase.com/downloads/docs/Supabase%2BTIA%2B250314.pdf) covers US and Singapore transfers but predates that list. Use the [Trust Center](https://trust.supabase.io/) to check for a newer assessment.
 - On 30 November 2026, the [production Log Drains page](https://supabase.com/dashboard/project/qtmbioguefmtwtngbava/settings/log-drains) showed the Free-plan upgrade screen and no configured destinations. Review of the production source and release candidate found no explicit invitation logging. Partnership logs use fixed acknowledgement failure messages and, where available, an HTTP status code. Neither handler explicitly logs submitted names, email addresses, companies or form bodies. This was a source and settings review. Supabase platform logs can still contain request metadata such as IP addresses and database errors. [Supabase log field reference](https://supabase.com/docs/guides/observability/log-field-reference)
 
+## Live enquiry routing
+
+On 1 December 2026 the deployed website bundle had both production Supabase endpoints enabled. Dedicated invitation requests include Attend and go to `website-enquiry`. The Partners page uses the dedicated `partnership-enquiry` endpoint. The client makes one request and reports a delivery error if the selected destination fails.
+
+The general enquiry form on About uses the shared routing rule. A submission with Attend goes to Supabase. A general enquiry without Attend goes directly to Google Apps Script. Keep that route in the provider review while the execution account and applicable terms are being verified. This check used the deployed routing code and repository form callers. It did not submit live data.
+
 ## Resend acknowledgement email
 
 - On 1 December 2026 the Resend dashboard showed the `mediacollective` team with `mediacollective.events` verified in Ireland (`eu-west-1`). The sending region controls email routing. Resend documents storage and international transfers separately. [Resend GDPR guidance](https://resend.com/security/gdpr)
