@@ -114,6 +114,14 @@ export class FrankfurtOwnerClient {
     const response=await fetch(`${projectUrl}/storage/v1/object/event-gallery-private/${path}`,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{apikey:publishableKey,Authorization:`Bearer ${this.accessToken}`,'Content-Type':type,'x-upsert':'false'},body:file});
     if(!response.ok)throw new Error('Image upload failed. Check your connection and sign in again if needed.');
   }
+  async offAirAttendanceRows(){
+    return await this.call('/rest/v1/rpc/portal_owner_offair_attendance_rows') as unknown as {
+      guestRef:string; firstName:string; lastName:string; company:string;
+    }[];
+  }
+  async setOffAirAttendance(guest:string,status:AttendanceStatus){
+    return await this.call('/rest/v1/rpc/portal_owner_offair_attendance_set',{p_guest:guest,p_status:status}) as unknown as AttendanceReport;
+  }
   async attendance(sponsor:string|null=null){
     return await this.call('/rest/v1/rpc/portal_sponsor_attendance',{p_sponsor:sponsor}) as unknown as AttendanceReport;
   }
