@@ -12,6 +12,7 @@ export default function OwnerOffAirReport({ client }: { client: FrankfurtOwnerCl
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const summary = rows && summariseOffAirAttendance(rows);
+  const attendees = rows?.filter(row => row.attendance === 'attended') ?? [];
 
   async function load() {
     setBusy(true);
@@ -46,6 +47,11 @@ export default function OwnerOffAirReport({ client }: { client: FrankfurtOwnerCl
       </div>
       {error && <p role="alert" className="text-red-200">{error}</p>}
       {summary && <>
+        <h3 className="text-lg font-semibold">Turnout</h3>
+        <p className="text-sm text-white/70">
+          {attendees.length} confirmed attendees out of {summary.total} registrations
+          {summary.total > 0 && ` (${Math.round(attendees.length / summary.total * 100)}%)`}.
+        </p>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[{ label: 'Registrations', count: summary.total }, ...summary.attendance].map(({ label, count }) => (
             <div key={label} className="rounded-lg border border-white/15 p-4">
@@ -78,6 +84,30 @@ export default function OwnerOffAirReport({ client }: { client: FrankfurtOwnerCl
             </dl>
           </section>
         </div>
+        <section>
+          <h3 className="text-lg font-semibold">Who attended</h3>
+          {attendees.length === 0 ? <p className="mt-2 text-sm text-white/70">No attendees have been confirmed.</p> : (
+            <div className="mt-3 max-h-96 overflow-auto rounded-lg border border-white/15">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Confirmed OFF AIR attendees</caption>
+                <thead className="sticky top-0 bg-[#102630]">
+                  <tr>{['Name', 'Job title', 'Company', 'LinkedIn', 'Email'].map(label => (
+                    <th key={label} scope="col" className="px-3 py-2">{label}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>{attendees.map((row, index) => (
+                  <tr key={index} className="border-t border-white/15">
+                    <td className="px-3 py-2">{[row.firstName, row.lastName].filter(Boolean).join(' ') || '—'}</td>
+                    <td className="px-3 py-2">{row.jobTitle || '—'}</td>
+                    <td className="px-3 py-2">{row.company || '—'}</td>
+                    <td className="px-3 py-2">{row.linkedin || '—'}</td>
+                    <td className="break-words px-3 py-2">{row.email || '—'}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
         {summary.additionalRecords > 0 && (
           <p className="text-sm text-white/70">The detailed download includes {summary.additionalRecords} additional Eventbrite records for email coverage. They are excluded from the attendance totals.</p>
         )}
