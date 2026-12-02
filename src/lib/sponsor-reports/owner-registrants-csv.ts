@@ -1,3 +1,4 @@
+import {organisations, seniorityGroup, seniorityGroups} from './audience-profile';
 import {attendanceLabels, type AttendanceStatus} from './attendance';
 import type {Guest} from './enriched-review';
 type Row=Pick<Guest,'firstName'|'lastName'|'email'|'company'|'jobTitle'> & {linkedin?:string;registeredAt?:string};
@@ -19,7 +20,6 @@ export function offAirFinalReportCsv(rows:OffAirFinalReportRow[]){
 
 function registrantsCsv(rows:Partial<OffAirFinalReportRow>[], includeAttendance = false){
  const date=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(value)):'';
- const cell=(value:string)=>{const safe=/^[\s\u0000-\u001f]*[=+\-@]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
  const headings = ['First name','Last name','Email','Company','Job title','LinkedIn URL','Registration date (London)'];
  if (includeAttendance) headings.push('Attendance status','Source');
  const body = rows.map(r => {
@@ -27,5 +27,27 @@ function registrantsCsv(rows:Partial<OffAirFinalReportRow>[], includeAttendance 
   if (includeAttendance) values.push(attendanceLabels[r.attendance ?? 'unconfirmed'],'source' in r ? r.source ?? '' : '');
   return values;
  });
- return '\uFEFF'+[headings,...body].map(r=>r.map(cell).join(',')).join('\r\n');
+ return encodeCsv([headings,...body]);
+}
+
+export function offAirAttendanceSummaryCsv(rows:OffAirFinalReportRow[]){
+ const registrations = rows.filter(row => row.source !== 'Eventbrite registration');
+ const attended = registrations.filter(row => row.attendance === 'attended');
+ const companies = organisations(attended.map(row => ({company:row.company ?? ''})));
+ return encodeCsv([
+  ['Section','Measure','Count'],
+  ['Attendance','Total registration records',String(registrations.length)],
+  ...Object.entries(attendanceLabels).map(([key,label]) =>
+   ['Attendance',label,String(registrations.filter(row=>row.attendance===key).length)]),
+  ['Attendance','Additional Eventbrite records included only for email coverage',String(rows.length-registrations.length)],
+  ['Attendee profile','Organisations represented',String(companies.length)],
+  ...companies.map(company=>['Organisations',company.name,String(company.count)]),
+  ...seniorityGroups.map(group=>['Seniority (estimated from job titles)',group.label,
+   String(attended.filter(row=>seniorityGroup(row.jobTitle??'')===group.id).length)]),
+ ]);
+}
+
+function encodeCsv(rows:string[][]){
+ const cell=(value:string)=>{const safe=/^[\s\u0000-\u001f]*[=+\-@]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
+ return '\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
 }
