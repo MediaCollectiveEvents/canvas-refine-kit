@@ -162,6 +162,9 @@ export class FrankfurtOwnerClient {
     if(typeof result.signedURL!=='string'||!result.signedURL.startsWith('/object/sign/sponsor-reports-private/off-air/marketing/'))throw new Error('Marketing download unavailable.');
     return `${projectUrl}/storage/v1${result.signedURL}&download=${encodeURIComponent(file.filename)}`;
   }
+  async offAirFinalReport() {
+    return await this.call('/rest/v1/rpc/portal_owner_offair_final_report') as unknown as import('./owner-registrants-csv').OffAirFinalReportRow[];
+  }
   async exportRegistrants(partner?:string){return await this.call('/rest/v1/rpc/portal_registrants_export',{p_partner:partner??null}) as unknown as {rows:EventbriteReport['rows']};}
   async sponsorPreview(){return await this.call('/rest/v1/rpc/portal_owner_sponsor_preview') as unknown as {report:SponsorState;raw:EventbriteReport};}
   async invitationStatus(ref:string,added:boolean,expected:string){return await this.call('/rest/v1/rpc/portal_owner_invitation_status',{p_ref:ref,p_added:added,p_expected:expected}) as unknown as InvitationRequests;}
