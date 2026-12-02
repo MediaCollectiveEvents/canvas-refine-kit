@@ -12,6 +12,7 @@ const responseHeaders = {
   "Vary": "Origin",
 };
 
+const enquiryNoticeVersion = "enquiry-privacy-v1";
 const consentVersion = "event-updates-v1";
 const consentText = "I agree to receive emails about new Media Collective events and to the processing of my details for this purpose. I can withdraw consent at any time.";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -94,6 +95,9 @@ Deno.serve(async (request) => {
   const updates = data.formType === "event-updates";
   const about = siteOrigin === "https://www.mediacollective.events" && data.formType === "about-enquiry";
   const contact = siteOrigin === "https://www.mediacollective.events" && data.formType === "contact";
+  const usesEnquiryNotice = siteOrigin === "https://www.mediacollective.events" &&
+    data.formType === undefined && data.privacyNoticeVersion === enquiryNoticeVersion;
+  if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   const token = data["g-recaptcha-response"];
   if (!singleLine(token, 4096) || !singleLine(data.emailAddress, 255) || !emailPattern.test(data.emailAddress.trim()) ||
     !singleLine(data.fullName, 100)) return receipt(false);
@@ -103,7 +107,7 @@ Deno.serve(async (request) => {
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
   } else {
     if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
-      !singleLine(data.howEngage, 500) || data.consent !== "Y") return receipt(false);
+      !singleLine(data.howEngage, 500) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
     const choices = data.howEngage.split(", ");
     if (updates) {
       if (data.consentVersion !== consentVersion || typeof data.requestId !== "string" ||
@@ -150,9 +154,10 @@ Deno.serve(async (request) => {
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const sourceRef = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const saved = await rpc("portal_record_website_invitation", {
+    const saved = await rpc(usesEnquiryNotice ? "portal_record_website_invitation_with_notice" : "portal_record_website_invitation", {
       p_key: key, p_source_ref: sourceRef, p_name: data.fullName.trim(),
       p_company: data.companyName.trim(), p_email: email, p_event: data.event.trim(), p_engagement: data.howEngage,
+      ...(usesEnquiryNotice ? { p_notice_version: enquiryNoticeVersion } : {}),
     }, publishableKey!);
     return saved === true ? receipt(true) : receipt(false, true);
   } catch {

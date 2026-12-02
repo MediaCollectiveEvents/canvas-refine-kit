@@ -1,6 +1,6 @@
 import { EVENT_UPDATES_CONSENT_TEXT, getEventUpdatesMetadata } from "@/lib/eventUpdates";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
-import { aboutEnquiriesOnSupabase, sendEnquiry, EnquiryDeliveryError } from "@/lib/enquiryTransport";
+import { aboutEnquiriesOnSupabase, enquiryPrivacyNoticeEnabled, sendEnquiry, EnquiryDeliveryError, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import { useState, useRef, useEffect, useMemo, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -56,6 +56,8 @@ const stage4Schema = z.object({
   gdprConsent: z.boolean().refine(val => val === true, "You must consent to continue")
 });
 const fullSchema = stage1Schema.merge(stage2Schema).merge(stage3Schema).merge(stage4Schema);
+const enquiryNoticeSchema = fullSchema.extend({ gdprConsent: z.boolean() });
+const enquiryNoticeVersion = "enquiry-privacy-v1";
 type FormData = z.infer<typeof fullSchema>;
 interface EventRegistrationFormProps {
   open: boolean;
@@ -106,10 +108,13 @@ const EventRegistrationForm = ({
   onCloseAutoFocus,
   event
 }: EventRegistrationFormProps) => {
+  const usesEnquiryNotice = enquiryPrivacyNoticeEnabled && !eventUpdatesOnly &&
+    (partnershipOnly || (attendanceOnly && usesSupabaseEventEnquiries));
+  const privacyStep = usesEnquiryNotice ? "Privacy" : "Consent";
   const eventOptions = useMemo(() => attendanceOnly ? getAttendanceOptions() : legacyEventOptions, [attendanceOnly]);
   const selectedId = eventUpdatesOnly ? "all-events" : attendanceOnly ? getAttendanceSelection(event) ?? preselectedEvent : preselectedEvent;
   const stages = eventUpdatesOnly ? [1, 4] : attendanceOnly ? getAttendanceStages(!!getAttendanceSelection(event)) : [1, 2, 3, 4];
-  const labels = stages.map(stage => stage === 1 ? "Details" : stage === 2 ? "Event" : stage === 3 ? "Engagement" : "Consent");
+  const labels = stages.map(stage => stage === 1 ? "Details" : stage === 2 ? "Event" : stage === 3 ? "Engagement" : privacyStep);
   const [currentStage, setCurrentStage] = useState(1);
   const reducedMotion = useReducedMotion();
   const verification = useEnquiryVerification(open && currentStage === 4);
@@ -127,7 +132,7 @@ const EventRegistrationForm = ({
   const [submitted, setSubmitted] = useState(false);
   const captchaRef = useRef<ReCAPTCHA>(null);
   const form = useForm<FormData>({
-    resolver: zodResolver(fullSchema),
+    resolver: zodResolver(usesEnquiryNotice ? enquiryNoticeSchema : fullSchema),
     defaultValues: {
       fullName: "",
       companyName: "",
@@ -165,7 +170,7 @@ const EventRegistrationForm = ({
     } else if (currentStage === 3) {
       isValid = await form.trigger(["engagementTypes"], { shouldFocus: true });
     } else if (currentStage === 4) {
-      isValid = await form.trigger(["gdprConsent"], { shouldFocus: true });
+      isValid = usesEnquiryNotice || await form.trigger(["gdprConsent"], { shouldFocus: true });
     }
     return isValid;
   };
@@ -239,7 +244,9 @@ const EventRegistrationForm = ({
         emailAddress: data.email,
         event: eventLabels,
         howEngage: engagementLabels,
-        consent: data.gdprConsent ? "Y" : "N",
+        ...(usesEnquiryNotice
+          ? { privacyNoticeVersion: enquiryNoticeVersion }
+          : { consent: data.gdprConsent ? "Y" : "N" }),
         ...(eventUpdatesOnly ? getEventUpdatesMetadata(updatesRequestId.current ??= crypto.randomUUID()) : {}),
         "g-recaptcha-response": captchaToken,
         ...(!partnershipOnly && !isGeneralAboutEnquiry ? { token: "3Fv9XqT7bLpK2zR8YwS6dN1mHjUaV5eG" } : {}),
@@ -422,18 +429,20 @@ const EventRegistrationForm = ({
               duration: reducedMotion ? 0 : 0.3
             }} className="space-y-4 sm:space-y-6">
                   <div className="text-center mb-3 sm:mb-6">
-                    <h3 className="font-display text-xl uppercase tracking-wide text-foreground">Privacy and consent</h3>
+                    <h3 className="font-display text-xl uppercase tracking-wide text-foreground">{usesEnquiryNotice ? "Privacy notice" : "Privacy and consent"}</h3>
                   </div>
 
 
                   <div className="p-4 bg-muted/50 rounded-lg text-base text-muted-foreground leading-relaxed">
                     <p>
-                      {eventUpdatesOnly ? "We use your details to record your request for emails announcing new Media Collective events." : "We use the details you provide to handle your enquiry and any relevant event follow-up."} Contact information is not automatically shared with all partners. Any sharing remains subject to explicit consent and our Privacy Policy. You can withdraw your consent at any time by contacting us. For full details, please review our{" "}
+                      {usesEnquiryNotice
+                        ? "We use your details to review your request and contact you about it. Read our "
+                        : <>{eventUpdatesOnly ? "We use your details to record your request for emails announcing new Media Collective events." : "We use the details you provide to handle your enquiry and any relevant event follow-up."} Contact information is not automatically shared with all partners. Any sharing remains subject to explicit consent and our Privacy Policy. You can withdraw your consent at any time by contacting us. For full details, please review our{" "}</>}
                       <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
                     </p>
                   </div>
 
-                  <FormField control={form.control} name="gdprConsent" render={({
+                  {!usesEnquiryNotice && <FormField control={form.control} name="gdprConsent" render={({
                 field
               }) => <FormItem className="flex items-start space-x-3 space-y-0">
                         <RegistrationControl>
@@ -445,7 +454,7 @@ const EventRegistrationForm = ({
                           </FormLabel>
                           <FormMessage />
                         </div>
-                      </FormItem>} />
+                      </FormItem>} />}
 
                   {verification.siteKey && <ReCAPTCHA
                     key={verification.attempt}

@@ -6,6 +6,7 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin",
 };
+const enquiryNoticeVersion = "enquiry-privacy-v1";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -41,11 +42,13 @@ Deno.serve(async (request) => {
   }
 
   if (!data || typeof data !== "object" || Array.isArray(data)) return receipt(false);
+  const usesEnquiryNotice = data.privacyNoticeVersion === enquiryNoticeVersion;
+  if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   const token = data["g-recaptcha-response"];
   if (!singleLine(token, 4096) || !singleLine(data.fullName, 100) ||
     !singleLine(data.companyName, 100) || !singleLine(data.emailAddress, 255) ||
     !emailPattern.test(data.emailAddress.trim()) || !singleLine(data.event, 1000) ||
-    !singleLine(data.howEngage, 30) || data.consent !== "Y") return receipt(false);
+    !singleLine(data.howEngage, 30) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
   const choices = data.howEngage.split(", ");
   if (new Set(choices).size !== choices.length || choices.some(choice => choice !== "Sponsor" && choice !== "Co-host")) {
     return receipt(false);
@@ -67,7 +70,8 @@ Deno.serve(async (request) => {
   const email = data.emailAddress.trim().toLowerCase();
   let enquiryId: string;
   try {
-    const response = await fetch(productionProject + "/rest/v1/rpc/portal_record_partnership_enquiry", {
+    const rpc = usesEnquiryNotice ? "portal_record_partnership_enquiry_with_notice" : "portal_record_partnership_enquiry";
+    const response = await fetch(productionProject + "/rest/v1/rpc/" + rpc, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,6 +81,7 @@ Deno.serve(async (request) => {
       body: JSON.stringify({
         p_name: data.fullName.trim(), p_company: data.companyName.trim(), p_email: email,
         p_event: data.event.trim(), p_engagement: choices.sort().join(", "),
+        ...(usesEnquiryNotice ? { p_notice_version: enquiryNoticeVersion } : {}),
       }),
       signal: AbortSignal.timeout(5000),
     });

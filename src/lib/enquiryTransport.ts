@@ -6,6 +6,7 @@ const eventEnquiryEndpoint = isStagingEnquiryBuild
   : import.meta.env?.VITE_PRODUCTION_ENQUIRY_ENDPOINT;
 
 export const partnershipEnquiriesEnabled = !isStagingEnquiryBuild && import.meta.env?.VITE_PRODUCTION_PARTNERSHIP_ENQUIRIES === "true";
+export const enquiryPrivacyNoticeEnabled = !isStagingEnquiryBuild && import.meta.env?.VITE_PRODUCTION_ENQUIRY_PRIVACY_NOTICE === "true";
 const partnershipEndpoint = "https://qtmbioguefmtwtngbava.supabase.co/functions/v1/partnership-enquiry";
 
 export const usesSupabaseEventEnquiries = Boolean(eventEnquiryEndpoint);
