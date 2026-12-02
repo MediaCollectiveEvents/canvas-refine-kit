@@ -30,20 +30,33 @@ function registrantsCsv(rows:Partial<OffAirFinalReportRow>[], includeAttendance 
  return encodeCsv([headings,...body]);
 }
 
-export function offAirAttendanceSummaryCsv(rows:OffAirFinalReportRow[]){
+export function summariseOffAirAttendance(rows:OffAirFinalReportRow[]){
  const registrations = rows.filter(row => row.source !== 'Eventbrite registration');
  const attended = registrations.filter(row => row.attendance === 'attended');
  const companies = organisations(attended.map(row => ({company:row.company ?? ''})));
+ return {
+  total: registrations.length,
+  additionalRecords: rows.length - registrations.length,
+  attendance: Object.entries(attendanceLabels).map(([key, label]) => ({
+   label, count: registrations.filter(row => row.attendance === key).length,
+  })),
+  companies,
+  seniority: seniorityGroups.map(group => ({
+   label: group.label, count: attended.filter(row => seniorityGroup(row.jobTitle ?? '') === group.id).length,
+  })),
+ };
+}
+
+export function offAirAttendanceSummaryCsv(rows:OffAirFinalReportRow[]){
+ const summary = summariseOffAirAttendance(rows);
  return encodeCsv([
   ['Section','Measure','Count'],
-  ['Attendance','Total registration records',String(registrations.length)],
-  ...Object.entries(attendanceLabels).map(([key,label]) =>
-   ['Attendance',label,String(registrations.filter(row=>row.attendance===key).length)]),
-  ['Attendance','Additional Eventbrite records included only for email coverage',String(rows.length-registrations.length)],
-  ['Attendee profile','Organisations represented',String(companies.length)],
-  ...companies.map(company=>['Organisations',company.name,String(company.count)]),
-  ...seniorityGroups.map(group=>['Seniority (estimated from job titles)',group.label,
-   String(attended.filter(row=>seniorityGroup(row.jobTitle??'')===group.id).length)]),
+  ['Attendance','Total registration records',String(summary.total)],
+  ...summary.attendance.map(({ label, count }) => ['Attendance',label,String(count)]),
+  ['Attendance','Additional Eventbrite records included only for email coverage',String(summary.additionalRecords)],
+  ['Attendee profile','Organisations represented',String(summary.companies.length)],
+  ...summary.companies.map(({ name, count }) => ['Organisations',name,String(count)]),
+  ...summary.seniority.map(({ label, count }) => ['Seniority (estimated from job titles)',label,String(count)]),
  ]);
 }
 
