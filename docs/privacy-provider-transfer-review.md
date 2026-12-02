@@ -72,6 +72,10 @@ Paskell’s original feedback was not available in the connected mail searches, 
 - The production function sends the recipient email address and a fixed acknowledgement subject and body through Resend. The sender is set by production configuration. The Resend mediacollective team’s sent-email log showed a delivered production partnership acknowledgement and a distinct staging test acknowledgement. This matched the production sender to the verified team without sending a new email.
 - The standard [Resend Data Processing Addendum](https://resend.com/legal/dpa) names Plus Five Five, Inc. and applies upon acceptance of the Terms of Service. It provides for UK transfers under the standard contractual clauses with the UK Addendum, where applicable.
 
+## Contact form reCAPTCHA browser check
+
+On 2 December 2026 the live homepage had no reCAPTCHA script or iframe in the observed page before opening Contact us. Opening the dialog loaded Google and gstatic reCAPTCHA scripts and Google verification frames before any form submission. This was an in-app browser resource check. Third-party cookie writes, blocking and expiry were not observed, and no test enquiry was submitted. The cookie assessment remains open.
+
 ## Fonts
 
 Montserrat, Source Sans 3 and Satisfy are served from `public/fonts` for both the website and CMS preview. The upstream font files, supported subsets and existing weight ranges are retained. The same directory includes the SIL Open Font License texts for Montserrat and Source Sans 3 and the Apache licence for Satisfy.
