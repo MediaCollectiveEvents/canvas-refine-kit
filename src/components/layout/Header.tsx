@@ -68,8 +68,12 @@ const Header = () => {
         }))
       : fallbackNavItems;
 
+  const showTeam = import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events";
   const navItems = [
     ...configuredNavItems.filter(item => !/^\/(?:eventhub|partner-portal)\/?$/.test(item.href)),
+    ...(showTeam && !configuredNavItems.some(item => /^\/about\/?$/.test(item.href))
+      ? [{ label: "Team", href: "/about" }]
+      : []),
     { label: "Event Hub", href: "/eventhub/" },
   ];
 
