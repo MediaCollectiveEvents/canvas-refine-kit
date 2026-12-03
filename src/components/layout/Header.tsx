@@ -117,11 +117,8 @@ const Header = () => {
       <ContactForm open={isFormOpen} onOpenChange={setIsFormOpen} fallbackFocusRef={menuToggle} />
 
       <header
-        className="
-          site-gutter fixed top-0 left-0 right-0 z-50 lg:max-xl:!px-[clamp(32px,calc(37.5vw-352px),128px)]
-          bg-[#08111f]
-          backdrop-blur-md
-        "
+        className={`site-gutter fixed top-0 left-0 right-0 z-50 bg-[#08111f] backdrop-blur-md
+          ${showTeam ? "lg:max-xl:!px-6" : "lg:max-xl:!px-[clamp(32px,calc(37.5vw-352px),128px)]"}`}
       >
         {/* top glow line */}
 
@@ -178,7 +175,7 @@ const Header = () => {
 
           {/* DESKTOP HEADER */}
 
-          <div className="hidden h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 lg:grid xl:gap-10">
+          <div className={`hidden h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center lg:grid ${showTeam ? "gap-4 xl:gap-6" : "gap-6 xl:gap-10"}`}>
             <Link to="/" className="relative z-10 shrink-0 justify-self-start">
               <img
                 {...headerLogoImage}
@@ -190,7 +187,7 @@ const Header = () => {
             {/* NAVIGATION */}
 
             <nav className="relative flex min-w-0 items-center justify-center">
-              <div className="flex items-center gap-5 xl:gap-8">
+              <div className={`flex items-center ${showTeam ? "gap-3 xl:gap-5 2xl:gap-8" : "gap-5 xl:gap-8"}`}>
                 {navItems.map((item) => {
                   const isActive =
                     item.href === activeHref;
@@ -204,8 +201,7 @@ const Header = () => {
                       className={`
                         relative inline-flex min-h-11 items-center whitespace-nowrap pb-1
                         font-display font-medium uppercase
-                        tracking-[0.1em] xl:tracking-[0.14em]
-                        text-sm xl:text-[0.9rem]
+                        ${showTeam ? "text-[13px] tracking-[0.08em] xl:text-sm xl:tracking-[0.1em]" : "text-sm tracking-[0.1em] xl:text-[0.9rem] xl:tracking-[0.14em]"}
                         transition-all duration-200
                         ${
                           isActive
