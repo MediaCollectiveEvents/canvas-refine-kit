@@ -24,35 +24,53 @@ const feedbackGroups = [
 const organiserMetrics = { impressions: 4580, engagements: 184, reposts: 31, posts: 7 };
 export const offAirImpressionsLabel = `${(Math.floor(organiserMetrics.impressions / 500) * 500).toLocaleString('en-GB')}+`;
 
+const editorialLinks = [
+  {
+    title: 'Three predictions about the future of TV',
+    url: 'https://www.decodetv.com/2026/11/25/off-air-three-predictions-about-the-future-of-tv/',
+    credit: 'decodeTV original · Stuart Thomson · 25 Nov 2026',
+    republication: 'https://rethinkresearch.biz/articles/off-air-three-predictions-about-the-future-of-tv/',
+  },
+  {
+    title: 'The OFF AIR Debrief: 2026 in review',
+    url: 'https://www.decodetv.com/2026/12/01/the-off-air-debrief-2026-in-review/',
+    credit: 'decodeTV · Stuart Thomson · 1 Dec 2026',
+  },
+  {
+    title: 'OFF AIR: the effective uses of AI',
+    url: 'https://www.decodetv.com/2026/11/26/off-air-the-effective-uses-of-ai/',
+    credit: 'decodeTV · Stuart Thomson · 26 Nov 2026',
+  },
+  {
+    title: 'Off-air – talking about Television',
+    url: 'https://iannock.substack.com/p/off-air-talking-about-television',
+    credit: 'Substack · Ian Nock · 1 Dec 2026',
+  },
+];
+
+const editorialLinkClass = 'font-semibold text-white hover:text-primary hover:underline focus-visible:text-primary';
+
 export function OffAirPressCoverage() {
-  return <section className="mt-5">
-    <h3 className="font-semibold">Press coverage</h3>
-          <ul className="mt-2 space-y-2 text-sm">
-            <li>
-              <a className="text-primary underline underline-offset-4" href="https://www.decodetv.com/2026/11/25/off-air-three-predictions-about-the-future-of-tv/">Three predictions about the future of TV</a>
-              <span className="text-white/70"> · decodeTV original, Stuart Thomson, 25 Nov 2026 · </span>
-              <a className="text-primary underline underline-offset-4" href="https://rethinkresearch.biz/articles/off-air-three-predictions-about-the-future-of-tv/">Faultline/Rethink republication</a>
-            </li>
-            <li>
-              <a className="text-primary underline underline-offset-4" href="https://www.decodetv.com/2026/12/01/the-off-air-debrief-2026-in-review/">The OFF AIR Debrief: 2026 in review</a>
-              <span className="text-white/70"> · decodeTV, Stuart Thomson, 1 Dec 2026</span>
-            </li>
-            <li>
-              <a className="text-primary underline underline-offset-4" href="https://www.decodetv.com/2026/11/26/off-air-the-effective-uses-of-ai/">OFF AIR: the effective uses of AI</a>
-              <span className="text-white/70"> · decodeTV, Stuart Thomson, 26 Nov 2026</span>
-            </li>
-            <li>
-              <a className="text-primary underline underline-offset-4" href="https://iannock.substack.com/p/off-air-talking-about-television">Off-air – talking about Television</a>
-              <span className="text-white/70"> · Substack, Ian Nock, 1 Dec 2026</span>
-            </li>
-          </ul>
-  </section>;
+  return (
+    <section className="rounded-xl bg-[#122630] p-5 sm:p-6">
+      <h3 className="font-display text-xl font-semibold">Press coverage</h3>
+      <ul className="mt-2 divide-y divide-white/10">
+        {editorialLinks.map(({ title, url, credit, republication }) => (
+          <li key={url} className="py-3">
+            <a className={editorialLinkClass} href={url}>{title}</a>
+            <p className="mt-1 text-sm text-white/70">{credit}</p>
+            {republication && <a className="mt-1 inline-block text-sm text-primary underline underline-offset-4" href={republication}>Faultline/Rethink republication</a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function FeedbackQuote({ entry, featured = false }: { entry: string[]; featured?: boolean }) {
   const [quote, attribution] = entry;
-  return <figure className="border-l-2 border-primary/40 pl-4">
-    <blockquote className={featured ? 'font-display text-xl font-semibold sm:text-2xl' : 'text-sm text-white/90'}>“{quote}”</blockquote>
+  return <figure className={featured ? "rounded-xl bg-[#18333e] p-6 sm:p-8" : "rounded-xl bg-[#122630] p-5"}>
+    <blockquote className={featured ? 'font-display text-xl font-semibold sm:text-3xl' : 'text-sm text-white/90'}>“{quote}”</blockquote>
     <figcaption className="mt-2 text-sm text-white/75">{attribution}</figcaption>
   </figure>;
 }
@@ -61,37 +79,43 @@ export default function OffAirBeyondTheRoom({ onViewMaterials }: { onViewMateria
   const sponsors = feedbackGroups[0].quotes;
   return <>
     <section aria-labelledby="off-air-beyond-the-room" className="border-t border-white/15 pt-6">
-      <h2 id="off-air-beyond-the-room" className="font-display text-2xl font-semibold">Beyond the Room</h2>
+      <h2 id="off-air-beyond-the-room" className="font-display text-[26px] font-semibold sm:text-3xl">Media Coverage &amp; Digital Impact</h2>
       <p className="mt-2 text-sm text-white/75">The OFF AIR conversation continued beyond the event itself, amplified through organiser activity, press coverage and the wider media industry.</p>
-      <section className="mt-5">
-        <h3 className="font-semibold">Organiser Activity</h3>
+      <section className="mt-5 rounded-xl bg-[#122630] p-5 sm:p-6">
+        <h3 className="font-display text-xl font-semibold">Organiser Activity</h3>
         <p className="text-sm text-white/75">The Media Collective — LinkedIn posts</p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-white/15 py-3 sm:grid-cols-4">
-          {[[offAirImpressionsLabel,'LinkedIn impressions'],[organiserMetrics.engagements,'Social engagements'],[organiserMetrics.reposts,'Reposts'],[organiserMetrics.posts,'LinkedIn posts']].map(([value,label])=>(
-            <div key={label}><dt className="text-sm text-white/75">{label}</dt><dd className="mt-1 text-2xl font-semibold text-primary">{value}</dd></div>
+        <dl className="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-5 sm:items-end">
+          <div className="col-span-3 flex flex-col-reverse sm:col-span-2">
+            <dt className="mt-1 text-sm text-white/80">LinkedIn impressions</dt>
+            <dd className="font-display text-4xl font-semibold text-primary">{offAirImpressionsLabel}</dd>
+          </div>
+          {[[organiserMetrics.engagements,'Social engagements'],[organiserMetrics.reposts,'Reposts'],[organiserMetrics.posts,'LinkedIn posts']].map(([value,label])=>(
+            <div className="flex flex-col-reverse justify-end" key={label}><dt className="text-sm text-white/75">{label}</dt><dd className="text-2xl font-semibold text-white">{value}</dd></div>
           ))}
         </dl>
         <p className="mt-3 text-sm text-white/75">LinkedIn figures relate exclusively to The Media Collective’s own posts, as of 3 December 2026. Impressions can include repeat views.</p>
         <p className="mt-2 text-sm text-white/75">Profile-level LinkedIn seniority, 5 September to 3 December 2026 · Director 22% · VP 9% · CXO 8%</p>
       </section>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
       <OffAirPressCoverage/>
-      <section className="mt-5">
-        <h3 className="font-semibold">Industry amplification</h3>
+      <section className="rounded-xl bg-[#122630] p-5 sm:p-6">
+        <h3 className="font-display text-xl font-semibold">Industry amplification</h3>
         <p className="mt-2 text-sm text-white/75">Co-organisers, sponsors, speakers and the wider media community shared OFF AIR beyond The Media Collective’s own LinkedIn activity.</p>
-          <ul className="mt-2 space-y-2 text-sm">
-            <li><a className="text-primary underline underline-offset-4" href="https://www.linkedin.com/posts/chris-parry-media-collective_offair-mediacollective-decodetv-share-7520520473869312000-UgoT">The Media Collective and decodeTV on LinkedIn</a></li>
-            <li>
-              <a className="text-primary underline underline-offset-4" href="https://www.4rfv.co.uk/industrynews/337554/itv_fincons_and_sdvi_win_video_tech_award">ITV, Fincons and SDVI win Video Tech Award</a>
-              <span className="text-white/70"> · 4RFV · </span>
+          <ul className="mt-2 divide-y divide-white/10">
+            <li className="py-3"><a className={editorialLinkClass} href="https://www.linkedin.com/posts/chris-parry-media-collective_offair-mediacollective-decodetv-share-7520520473869312000-UgoT">The Media Collective and decodeTV on LinkedIn</a></li>
+            <li className="py-3">
+              <a className={editorialLinkClass} href="https://www.4rfv.co.uk/industrynews/337554/itv_fincons_and_sdvi_win_video_tech_award">ITV, Fincons and SDVI win Video Tech Award</a>
+              <p className="my-1 text-sm text-white/70">4RFV</p>
               <a className="text-primary underline underline-offset-4" href="https://www.finconsgroup.com/newsroom/news/fincons-wins-video-tech-collaboration-award-with-itv-and-sdvi.kl">Fincons announcement</a>
             </li>
           </ul>
-        <p className="mt-2 text-sm"><a className="text-primary underline underline-offset-4" href="https://www.linkedin.com/posts/paulmarkham1_offair-pervasiveconnectivity-futureofmedia-share-7531335418068537344-eP55/">Paul Markham’s OFF AIR recap</a></p>
+        <p className="border-t border-white/10 py-3"><a className={editorialLinkClass} href="https://www.linkedin.com/posts/paulmarkham1_offair-pervasiveconnectivity-futureofmedia-share-7531335418068537344-eP55/">Paul Markham’s OFF AIR recap</a></p>
       </section>
+      </div>
       <Button className="mt-5" variant="outline" onClick={onViewMaterials}>View Media &amp; Assets</Button>
     </section>
     <section aria-labelledby="off-air-industry-feedback" className="border-t border-white/15 pt-6">
-      <h2 id="off-air-industry-feedback" className="font-display text-2xl font-semibold">What the Industry Said</h2>
+      <h2 id="off-air-industry-feedback" className="font-display text-[26px] font-semibold sm:text-3xl">What the Industry Said</h2>
       <p className="mb-5 mt-2 text-sm text-white/75">Sponsors, speakers and attendees praised the panel discussions, networking and relaxed atmosphere.</p>
       <FeedbackQuote entry={sponsors[1]} featured/>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">

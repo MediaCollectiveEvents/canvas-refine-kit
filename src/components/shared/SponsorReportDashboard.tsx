@@ -171,7 +171,7 @@ export default function SponsorReportDashboard({anonymised=false,report,loadEven
   });
  };
  const showRecordings=()=>{
-  setTab('report');
+  setTab('materials');
   requestAnimationFrame(()=>{
    recordingsRef.current?.focus({preventScroll:true});
    recordingsRef.current?.scrollIntoView({block:'start'});
@@ -213,47 +213,45 @@ export default function SponsorReportDashboard({anonymised=false,report,loadEven
  </section>{!preEvent&&<div ref={attendanceRef} className="scroll-mt-28 lg:scroll-mt-48"><PartnerAttendanceReport rows={reportRows} report={attendanceReport} eventName={eventName} eventDate={event?.date} onWhoAttended={attendanceReport&&reportRows?showAttendees:undefined}/></div>}
 
  </>;
- return <>{event?<section className="py-7 sm:py-12"><h2 className="font-display text-3xl">{event.name} report</h2><p className="mt-3 text-white/70">{event.date} · {event.venue}</p></section>:<><PartnerEventHero now={now} compact={impact}/><PartnerEventProducers compact={impact}/></>}
+ return <div className={impact?"off-air-partner-report":undefined}>{event?<section className="py-7 sm:py-12"><h2 className="font-display text-3xl">{event.name} report</h2><p className="mt-3 text-white/70">{event.date} · {event.venue}</p></section>:<><PartnerEventHero now={now} compact={impact}/><PartnerEventProducers compact={impact}/></>}
  <Tabs ref={tabsRef} className={impact?"partner-resource-tabs partner-impact-tabs":"partner-resource-tabs"} value={tab} onValueChange={setTab}><TabsList aria-label="Partner resources" className="h-auto w-full flex-wrap justify-start gap-2 rounded-xl border border-white/20 bg-[#122630] p-2">{(impact?impactTabs:[['report',preEvent?'Registrants':'Attendance report'],['event','Event information'],['materials','Marketing & gallery']]).map(([id,label])=><TabsTrigger key={id} value={id} className="min-h-14 flex-1 rounded-lg border border-white/15 px-4 py-4 text-base font-semibold sm:px-6 sm:text-lg text-white/85 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-primary data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-[#071b23] data-[state=active]:shadow-none">{label}</TabsTrigger>)}</TabsList>
  <TabsContent value="report" className="mt-0">
- {impact?<div className="space-y-10 py-7">
+ {impact?<div className="space-y-10 pb-8 pt-7 sm:space-y-12">
   <section aria-labelledby="off-air-glance">
    <h2 id="off-air-glance" className="font-display text-3xl font-semibold">OFF AIR — At a glance</h2>
-   <h3 className="mt-5 font-semibold">In the Room</h3>
-   <dl className="mt-2 grid grid-cols-2 gap-4 rounded-xl border border-white/15 bg-[#122630] px-4 py-4 md:grid-cols-4 sm:px-6">
+   <dl className="mt-5 grid grid-cols-2 divide-x-0 gap-4 rounded-xl bg-[#122630] p-4 md:grid-cols-4 sm:p-6">
     {[
      [confirmed?.length??'—', 'Confirmed attendees'],
      [reportRows?.length??'—', 'Registered guests'],
      [confirmed?attendedOrganisations.length:'—', 'Organisations represented'],
      [confirmed?.length?`${directorShare}%`:'—', 'Director level and above'],
-    ].map(([value,label])=><div key={label} className="flex flex-col-reverse justify-end gap-1"><dt className="text-sm text-white/75">{label}</dt><dd className="font-display text-3xl font-semibold text-white sm:text-4xl">{value}</dd></div>)}
+    ].map(([value,label])=><div key={label} className="flex flex-col-reverse justify-end gap-1"><dt className="text-sm text-white/75">{label}</dt><dd className="font-display text-3xl font-semibold text-primary sm:text-[40px] sm:leading-none">{value}</dd></div>)}
    </dl>
    {confirmed&&<div className="mt-3 flex flex-wrap items-center gap-3">
     <Button variant="brand" onClick={showAttendees}>Who attended</Button>
     <button type="button" className="min-h-10 text-sm font-semibold text-primary underline underline-offset-4" onClick={()=>{openTab('directory');requestAnimationFrame(()=>attendanceRef.current?.scrollIntoView({block:'start'}));}}>View attendance summary</button>
    </div>}
-   <h3 className="mt-5 font-semibold">Beyond the Room</h3>
-   <dl className="mt-3 grid gap-4 md:grid-cols-3">
+   <h3 className="mt-5 font-semibold">Media Coverage &amp; Digital Impact</h3>
+   <dl className="mt-3 grid gap-4 rounded-xl bg-[#10242d] p-4 sm:p-5 md:grid-cols-3">
     <div className="border-l-2 border-primary/50 pl-3"><dt className="font-semibold">{offAirImpressionsLabel} LinkedIn impressions</dt><dd className="text-sm text-white/75">Organiser activity — The Media Collective LinkedIn posts</dd></div>
     <div className="border-l-2 border-white/25 pl-3"><dt className="font-semibold">Press coverage</dt><dd className="text-sm text-white/75">Industry editorial, analysis and republication.</dd></div>
     <div className="border-l-2 border-white/25 pl-3"><dt className="font-semibold">Industry amplification</dt><dd className="text-sm text-white/75">Extended exposure through co-organisers, sponsors, speakers and the wider media community.</dd></div>
    </dl>
   </section>
-  {panelRecordings&&<div ref={recordingsRef} tabIndex={-1} className="scroll-mt-24 lg:scroll-mt-60">{panelRecordings}</div>}
-  <PartnerAudienceProfile classifySeniority={classifySeniority} rows={confirmed} attendees compact title="In the Room" onOrganisation={selectOrganisation} summary={{organisations:attendedOrganisations,directorShare}}/>
+  <PartnerAudienceProfile classifySeniority={classifySeniority} rows={confirmed} attendees compact title="Audience & Industry Representation" onOrganisation={selectOrganisation} summary={{organisations:attendedOrganisations,directorShare}}/>
   <section aria-labelledby="off-air-photos">
    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="off-air-photos" className="font-display text-2xl font-semibold">OFF AIR in pictures</h2>{gallery&&<Button variant="outline" onClick={()=>openTab('materials')}>View full gallery</Button>}</div>
-   <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-4">
-    {[
-     [panelPhoto,'The conversations'],
-     [audiencePhoto,'The audience'],
-     [stagePhoto,'On the OFF AIR stage'],
-    ].map(([src,label])=><figure key={src}><img src={src} alt={label} loading="lazy" className="aspect-[4/3] max-h-40 w-full rounded-lg object-cover"/><figcaption className="mt-1 text-sm text-white/75">{label}</figcaption></figure>)}
+   <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[2fr_1fr] lg:grid-rows-2">
+    <figure className="relative col-span-2 min-w-0 overflow-hidden rounded-xl lg:col-span-1 lg:row-span-2">
+     <img src={audiencePhoto} alt="Audience watching the OFF AIR panel" loading="lazy" className="aspect-[16/10] h-full w-full object-cover"/>
+    </figure>
+    <img src={panelPhoto} alt="Panellists in conversation at OFF AIR" loading="lazy" className="aspect-video h-full w-full rounded-xl object-cover"/>
+    <img src={stagePhoto} alt="Speakers on the OFF AIR stage" loading="lazy" className="aspect-video h-full w-full rounded-xl object-cover"/>
    </div>
   </section>
   <OffAirBeyondTheRoom onViewMaterials={()=>openTab('materials')}/>
-  <section className="border-t border-white/15 pt-6">
-   <h2 className="font-display text-2xl font-semibold">The conversation doesn’t end here.</h2>
+  <section className="rounded-xl bg-[#143039] p-6 sm:p-8">
+   <h2 className="font-display text-[26px] font-semibold sm:text-3xl">The conversation doesn’t end here.</h2>
    <p className="mt-3 max-w-3xl text-white/75">OFF AIR brought together senior leaders from across the media industry, creating opportunities for meaningful conversations, valuable connections and new relationships.</p>
    <p className="mt-2 text-white/75">Explore how your partnership could continue through The Media Collective’s future events.</p>
    <div className="mt-4 flex flex-wrap gap-3"><Button asChild variant="brand"><a href="https://calendly.com/mediacollective/call-with-chris" target="_blank" rel="noopener noreferrer">Discuss your next partnership</a></Button><Button asChild variant="outline"><a href="/events">Explore upcoming events</a></Button></div>
@@ -266,5 +264,5 @@ export default function SponsorReportDashboard({anonymised=false,report,loadEven
  </>}
  </TabsContent>
  {impact&&<TabsContent value="directory">{directory}</TabsContent>}
-<TabsContent value="event">{event?<section className="my-8 rounded-xl border border-white/15 p-6"><h2 className="font-display text-2xl">Event information</h2><p className="mt-3">{event.date} · {event.venue}</p></section>:<>{impact&&panelRecordings?<Button className="mt-5" variant="outline" onClick={showRecordings}>Panel recordings and transcripts</Button>:panelRecordings}<PartnerEventInformation/></>}</TabsContent><TabsContent value="materials">{impact&&panelRecordings&&<Button className="mt-5" variant="outline" onClick={showRecordings}>Panel recordings and transcripts</Button>}<MarketingDownloads load={loadMarketing} gallery={gallery} marketing={marketing} files={event?[]:undefined} eventName={eventName} grouped={impact}/>{impact&&<><OffAirPressCoverage/>{downloadsOpen&&loadDownload&&<section className="mt-6"><h3 className="font-semibold">Downloadable resources</h3><Button className="mt-3" variant="outline" onClick={()=>openTab('directory')}>Find the registrants CSV in Attendee Directory</Button></section>}</>}</TabsContent></Tabs> {!impact&&<div className="partner-cta my-12 grid gap-5 md:grid-cols-2"><section className="rounded-2xl border border-white/10 bg-[#122630] p-7"><h2 className="font-display text-2xl font-semibold">Promote your partnership</h2><p className="my-5 text-white/65">Logos, social graphics and event images for {eventName}.</p><Button variant="outline" onClick={()=>{setTab('materials');window.scrollTo({top:0,behavior:'smooth'});}}>Marketing & gallery →</Button></section><section className="rounded-2xl border border-white/10 bg-[#122630] p-7"><h2 className="font-display text-2xl font-semibold">Your next partnership</h2><p className="my-5 text-white/65">Talk to Chris about upcoming Media Collective events and sponsorship.</p><Button asChild variant="brand"><a href="https://calendly.com/mediacollective/call-with-chris" target="_blank" rel="noopener noreferrer">Book a call</a></Button></section></div>}{showTerms&&<Dialog open onOpenChange={setShowTerms}><DialogContent className="max-h-[85vh] overflow-auto border-white/20 bg-[#102630] text-white"><DialogHeader><DialogTitle>{eventName} portal terms</DialogTitle><DialogDescription className="text-white/60">Use of registrant information and event materials</DialogDescription></DialogHeader><ul className="list-disc space-y-3 pl-5 text-sm leading-relaxed text-white/75">{eventTerms.map(term=><li key={term}>{term}</li>)}</ul><p className="text-xs text-white/45">Version {report.termsVersion}</p></DialogContent></Dialog>}</>;
+<TabsContent value="event">{event?<section className="my-8 rounded-xl border border-white/15 p-6"><h2 className="font-display text-2xl">Event information</h2><p className="mt-3">{event.date} · {event.venue}</p></section>:<>{impact&&panelRecordings?<Button className="mt-5" variant="outline" onClick={showRecordings}>Panel recordings and transcripts</Button>:panelRecordings}<PartnerEventInformation/></>}</TabsContent><TabsContent value="materials">{impact&&panelRecordings&&<div ref={recordingsRef} tabIndex={-1} className="scroll-mt-16 outline-none">{panelRecordings}</div>}<MarketingDownloads load={loadMarketing} gallery={gallery} marketing={marketing} files={event?[]:undefined} eventName={eventName} grouped={impact}/>{impact&&<><OffAirPressCoverage/>{downloadsOpen&&loadDownload&&<section className="mt-6"><h3 className="font-semibold">Downloadable resources</h3><Button className="mt-3" variant="outline" onClick={()=>openTab('directory')}>Find the registrants CSV in Attendee Directory</Button></section>}</>}</TabsContent></Tabs> {!impact&&<div className="partner-cta my-12 grid gap-5 md:grid-cols-2"><section className="rounded-2xl border border-white/10 bg-[#122630] p-7"><h2 className="font-display text-2xl font-semibold">Promote your partnership</h2><p className="my-5 text-white/65">Logos, social graphics and event images for {eventName}.</p><Button variant="outline" onClick={()=>{setTab('materials');window.scrollTo({top:0,behavior:'smooth'});}}>Marketing & gallery →</Button></section><section className="rounded-2xl border border-white/10 bg-[#122630] p-7"><h2 className="font-display text-2xl font-semibold">Your next partnership</h2><p className="my-5 text-white/65">Talk to Chris about upcoming Media Collective events and sponsorship.</p><Button asChild variant="brand"><a href="https://calendly.com/mediacollective/call-with-chris" target="_blank" rel="noopener noreferrer">Book a call</a></Button></section></div>}{showTerms&&<Dialog open onOpenChange={setShowTerms}><DialogContent className="max-h-[85vh] overflow-auto border-white/20 bg-[#102630] text-white"><DialogHeader><DialogTitle>{eventName} portal terms</DialogTitle><DialogDescription className="text-white/60">Use of registrant information and event materials</DialogDescription></DialogHeader><ul className="list-disc space-y-3 pl-5 text-sm leading-relaxed text-white/75">{eventTerms.map(term=><li key={term}>{term}</li>)}</ul><p className="text-xs text-white/45">Version {report.termsVersion}</p></DialogContent></Dialog>}</div>;
 }
