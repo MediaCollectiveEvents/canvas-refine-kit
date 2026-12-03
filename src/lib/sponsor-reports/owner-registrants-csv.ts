@@ -1,4 +1,4 @@
-import {organisations, seniorityGroup, seniorityGroups} from './audience-profile';
+import {organisations, offAirSeniorityGroup, seniorityGroups} from './audience-profile';
 import {attendanceLabels, type AttendanceStatus} from './attendance';
 import type {Guest} from './enriched-review';
 type Row=Pick<Guest,'firstName'|'lastName'|'email'|'company'|'jobTitle'> & {linkedin?:string;registeredAt?:string};
@@ -42,7 +42,7 @@ export function summariseOffAirAttendance(rows:OffAirFinalReportRow[]){
   })),
   companies,
   seniority: seniorityGroups.map(group => ({
-   label: group.label, count: attended.filter(row => seniorityGroup(row.jobTitle ?? '') === group.id).length,
+   label: group.label, count: attended.filter(row => offAirSeniorityGroup(row.jobTitle ?? '') === group.id).length,
   })),
  };
 }
