@@ -12,6 +12,7 @@ const panels = [
 
 function Panel({ slug, title, topic, client }: { slug: string; title: string; topic: string; client: RecordingsClient }) {
   const [audio, setAudio] = useState('');
+  const [metadataReady, setMetadataReady] = useState(false);
   const [pending, setPending] = useState('');
   const [error, setError] = useState('');
 
@@ -20,7 +21,7 @@ function Panel({ slug, title, topic, client }: { slug: string; title: string; to
     setError('');
     try {
       const url = await client.panelFile(slug, format);
-      if (format === 'm4a') setAudio(url);
+      if (format === 'm4a') { setMetadataReady(false); setAudio(url); }
       else window.location.assign(url);
     } catch {
       setError('This file could not be opened. Please try again.');
@@ -34,8 +35,9 @@ function Panel({ slug, title, topic, client }: { slug: string; title: string; to
     <p className="text-sm text-white/75">{topic}</p>
     <div className="mt-auto flex flex-wrap items-center gap-3">
       {audio
-        ? <audio aria-label={`Recording of ${title}`} className="w-full max-w-md" src={audio} controls preload="none"
+        ? <><audio aria-label={`Recording of ${title}`} className="w-full max-w-md" src={audio} controls preload="metadata" onLoadedMetadata={() => setMetadataReady(true)}
             onError={() => { setAudio(''); setError('Playback stopped. Open the recording again to retry.'); }} />
+          {!metadataReady && <p role="status" className="text-xs text-white/75">Loading audio details…</p>}</>
         : <Button type="button" variant="outline" disabled={!!pending} onClick={() => void open('m4a')}>
             {pending === 'm4a' ? 'Opening…' : 'Listen to panel'}
           </Button>}

@@ -25,31 +25,29 @@ export default function PartnerAudienceProfile({
 
   return (
     <section className={compact ? 'border-t border-white/15 pt-6' : 'mt-12'}>
-      <h2 className="font-display text-2xl font-semibold">{title ?? (attendees ? 'Attendee profile' : 'Registrant profile')}</h2>
+      <h2 className="font-display text-[26px] font-semibold sm:text-3xl">{title ?? (attendees ? 'Attendee profile' : 'Registrant profile')}</h2>
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <div className="rounded-2xl border border-white/10 bg-[#122630] p-5 sm:p-6">
+        <div className="rounded-xl bg-[#122630] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">Seniority</h3>
             <span className="text-xs text-white/65">Estimated from job titles</span>
           </div>
-          <div className="mt-5 flex h-6 overflow-hidden rounded-lg bg-white/5" aria-hidden="true">
-            {groups.map(group => group.count > 0 && (
-              <div key={group.id} className="border-r border-[#122630]" style={{ width: `${percentage(group.count)}%`, background: group.color }} />
-            ))}
-          </div>
-          <ul className="mt-4 grid gap-x-5 gap-y-2 text-xs sm:grid-cols-2">
+          {total > 0 && <p className="mt-3 text-sm text-white/75"><strong className="mr-2 font-display text-3xl text-primary">{directorShare}%</strong> director level or above</p>}
+          <ul className="mt-4 space-y-3">
             {groups.map(group => (
-              <li key={group.id} className="flex items-center gap-2 text-white/75">
-                <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-sm" style={{ background: group.color }} />
-                {group.label} {rows ? `${Math.round(percentage(group.count))}%` : '—'}
+              <li key={group.id}>
+                <div className="mb-1 flex justify-between gap-2 text-sm text-white/80">
+                  <span>{group.label}</span>
+                  <span className="tabular-nums">{rows ? `${Math.round(percentage(group.count))}%` : '—'}</span>
+                </div>
+                <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full" style={{ width: `${percentage(group.count)}%`, background: group.color }} />
+                </div>
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-sm text-white/75">
-            {total ? <><strong className="text-white">{directorShare}%</strong> had titles at director level or above.</> : 'Profile details are unavailable.'}
-          </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#122630] p-5 sm:p-6">
+        <div className="rounded-xl bg-[#122630] p-5 sm:p-6">
           <h3 className="font-semibold">Organisations</h3>
           <p className="mt-4 text-white/75">
             <strong className="mr-3 font-display text-4xl font-semibold text-white">{rows ? companies.length : '—'}</strong>
