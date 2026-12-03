@@ -49,6 +49,7 @@ export function prepareStagingPayload(root = process.cwd(), payload = "dist", ta
   writeFileSync(file, expected);
   writeFileSync(cmsFile, cmsHtml);
   cpSync(new URL("../src/staging/off-air-survey/", import.meta.url), resolve(root, payload, "off-air-survey"), { recursive: true });
+  cpSync(new URL("../src/assets/off-air-logo-transparent.png", import.meta.url), resolve(root, payload, "off-air-survey/off-air-logo-transparent.png"));
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
