@@ -81,7 +81,8 @@
       "src": "/src/assets/sponsors/250110-decodeTV-Logo-1.jpg",
       "alt": "decodeTV",
       "website": "https://decodetv.com",
-      "description": "Co-created OFF AIR and presented the decodeTV Impact Awards, recognising people, ideas and initiatives making an impact across the industry.",
+      "description": "decodeTV delivers expert analysis, interviews and commentary covering broadcast, streaming and media technology.\n\nThrough reporting, podcasts and industry discussions, decodeTV provides insight into the developments shaping the modern video ecosystem.",
+      "contribution": "Broadcast • Streaming • Commentary • Video Technology • Thought Leadership",
       "representativeIds": ["stuart-thomson"],
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
@@ -92,7 +93,8 @@
       "src": "/uploads/featured-faultline.png",
       "alt": "Faultline",
       "website": "https://rethinkresearch.biz",
-      "description": "Co-created OFF AIR and led Faultline Futures, a discussion about what comes next for media technology.",
+      "description": "Faultline provides independent news, analysis and insight into the global video, streaming and connected TV markets.\n\nHelping industry leaders understand emerging technologies, market trends and competitive dynamics.",
+      "contribution": "Streaming • Connected TV • Research • Market Intelligence • Analysis",
       "representativeIds": ["tommy-flanagan"],
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
@@ -102,7 +104,8 @@
       "name": "Signal Shift",
       "src": "/src/assets/event-producers/signalshift.png",
       "alt": "Signal Shift",
-      "description": "Media partner for OFF AIR: The Unfiltered Future of Media.",
+      "description": "Signal Shift is a new publication for under 30's by under 30's. We want to give a voice to the next generation of the media industry by creating a channel for younger people who want to get involved.",
+      "website": "https://www.signalshift.online/",
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
     },

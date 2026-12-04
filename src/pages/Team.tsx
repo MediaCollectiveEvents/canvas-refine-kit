@@ -72,7 +72,8 @@ function MediaPartners({ contributors }: { contributors: Contributor[] }) {
                 <img src={contentImage(partner.src)} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
               </div>
               <h3 className="font-display text-2xl font-light leading-tight">{partner.name}</h3>
-              {partner.description && <p className="mt-3 text-base leading-relaxed text-white/80">{partner.description}</p>}
+              {partner.description && <div className="mt-3 space-y-3 text-base leading-relaxed text-white/80">{partner.description.split(/\n\s*\n/).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>}
+              {partner.contribution && <p className="mt-3 text-sm leading-relaxed text-white/75"><span className="font-medium text-primary">Focus: </span>{partner.contribution}</p>}
               {(partner.website || partner.linkedinUrl) && (
                 <div className="mt-2 flex flex-wrap gap-x-5">
                   {partner.website && <a href={partner.website} aria-label={`${partner.name} website`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Website</a>}

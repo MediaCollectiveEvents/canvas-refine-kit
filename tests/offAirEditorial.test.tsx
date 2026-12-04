@@ -10,7 +10,7 @@ const event = getEventById(4)!;
 const render = (value = event) => renderToStaticMarkup(createElement(EventPageTemplate, { event: value, onRequest() {} }));
 
 test("OFF AIR has the requested editorial hierarchy, programme and host profiles", () => {
-  const html = render();
+  const html = render({ ...event, date: "2099-11-24", startsAt: "2099-11-24T14:00:00Z", endsAt: "2099-11-24T18:00:00Z" });
   let previous = -1;
   for (const title of ["About OFF AIR", "Who Attends", "The Programme", "Why Attend", "The Conversation Continues", "Meet the Hosts", "Event Details"]) {
     const position = html.indexOf(`>${title}</h2>`);
@@ -20,6 +20,9 @@ test("OFF AIR has the requested editorial hierarchy, programme and host profiles
   for (const title of ["THE DEBRIEF", "THE SURVIVAL GUIDE", "UNFILTERED: ASK THE ANALYSTS", "FAULTLINE FUTURES", "DECODETV IMPACT AWARDS", "The Media Collective", "Faultline", "decodeTV"]) {
     assert.match(html, new RegExp(`>${title}</h3>`));
   }
+  assert.match(html, /Faultline provides independent news, analysis and insight/);
+  assert.match(html, /decodeTV delivers expert analysis, interviews and commentary/);
+  assert.match(html, /Connected TV • Research • Market Intelligence/);
   assert.match(html, /lg:grid-cols-3/);
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /Capacity: 120 attendees/);
