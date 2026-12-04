@@ -27,6 +27,19 @@
       "teamOrder": 10,
       "biography": "Kaz is passionate about creating spaces and experiences where people feel understood, valued and comfortable being themselves. With over 15 years in events across Pro-AV, broadcast, media and entertainment, her industry expertise and lived experience of AuDHD inform her work as a neurodiversity advocate, mentor and international speaker.\n\nAlongside her role leading Global Partners & Industry Engagement at DCE Agency, Kaz brings her philosophy of kindness in action to The Media Collective. She believes in changing environments rather than individuals, so people spend less energy trying to fit in and more on being themselves.",
       "linkedinUrl": "https://www.linkedin.com/in/kazpearman/"
-    }
+    },
+    {"id": "stuart-thomson", "displayName": "Stuart Thomson", "organisation": "decodeTV"},
+    {"id": "tommy-flanagan", "displayName": "Tommy Flanagan", "organisation": "Faultline", "role": "Editor", "linkedinUrl": "https://www.linkedin.com/in/tomflan01/"},
+    {"id": "ian-nock", "displayName": "Ian Nock"},
+    {"id": "gary-woolf", "displayName": "Gary Woolf"},
+    {"id": "xavier-leclerq", "displayName": "Xavier Leclerq"},
+    {"id": "tuncay-pervaz", "displayName": "Tuncay Pervaz", "organisation": "Tunpers"},
+    {"id": "nic-kemp", "displayName": "Nic Kemp", "organisation": "Adobe"},
+    {"id": "lily-videnova", "displayName": "Lily Videnova", "organisation": "Waldo"},
+    {"id": "maria-ingold", "displayName": "Maria Ingold"},
+    {"id": "damon-neale", "displayName": "Damon Neale", "organisation": "Metadata-AI"},
+    {"id": "dom-robinson", "displayName": "Dom Robinson", "organisation": "id3as"},
+    {"id": "ian-wagdin", "displayName": "Ian Wagdin", "organisation": "Appear"},
+    {"id": "caroline-baines", "displayName": "Caroline Baines", "organisation": "GCSC"}
   ]
 }

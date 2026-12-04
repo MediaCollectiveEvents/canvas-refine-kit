@@ -21,7 +21,7 @@ const event = (extra: Record<string, unknown> = {}) => normalizeEvents([{ id: 99
 const render = (value: ReturnType<typeof event>, customSources = sources) => renderToStaticMarkup(createElement(EventParticipants, { event: value, sources: customSources }));
 
 test("new event fields are optional and existing events infer no sponsors, speakers or panels", () => {
-  for (const value of [...getAllEvents(), event({ partners: [{ name: "Existing partner" }] })]) {
+  for (const value of [...getAllEvents().filter(item => item.id !== 4), event({ partners: [{ name: "Existing partner" }] })]) {
     assert.equal(render(value), "");
   }
   assert.equal(render(event()), "", "reverse organisation event links do not imply sponsorship");
@@ -87,4 +87,17 @@ test("CMS detail preview uses the draft event and shared template without mutati
   assert.match(html, /Draft-only panel/); assert.match(html, /Draft-only description/);
   assert.match(html, /About This Event/); assert.match(html, /aria-label="Event preview"/);
   assert.equal(JSON.stringify(getAllEvents()), before);
+});
+
+test("OFF AIR resolves its co-hosts, media partner, sponsors and panel contributors from the directories", () => {
+  const offAir = getAllEvents().find(item => item.id === 4);
+  assert.ok(offAir);
+  const participants = getEventParticipants(offAir);
+  assert.deepEqual(participants.coHosts.map(item => item.name), ["Faultline", "decodeTV"]);
+  assert.deepEqual(participants.mediaPartners.map(item => item.name), ["Signal Shift"]);
+  assert.equal(participants.sponsors.some(item => item.id === "signal-shift"), false);
+  assert.deepEqual(participants.panels.map(panel => panel.moderator?.displayName), ["Stuart Thomson", "Damon Neale", "Tommy Flanagan"]);
+  assert.equal(participants.panels.reduce((count, panel) => count + panel.speakers.length, 0), 10);
+  assert.deepEqual(getEventParticipantIssues(offAir), []);
+  assert.match(renderToStaticMarkup(createElement(EventParticipants, { event: offAir })), /Media partners/);
 });

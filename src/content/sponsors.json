@@ -81,6 +81,8 @@
       "src": "/src/assets/sponsors/250110-decodeTV-Logo-1.jpg",
       "alt": "decodeTV",
       "website": "https://decodetv.com",
+      "description": "Co-created OFF AIR and presented the decodeTV Impact Awards, recognising people, ideas and initiatives making an impact across the industry.",
+      "representativeIds": ["stuart-thomson"],
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
     },
@@ -90,6 +92,8 @@
       "src": "/uploads/featured-faultline.png",
       "alt": "Faultline",
       "website": "https://rethinkresearch.biz",
+      "description": "Co-created OFF AIR and led Faultline Futures, a discussion about what comes next for media technology.",
+      "representativeIds": ["tommy-flanagan"],
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
     },
@@ -98,6 +102,7 @@
       "name": "Signal Shift",
       "src": "/src/assets/event-producers/signalshift.png",
       "alt": "Signal Shift",
+      "description": "Media partner for OFF AIR: The Unfiltered Future of Media.",
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
     },

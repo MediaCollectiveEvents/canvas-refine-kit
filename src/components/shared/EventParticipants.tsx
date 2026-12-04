@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { EventItem } from "@/lib/events";
-import type { Contributor } from "@/lib/contentMetadata";
+import type { Contributor, SponsorLogo } from "@/lib/contentMetadata";
 import { getEventParticipants, type EventParticipantSources } from "@/lib/eventParticipants";
 import { contentImage } from "@/lib/contentImages";
 
@@ -25,15 +25,21 @@ function Speaker({ person }: { person: Contributor }) {
   </div>;
 }
 
-export default function EventParticipants({ event, sources }: { event: EventItem; sources?: EventParticipantSources }) {
-  const { sponsors, speakers, panels } = getEventParticipants(event, sources);
-  return <>
-    {sponsors.length > 0 && <Section title="Sponsors"><ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {sponsors.map(sponsor => <li key={sponsor.id} className="min-w-0">
+function Organisations({ title, organisations }: { title: string; organisations: SponsorLogo[] }) {
+  if (!organisations.length) return null;
+  return <Section title={title}><ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {organisations.map(sponsor => <li key={sponsor.id} className="min-w-0">
         {safeImage(sponsor.src) && <img src={safeImage(sponsor.src)} alt="" loading="lazy" className="mb-3 h-16 w-40 rounded-lg bg-white p-2 object-contain" />}
         {sponsor.website && /^https?:\/\//i.test(sponsor.website) ? <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="break-words text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{sponsor.name}<span className="sr-only"> (opens in a new tab)</span></a> : <p className="break-words font-medium">{sponsor.name}</p>}
       </li>)}
-    </ul></Section>}
+    </ul></Section>;
+}
+
+export default function EventParticipants({ event, sources }: { event: EventItem; sources?: EventParticipantSources }) {
+  const { sponsors, mediaPartners, speakers, panels } = getEventParticipants(event, sources);
+  return <>
+    <Organisations title="Sponsors" organisations={sponsors} />
+    <Organisations title="Media partners" organisations={mediaPartners} />
     {speakers.length > 0 && <Section title="Speakers"><ul className="grid gap-8 sm:grid-cols-2">
       {speakers.map(person => <li key={person.id}><Speaker person={person} /></li>)}
     </ul></Section>}

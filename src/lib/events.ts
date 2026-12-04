@@ -84,6 +84,8 @@ export interface EventPanel extends TaxonomyMetadata {
 export interface EventItem extends TaxonomyMetadata {
   id: number;
   sponsorIds?: string[];
+  mediaPartnerIds?: string[];
+  coHostIds?: string[];
   speakerIds?: string[];
   panels?: EventPanel[];
   capacity?: number;
@@ -221,6 +223,8 @@ export function getEventIssues(source: unknown = aggregateContent): string[] {
     else counts.set(id, (counts.get(id) ?? 0) + 1);
     issues.push(...getCapacityIssues(row).map(issue => `Event ${id ?? index + 1}: ${issue}`));
     checkReferences(row.sponsorIds, `Event ${index + 1} sponsors`);
+    checkReferences(row.mediaPartnerIds, `Event ${index + 1} media partners`);
+    checkReferences(row.coHostIds, `Event ${index + 1} co-hosts`);
     checkReferences(row.speakerIds, `Event ${index + 1} speakers`);
     if (row.panels !== undefined && !Array.isArray(row.panels)) issues.push(`Event ${index + 1} panels must be a list.`);
     if (Array.isArray(row.panels)) row.panels.forEach((value, panelIndex) => {
@@ -254,6 +258,8 @@ export function normalizeEvents(source: unknown = aggregateContent): EventItem[]
   return records.filter(row => validId(row.id) && counts.get(row.id) === 1).map(row => ({
     id: row.id as number,
     sponsorIds: referenceIds(row.sponsorIds),
+    mediaPartnerIds: referenceIds(row.mediaPartnerIds),
+    coHostIds: referenceIds(row.coHostIds),
     speakerIds: referenceIds(row.speakerIds),
     panels: Array.isArray(row.panels) ? row.panels.map(record).filter(item => text(item.title).trim())
       .map(item => ({ ...normalizeTaxonomyMetadata(item), title: text(item.title).trim(), time: text(item.time), description: text(item.description),

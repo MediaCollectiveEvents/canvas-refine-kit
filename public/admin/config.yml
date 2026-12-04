@@ -637,6 +637,26 @@ collections:
                 value_field: "logos.*.id"
                 multiple: true
                 hint: "Explicit sponsors of this event only. Add a unique Profile ID and name in Sponsor Logos first. Existing logos and Partners are not automatically sponsors."
+              - label: Media partners
+                name: mediaPartnerIds
+                widget: organisation-relation
+                required: false
+                collection: sponsors
+                file: sponsors
+                search_fields: ["logos.*.name", "logos.*.id"]
+                display_fields: ["logos.*.name"]
+                value_field: "logos.*.id"
+                multiple: true
+              - label: Co-hosts
+                name: coHostIds
+                widget: organisation-relation
+                required: false
+                collection: sponsors
+                file: sponsors
+                search_fields: ["logos.*.name", "logos.*.id"]
+                display_fields: ["logos.*.name"]
+                value_field: "logos.*.id"
+                multiple: true
               - label: Speakers
                 name: speakerIds
                 widget: relation
