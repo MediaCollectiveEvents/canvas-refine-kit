@@ -44,7 +44,7 @@ export default function EventsSection(_props: EventsSectionProps) {
   const displayed = getUpcomingEvents().filter(event => !event.partnerEvent).slice(0, 1);
   const [invitationOpen, setInvitationOpen] = useState(false);
   return (
-    <div id="next-event" className="scroll-mt-32"><SectionWrapper variant="dark" padding="regular" animateOnScroll={false} className="border-b border-white/10 lg:!pb-12">
+    <div id="next-event" className="scroll-mt-28 lg:scroll-mt-44"><SectionWrapper variant="dark" padding="regular" animateOnScroll={false} className="border-b border-white/10 lg:!pb-12">
       <EventRegistrationForm attendanceOnly event={displayed[0]} open={invitationOpen} onOpenChange={setInvitationOpen} />
       {displayed.map(event => {
         const capacity = getEventCapacity(event);

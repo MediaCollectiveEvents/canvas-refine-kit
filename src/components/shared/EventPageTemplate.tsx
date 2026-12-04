@@ -59,7 +59,7 @@ export default function EventPageTemplate({ event, onRequest, context, participa
     : event.registrationLink ? <Button asChild variant="brand" size={large ? "lg" : "default"}><a href={event.registrationLink}>{actionLabel}</a></Button>
     : <Button variant="brand" size={large ? "lg" : "default"} onClick={onRequest}>{actionLabel}</Button>;
   const heading = <>
-    <p className="site-eyebrow mb-5 text-primary">{partner ? "Partner Event" : past ? "Past event" : party ? `IBC ${event.date.slice(0, 4)}` : event.statusLabel || "Upcoming Event"}</p>
+    <p className="site-eyebrow mb-5 text-primary">{past ? "Past event" : partner ? "Partner Event" : party ? `IBC ${event.date.slice(0, 4)}` : event.statusLabel || "Upcoming Event"}</p>
     <h1 className="site-page-h1 break-words font-display text-3xl font-light leading-tight md:text-5xl">{event.title}</h1>
     {highlights && <ul aria-label="Event highlights" className="mt-4 flex flex-wrap gap-2 lg:flex-nowrap lg:gap-1 xl:gap-2">
       {event.heroHighlights!.map((label, index) => <li key={index}><Badge variant="outline" className="whitespace-nowrap border-primary/20 bg-primary/10 px-2 py-1 font-display text-xs font-medium leading-5 tracking-wide text-[#9bd3c8]">{label}</Badge></li>)}

@@ -33,10 +33,12 @@ const Partners = () => {
           title={hero?.title}
           description={hero?.description}
           descriptionClassName="!text-[#9bd3c8]"
-          presentation="public" mobileArtworkPath="/partners"
+          presentation="public" mobileArtworkPath="/partners" showCtas
           primaryCtaText={hero?.primaryCta?.label ?? hero?.cta?.label}
           primaryCtaHref={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? undefined : (hero?.primaryCta ?? hero?.cta)?.url}
           onPrimaryClick={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? openRegister : undefined}
+          secondaryCtaText={window.location.hostname === "staging.mediacollective.events" ? "Send a partnership enquiry" : undefined}
+          onSecondaryClick={openRegister}
           image={hero?.image}
         />
 

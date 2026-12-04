@@ -71,7 +71,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
               <TestimonialsSection section={homepageContent.sections.find(item => item.type === "testimonials")} />
             </div>;
           case "authorityStrip":
-            return <AuthorityStrip key={section.id ?? section.type} section={{ ...section, eyebrow: audienceSnapshot?.eyebrow, body: audienceSnapshot?.body, metrics: audienceMetrics }} />;
+            return <AuthorityStrip key={section.id ?? section.type} section={{ ...section, eyebrow: audienceSnapshot?.eyebrow, footnote: audienceSnapshot?.body, metrics: audienceMetrics }} />;
           case "partnerProcess":
             return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10 bg-background">
               <JourneyHeading step={section.eyebrow} title={section.heading} />

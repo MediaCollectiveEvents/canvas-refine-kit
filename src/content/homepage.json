@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Media & Broadcast Events — The Media Collective",
-    "description": "Curated events for people working across broadcasting, streaming and media technology. Explore the programme and request an invitation.",
+    "description": "Events and conversations for people working across broadcasting, streaming and media technology. Explore what’s on and how to get involved.",
     "keywords": "media events, broadcast, streaming, media technology, industry networking",
     "ogImage": "/uploads/media-collective-social-default.png"
   },
@@ -10,8 +10,8 @@
     "imagePosition": "top",
     "theme": "dark",
     "primaryCta": {
-      "label": "What’s on",
-      "url": "#events-for-you"
+      "label": "See what’s on",
+      "url": "#next-event"
     },
     "imageOffset": 0,
     "overlayStrength": 0,
@@ -21,10 +21,10 @@
     "subtitle": "CURATED EVENTS & NETWORKING",
     "title": "THE MEDIA COLLECTIVE",
     "image": "/uploads/website-hero-home.png",
-    "description": "Good company. Great conversations.",
+    "description": "Events and conversations for people working across broadcasting, streaming and media technology.",
     "secondaryCta": {
-      "label": "Get involved",
-      "url": "#get-involved"
+      "label": "Explore partnerships",
+      "url": "/partners"
     }
   },
   "sections": [
