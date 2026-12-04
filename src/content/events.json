@@ -230,6 +230,13 @@
           "description": "DECODETV IMPACT AWARDS\n\nRecognising the people, ideas and initiatives making an impact across broadcast, streaming and media technology."
         }
       ],
+      "mediaPartnerIds": ["signal-shift"],
+      "coHostIds": ["faultline", "decodetv"],
+      "panels": [
+        { "title": "The Debrief", "time": "14:10–14:50", "moderatorId": "stuart-thomson", "speakerIds": ["ian-nock", "gary-woolf", "xavier-leclerq", "tuncay-pervaz"] },
+        { "title": "AI Survival Guide", "time": "14:55–15:35", "moderatorId": "damon-neale", "speakerIds": ["nic-kemp", "lily-videnova", "maria-ingold"] },
+        { "title": "Faultline Futures", "time": "15:50–16:30", "moderatorId": "tommy-flanagan", "speakerIds": ["dom-robinson", "ian-wagdin", "caroline-baines"] }
+      ],
       "sponsorIds": [
         "norsk",
         "waldo"
