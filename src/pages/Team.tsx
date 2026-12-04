@@ -13,6 +13,7 @@ import type { Contributor } from "@/lib/contentMetadata";
 const tagline = "Inspire. Connect. Thrive.";
 
 function Profile({ person, compact = false }: { person: Contributor; compact?: boolean }) {
+  const circularPortrait = person.id === "chris-parry" || person.id === "kaz-pearman";
   const role = [person.role, person.organisation].filter(Boolean).join(" · ");
 
   return (
@@ -22,7 +23,7 @@ function Profile({ person, compact = false }: { person: Contributor; compact?: b
           src={person.image}
           alt={person.displayName}
           loading="lazy"
-          className={`mb-5 aspect-[4/5] w-full rounded-lg object-cover ${compact ? "max-w-40" : "max-w-56"}`}
+          className={`mb-5 w-full object-cover ${circularPortrait ? "aspect-square rounded-full" : "aspect-[4/5] rounded-lg"} ${compact ? "max-w-40" : "max-w-56"}`}
         />
       )}
       <h3 className="font-display text-2xl font-light leading-tight">{person.displayName}</h3>
