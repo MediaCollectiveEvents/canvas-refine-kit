@@ -1,31 +1,121 @@
+import { useRef, useState } from "react";
+import { Linkedin } from "lucide-react";
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageSection from "@/components/shared/PageSection";
 import Seo from "@/components/shared/Seo";
+import { Button } from "@/components/ui/button";
 import { getContributors } from "@/lib/contributors";
 import type { Contributor } from "@/lib/contentMetadata";
-import { Linkedin, UserRound } from "lucide-react";
-import { Link } from "react-router-dom";
 
-function Profile({person,featured=false}:{person:Contributor;featured?:boolean}){
- return <article className={featured?"grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-14":"flex flex-col gap-5"}>
- <div className={featured?"aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-sm bg-[#172b31]":"aspect-[4/5] w-full max-w-[280px] overflow-hidden rounded-sm bg-[#172b31]"}>
- {person.image?<img src={person.image} alt={person.displayName} className="h-full w-full object-cover" loading="lazy"/>:<div className="flex h-full flex-col items-center justify-center gap-3 text-[#8FC7C1]/60"><UserRound className="h-14 w-14" strokeWidth={1} aria-hidden="true"/><span className="text-xs">Portrait to be added</span></div>}
- </div>
- <div><h3 className={featured?"font-display text-3xl font-light md:text-4xl":"font-display text-2xl font-light"}>{person.displayName}</h3><p className="mt-2 font-body text-base text-[#9bd3c8]">{[person.role,person.organisation].filter(Boolean).join(" · ")}</p>
- {person.biography?<p className="mt-5 max-w-[65ch] whitespace-pre-line font-body text-base leading-[1.8] text-white/75">{person.biography}</p>:<p className="mt-5 text-sm text-white/50">Biography to be added.</p>}
- {person.linkedinUrl&&<a href={person.linkedinUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-primary hover:underline"><Linkedin size={19} aria-hidden="true"/> LinkedIn profile</a>}</div>
- </article>;
+const tagline = "Inspire. Connect. Thrive.";
+
+function Profile({ person, compact = false }: { person: Contributor; compact?: boolean }) {
+  const role = [person.role, person.organisation].filter(Boolean).join(" · ");
+
+  return (
+    <article className="min-w-0">
+      {person.image && (
+        <img
+          src={person.image}
+          alt={person.displayName}
+          loading="lazy"
+          className={`mb-5 aspect-[4/5] w-full rounded-lg object-cover ${compact ? "max-w-40" : "max-w-56"}`}
+        />
+      )}
+      <h3 className="font-display text-2xl font-light leading-tight">{person.displayName}</h3>
+      {role && <p className="mt-2 text-base text-[#9bd3c8]">{role}</p>}
+      {person.biography && (
+        <p className="mt-4 max-w-[58ch] whitespace-pre-line text-base leading-relaxed text-white/80">
+          {person.biography}
+        </p>
+      )}
+      {person.linkedinUrl && (
+        <a
+          href={person.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${person.displayName} on LinkedIn (opens in a new tab)`}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          <Linkedin size={17} aria-hidden="true" /> LinkedIn
+        </a>
+      )}
+    </article>
+  );
 }
-export default function Team(){
- const people=getContributors().filter(p=>p.teamGroup).sort((a,b)=>(a.teamOrder??999)-(b.teamOrder??999)||a.displayName.localeCompare(b.displayName,"en-GB"));
- const founders=people.filter(p=>p.teamGroup==="founder"),core=people.filter(p=>p.teamGroup==="core"),collaborators=people.filter(p=>p.teamGroup==="collaborator");
- return <div className="min-h-screen bg-[#101d24] text-[#f7f3eb]"><Seo title="The People Behind The Media Collective — Staging" noindex/><Header/><main id="main-content" tabIndex={-1} className="site-header-clearance">
- <section className="site-gutter border-b border-white/10 bg-[#101d24] py-16 md:py-24"><div className="site-container grid gap-8 lg:grid-cols-12 lg:items-end"><div className="lg:col-span-8"><p className="site-eyebrow mb-5 text-[#8FC7C1]">ABOUT THE MEDIA COLLECTIVE</p><h1 className="font-display text-4xl font-light leading-[1.12] tracking-tight md:text-6xl [text-wrap:balance]">The people behind The Media Collective</h1></div><p className="max-w-[45ch] text-base leading-[1.8] text-white/75 lg:col-span-4">Bringing people together across the media industry through thoughtfully curated events, conversation and collaboration.</p></div></section>
- <PageSection className="border-b border-white/10"><div className="grid gap-6 lg:grid-cols-12"><div className="lg:col-span-4"><h2 className="site-heading">Working together</h2></div><div className="lg:col-span-8"><p className="max-w-[65ch] text-base leading-[1.8] text-white/75">Our work draws on experience across membership organisations, sales, marketing, PR, media technology and strategy.</p></div></div></PageSection>
- <PageSection className="border-b border-white/10"><p className="site-eyebrow mb-8 text-[#8FC7C1]">FOUNDER</p><div className="space-y-12">{founders.map(p=><Profile key={p.id} person={p} featured/>)}</div></PageSection>
- <PageSection className="border-b border-white/10"><div className="grid gap-6 lg:grid-cols-12"><div className="lg:col-span-4"><h2 className="site-eyebrow mb-4 text-[#8FC7C1]">OUR TEAM</h2></div><div className="lg:col-span-8">{core.length?<div className="grid gap-10 sm:grid-cols-2">{core.map(p=><Profile key={p.id} person={p}/>)}</div>:<p className="mt-6 text-sm text-white/50">Additional approved team profiles will appear here.</p>}</div></div></PageSection>
- <PageSection className="border-b border-white/10"><div className="grid gap-6 lg:grid-cols-12"><div className="lg:col-span-4"><p className="site-eyebrow mb-4 text-[#8FC7C1]">OUR WIDER NETWORK</p><h2 className="site-heading">Collaborators</h2></div><div className="lg:col-span-8"><p className="max-w-[65ch] text-base leading-[1.8] text-white/75">The Media Collective works with people and organisations across the industry to bring different perspectives and expertise to our events.</p>{collaborators.length?<div className="mt-8 grid gap-10 sm:grid-cols-2">{collaborators.map(p=><Profile key={p.id} person={p}/>)}</div>:<p className="mt-6 text-sm text-white/50">Approved collaborator profiles will appear here.</p>}</div></div></PageSection>
- <PageSection className="bg-[#172b31]"><div className="flex flex-wrap items-center justify-between gap-6"><div><h2 className="site-heading">Discover our community</h2><p className="mt-3 text-white/70">Meet the industry through our events and conversations.</p></div><Link to="/community" className="inline-flex min-h-11 items-center rounded bg-primary px-6 py-3 font-medium text-[#101d24]">Explore our community</Link></div></PageSection>
- </main><Footer hideAttendanceCTA/></div>;
+
+export default function Team() {
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactButton = useRef<HTMLButtonElement>(null);
+  const people = getContributors()
+    .filter(person => person.teamGroup)
+    .sort((a, b) => (a.teamOrder ?? 999) - (b.teamOrder ?? 999) || a.displayName.localeCompare(b.displayName, "en-GB"));
+  const team = people.filter(person => person.teamGroup === "founder" || person.teamGroup === "core");
+  const collaborators = people.filter(person => person.teamGroup === "collaborator");
+
+  return (
+    <div className="min-h-screen bg-[#101d24] text-[#f7f3eb]">
+      <Seo title="The People Behind The Media Collective — Staging" noindex />
+      <Header />
+      <ContactForm open={contactOpen} onOpenChange={setContactOpen} fallbackFocusRef={contactButton} />
+      <main id="main-content" tabIndex={-1} className="site-header-clearance">
+        <PageSection aria-labelledby="team-intro" className="site-section-compact">
+          <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+            <div>
+              <p className="site-eyebrow mb-4 text-[#8FC7C1]">THE PEOPLE BEHIND THE COLLECTIVE</p>
+              <h1 id="team-intro" className="font-display text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.12] tracking-tight">
+                Different perspectives.<br />Shared purpose.
+              </h1>
+            </div>
+            <div className="max-w-[49ch]">
+              <p className="text-lg leading-relaxed text-white/80">
+                Our team brings different skills, perspectives and ideas to The Media Collective, with a shared passion for creating experiences that connect and inspire people.
+              </p>
+              <p className="mt-4 font-display text-base font-medium text-primary">{tagline}</p>
+            </div>
+          </div>
+        </PageSection>
+
+        <PageSection aria-labelledby="our-team" className="site-section-compact !bg-[#13232b]">
+          <h2 id="our-team" className="site-heading">Our Team</h2>
+          <div className="mt-7 grid gap-8 md:grid-cols-2 lg:gap-14">
+            {team.map(person => <Profile key={person.id} person={person} />)}
+          </div>
+        </PageSection>
+
+        <PageSection aria-labelledby="collaborators" className="site-section-compact">
+          <div className="grid gap-5 md:grid-cols-[1fr_1.4fr] lg:gap-14">
+            <div>
+              <p className="site-eyebrow mb-3 text-[#8FC7C1]">OUR WIDER NETWORK</p>
+              <h2 id="collaborators" className="site-heading">Better together.</h2>
+            </div>
+            <p className="max-w-[62ch] text-base leading-relaxed text-white/80 md:self-end">
+              The Media Collective extends beyond our core team. We work with a wider network of industry professionals, creative thinkers and organisations who contribute their time, expertise and perspectives to help shape what we do.
+            </p>
+          </div>
+          {collaborators.length > 0 && (
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {collaborators.map(person => <Profile key={person.id} person={person} compact />)}
+            </div>
+          )}
+        </PageSection>
+
+        <PageSection aria-labelledby="team-community" className="site-section-compact !bg-[#172b31]">
+          <h2 id="team-community" className="site-heading">Be part of what comes next.</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
+            Whether you're looking to connect, contribute, collaborate or simply meet new people, there's a place for you in The Media Collective.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild variant="brand"><Link to="/community">Explore our community</Link></Button>
+            <Button ref={contactButton} variant="outline" onClick={() => setContactOpen(true)}>Get involved</Button>
+          </div>
+          <p className="mt-6 font-display text-base font-medium text-primary">{tagline}</p>
+        </PageSection>
+      </main>
+      <Footer hideAttendanceCTA />
+    </div>
+  );
 }
