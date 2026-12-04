@@ -19,8 +19,25 @@ export function getOrganisations(source: unknown = directory): SponsorLogo[] {
     }
     if (Array.isArray(row.partnershipTypes)) result.partnershipTypes = row.partnershipTypes.filter((value: unknown): value is string => typeof value === "string");
     if (Array.isArray(row.relatedEventIds)) result.relatedEventIds = row.relatedEventIds.filter((value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0);
+    if (typeof row.linkedinUrl === "string" && /^https:\/\/(?:www\.)?linkedin\.com\/company\/[a-z0-9%-]+\/?$/i.test(row.linkedinUrl)) result.linkedinUrl = row.linkedinUrl;
+    if (row.mediaPartnerVisible === true) result.mediaPartnerVisible = true;
+    if (Number.isSafeInteger(row.mediaPartnerOrder)) result.mediaPartnerOrder = row.mediaPartnerOrder;
+    if (Array.isArray(row.representativeIds)) result.representativeIds = [...new Set<string>(row.representativeIds.filter(validId))];
     return [result];
   });
+}
+
+export function getPublicMediaPartners(organisations = getOrganisations()) {
+  return organisations.filter(organisation =>
+    organisation.mediaPartnerVisible === true &&
+    organisation.partnershipTypes?.includes("media-partner") &&
+    organisation.name?.trim() &&
+    organisation.id &&
+    getOrganisationById(organisation.id, organisations)
+  ).sort((a, b) =>
+    (a.mediaPartnerOrder ?? Number.MAX_SAFE_INTEGER) - (b.mediaPartnerOrder ?? Number.MAX_SAFE_INTEGER) ||
+    a.name!.localeCompare(b.name!, "en-GB")
+  );
 }
 
 export function getOrganisationById(id: string, organisations = getOrganisations()): SponsorLogo | undefined {

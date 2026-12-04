@@ -7,12 +7,14 @@ import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageSection from "@/components/shared/PageSection";
 import Seo from "@/components/shared/Seo";
 import { Button } from "@/components/ui/button";
+import { contentImage } from "@/lib/contentImages";
+import { getPublicMediaPartners } from "@/lib/organisations";
 import { getContributors } from "@/lib/contributors";
 import type { Contributor } from "@/lib/contentMetadata";
 
 const tagline = "Inspire. Connect. Thrive.";
 
-function Profile({ person, compact = false }: { person: Contributor; compact?: boolean }) {
+function Profile({ person, compact = false, showBiography = true }: { person: Contributor; compact?: boolean; showBiography?: boolean }) {
   const kazPortrait = person.id === "kaz-pearman";
   const circularPortrait = person.id === "chris-parry" || kazPortrait;
   const role = [person.role, person.organisation].filter(Boolean).join(" · ");
@@ -31,7 +33,7 @@ function Profile({ person, compact = false }: { person: Contributor; compact?: b
       )}
       <h3 className="font-display text-2xl font-light leading-tight">{person.displayName}</h3>
       {role && <p className="mt-2 text-base text-[#9bd3c8]">{role}</p>}
-      {person.biography && (
+      {showBiography && person.biography && (
         <p className="mt-4 max-w-[58ch] whitespace-pre-line text-base leading-relaxed text-white/80">
           {person.biography}
         </p>
@@ -51,10 +53,50 @@ function Profile({ person, compact = false }: { person: Contributor; compact?: b
   );
 }
 
+function MediaPartners({ contributors }: { contributors: Contributor[] }) {
+  const partners = getPublicMediaPartners();
+  if (!partners.length) return null;
+
+  return (
+    <PageSection aria-labelledby="media-partners" className="site-section-compact">
+      <h2 id="media-partners" className="site-heading">Our Media Partners</h2>
+      <ul className="mt-7 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+        {partners.map(partner => {
+          const representatives = (partner.representativeIds ?? []).flatMap(id => {
+            const matches = contributors.filter(person => person.id === id);
+            return matches.length === 1 ? matches : [];
+          });
+          return (
+            <li key={partner.id} className="min-w-0">
+              <div className="mb-5 flex h-20 max-w-56 items-center justify-center rounded-lg bg-white p-4">
+                <img src={contentImage(partner.src)} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+              </div>
+              <h3 className="font-display text-2xl font-light leading-tight">{partner.name}</h3>
+              {partner.description && <p className="mt-3 text-base leading-relaxed text-white/80">{partner.description}</p>}
+              {(partner.website || partner.linkedinUrl) && (
+                <div className="mt-2 flex flex-wrap gap-x-5">
+                  {partner.website && <a href={partner.website} aria-label={`${partner.name} website`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Website</a>}
+                  {partner.linkedinUrl && <a href={partner.linkedinUrl} aria-label={`${partner.name} on LinkedIn`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">LinkedIn</a>}
+                </div>
+              )}
+              {representatives.length > 0 && (
+                <div className="mt-5 space-y-5 border-t border-white/10 pt-5">
+                  {representatives.map(person => <Profile key={person.id} person={person} compact showBiography={false} />)}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </PageSection>
+  );
+}
+
 export default function Team() {
   const [contactOpen, setContactOpen] = useState(false);
   const contactButton = useRef<HTMLButtonElement>(null);
-  const people = getContributors()
+  const contributors = getContributors();
+  const people = contributors
     .filter(person => person.teamGroup)
     .sort((a, b) => (a.teamOrder ?? 999) - (b.teamOrder ?? 999) || a.displayName.localeCompare(b.displayName, "en-GB"));
   const team = people.filter(person => person.teamGroup === "founder" || person.teamGroup === "core");
@@ -96,6 +138,8 @@ export default function Team() {
             {team.map(person => <Profile key={person.id} person={person} />)}
           </div>
         </PageSection>
+
+        <MediaPartners contributors={contributors} />
 
         <PageSection aria-labelledby="collaborators" className="site-section-compact">
           <div className="grid gap-5 md:grid-cols-[1fr_1.4fr] lg:gap-14">

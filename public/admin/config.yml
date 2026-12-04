@@ -1151,6 +1151,14 @@ collections:
                 widget: list
                 required: false
                 field: { label: Partnership Type, name: partnershipType, widget: string }
+              - { label: Company LinkedIn URL, name: linkedinUrl, widget: string, required: false }
+              - { label: Show in Our Media Partners, name: mediaPartnerVisible, widget: boolean, default: false, required: false, hint: "Requires the media-partner partnership type." }
+              - { label: Media partner display order, name: mediaPartnerOrder, widget: number, value_type: int, required: false, hint: "Leave blank for alphabetical ordering." }
+              - label: Public representative profile IDs
+                name: representativeIds
+                widget: list
+                required: false
+                field: { label: Contributor profile ID, name: contributorId, widget: string }
               - label: Related Events
                 name: relatedEventIds
                 widget: event-relation
