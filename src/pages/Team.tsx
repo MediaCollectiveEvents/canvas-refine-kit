@@ -13,18 +13,21 @@ import type { Contributor } from "@/lib/contentMetadata";
 const tagline = "Inspire. Connect. Thrive.";
 
 function Profile({ person, compact = false }: { person: Contributor; compact?: boolean }) {
-  const circularPortrait = person.id === "chris-parry" || person.id === "kaz-pearman";
+  const kazPortrait = person.id === "kaz-pearman";
+  const circularPortrait = person.id === "chris-parry" || kazPortrait;
   const role = [person.role, person.organisation].filter(Boolean).join(" · ");
 
   return (
     <article className="min-w-0">
       {person.image && (
-        <img
-          src={person.image}
-          alt={person.displayName}
-          loading="lazy"
-          className={`mb-5 w-full object-cover ${circularPortrait ? "aspect-square rounded-full" : "aspect-[4/5] rounded-lg"} ${compact ? "max-w-40" : "max-w-56"}`}
-        />
+        <div className={`mb-5 w-full overflow-hidden ${circularPortrait ? "aspect-square rounded-full" : "aspect-[4/5] rounded-lg"} ${compact ? "max-w-40" : "max-w-56"}`}>
+          <img
+            src={person.image}
+            alt={person.displayName}
+            loading="lazy"
+            className={`h-full w-full object-cover ${kazPortrait ? "scale-[1.39] object-[50%_45%]" : ""}`}
+          />
+        </div>
       )}
       <h3 className="font-display text-2xl font-light leading-tight">{person.displayName}</h3>
       {role && <p className="mt-2 text-base text-[#9bd3c8]">{role}</p>}
