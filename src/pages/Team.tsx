@@ -77,6 +77,13 @@ export default function Team() {
               <p className="mt-4 font-display text-base font-medium text-primary">{tagline}</p>
             </div>
           </div>
+          <img
+            src="/uploads/team/off-air-team.jpeg"
+            alt="Four people on stage at OFF AIR beside the event’s title screen"
+            width={2048}
+            height={512}
+            className="mt-7 h-auto w-full rounded-lg sm:mt-9"
+          />
         </PageSection>
 
         <PageSection aria-labelledby="our-team" className="site-section-compact !bg-[#13232b]">
