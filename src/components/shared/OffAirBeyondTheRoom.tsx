@@ -73,7 +73,7 @@ export function OffAirPressCoverage() {
 function FeedbackQuote({ entry, featured = false }: { entry: string[]; featured?: boolean }) {
   const [quote, attribution] = entry;
   return <figure className={featured ? "rounded-xl bg-[#18333e] p-6 sm:p-8" : "rounded-xl bg-[#122630] p-5"}>
-    <blockquote className={featured ? 'font-display text-xl font-semibold sm:text-3xl' : 'text-sm text-white/90'}>“{quote}”</blockquote>
+    <blockquote className={featured ? 'text-lg font-semibold leading-relaxed sm:text-xl' : 'text-base leading-relaxed text-white/90 sm:text-lg'}>“{quote}”</blockquote>
     <figcaption className="mt-2 text-sm text-white/75">{attribution}</figcaption>
   </figure>;
 }
