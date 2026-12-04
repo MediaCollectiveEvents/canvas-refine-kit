@@ -20,7 +20,7 @@ export default function OffAirEditorial({ event }: { event: EventItem }) {
             ? <img {...headerLogoImage} sizes="180px" alt="" loading="lazy" width={180} className="max-h-20 w-44 object-contain object-left" />
             : <img src={host.logo} alt="" loading="lazy" className="max-h-20 w-44 bg-white p-2 object-contain" />}</div>}
           <h3 className="mb-4 font-display text-2xl font-light text-foreground">{host.name}</h3>
-          {profile && <><Narrative text={profile.paragraphs.join("\n\n")} /><p className="mt-5 text-sm text-muted-foreground"><span className="font-medium text-primary">Focus: </span>{profile.focus}</p></>}
+          {profile && <><Narrative text={profile.paragraphs.join("\n\n")} />{profile.focus && <p className="mt-5 text-sm text-muted-foreground"><span className="font-medium text-primary">Focus: </span>{profile.focus}</p>}</>}
           {host.url && <a href={host.url} target="_blank" rel="noopener noreferrer" className="site-secondary-action mt-5 break-words">{host.url.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗<span className="sr-only"> (opens in a new tab)</span></a>}
         </li>;
       })}</ul>
