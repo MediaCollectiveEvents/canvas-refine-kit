@@ -48,18 +48,21 @@ const editorialLinks = [
   },
 ];
 
-const editorialLinkClass = 'font-semibold text-white hover:text-primary hover:underline focus-visible:text-primary';
+const editorialLinkClass = 'text-primary underline underline-offset-4';
+const coverageHeadingClass = 'font-display text-lg font-semibold leading-snug sm:text-xl';
+const coverageTitleClass = `text-base font-semibold leading-snug ${editorialLinkClass}`;
+const coverageDetailClass = 'text-sm leading-relaxed';
 
 export function OffAirPressCoverage() {
   return (
     <section className="rounded-xl bg-[#122630] p-5 sm:p-6">
-      <h3 className="font-display text-xl font-semibold">Press coverage</h3>
+      <h3 className={coverageHeadingClass}>Press coverage</h3>
       <ul className="mt-2 divide-y divide-white/10">
         {editorialLinks.map(({ title, url, credit, republication }) => (
           <li key={url} className="py-3">
-            <a className={editorialLinkClass} href={url}>{title}</a>
-            <p className="mt-1 text-sm text-white/70">{credit}</p>
-            {republication && <a className="mt-1 inline-block text-sm text-primary underline underline-offset-4" href={republication}>Faultline/Rethink republication</a>}
+            <a className={coverageTitleClass} href={url}>{title}</a>
+            <p className={`mt-1 text-white/70 ${coverageDetailClass}`}>{credit}</p>
+            {republication && <a className={`mt-1 inline-block ${coverageDetailClass} ${editorialLinkClass}`} href={republication}>Faultline/Rethink republication</a>}
           </li>
         ))}
       </ul>
@@ -99,17 +102,17 @@ export default function OffAirBeyondTheRoom({ onViewMaterials }: { onViewMateria
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
       <OffAirPressCoverage/>
       <section className="rounded-xl bg-[#122630] p-5 sm:p-6">
-        <h3 className="font-display text-xl font-semibold">Industry amplification</h3>
-        <p className="mt-2 text-sm text-white/75">Co-organisers, sponsors, speakers and the wider media community shared OFF AIR beyond The Media Collective’s own LinkedIn activity.</p>
+        <h3 className={coverageHeadingClass}>Industry amplification</h3>
+        <p className={`mt-2 text-white/75 ${coverageDetailClass}`}>Co-organisers, sponsors, speakers and the wider media community shared OFF AIR beyond The Media Collective’s own LinkedIn activity.</p>
           <ul className="mt-2 divide-y divide-white/10">
-            <li className="py-3"><a className={editorialLinkClass} href="https://www.linkedin.com/posts/chris-parry-media-collective_offair-mediacollective-decodetv-share-7520520473869312000-UgoT">The Media Collective and decodeTV on LinkedIn</a></li>
+            <li className="py-3"><a className={coverageTitleClass} href="https://www.linkedin.com/posts/chris-parry-media-collective_offair-mediacollective-decodetv-share-7520520473869312000-UgoT">The Media Collective and decodeTV on LinkedIn</a></li>
             <li className="py-3">
-              <a className={editorialLinkClass} href="https://www.4rfv.co.uk/industrynews/337554/itv_fincons_and_sdvi_win_video_tech_award">ITV, Fincons and SDVI win Video Tech Award</a>
-              <p className="my-1 text-sm text-white/70">4RFV</p>
-              <a className="text-primary underline underline-offset-4" href="https://www.finconsgroup.com/newsroom/news/fincons-wins-video-tech-collaboration-award-with-itv-and-sdvi.kl">Fincons announcement</a>
+              <a className={coverageTitleClass} href="https://www.4rfv.co.uk/industrynews/337554/itv_fincons_and_sdvi_win_video_tech_award">ITV, Fincons and SDVI win Video Tech Award</a>
+              <p className={`mt-1 text-white/70 ${coverageDetailClass}`}>4RFV</p>
+              <a className={`mt-1 inline-block ${coverageDetailClass} ${editorialLinkClass}`} href="https://www.finconsgroup.com/newsroom/news/fincons-wins-video-tech-collaboration-award-with-itv-and-sdvi.kl">Fincons announcement</a>
             </li>
           </ul>
-        <p className="border-t border-white/10 py-3"><a className={editorialLinkClass} href="https://www.linkedin.com/posts/paulmarkham1_offair-pervasiveconnectivity-futureofmedia-share-7531335418068537344-eP55/">Paul Markham’s OFF AIR recap</a></p>
+        <p className="border-t border-white/10 py-3"><a className={coverageTitleClass} href="https://www.linkedin.com/posts/paulmarkham1_offair-pervasiveconnectivity-futureofmedia-share-7531335418068537344-eP55/">Paul Markham’s OFF AIR recap</a></p>
       </section>
       </div>
       <Button className="mt-5" variant="outline" onClick={onViewMaterials}>View Media &amp; Assets</Button>

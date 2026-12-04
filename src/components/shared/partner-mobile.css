@@ -44,23 +44,14 @@
  .partner-list-filters>div button:last-child{white-space:nowrap}
 }
 
-.partner-resource-tabs.partner-impact-tabs > [role=tablist] {
- position: sticky;
- top: 0;
- z-index: 20;
-}
 .site-header-clearance .partner-resource-tabs.partner-impact-tabs > [role=tablist] {
- position: sticky;
- top: 96px;
  scroll-margin-top: 96px;
 }
 [role=dialog] .partner-resource-tabs.partner-impact-tabs > [role=tablist] {
- top: 0;
  scroll-margin-top: 0;
 }
 @media (min-width:1024px) {
  .site-header-clearance .partner-resource-tabs.partner-impact-tabs > [role=tablist] {
-  top: 170px;
   scroll-margin-top: 170px;
  }
 }
@@ -82,9 +73,6 @@
 .off-air-signed-in > header { position: static; }
 .off-air-signed-in > .site-header-clearance { padding-top: 0; }
 .off-air-partner-report .partner-impact-tabs > [role=tablist] {
- position: sticky;
- top: 0;
- z-index: 20;
  display: grid;
  grid-template-columns: repeat(4, minmax(0, 1fr));
  gap: 0;
