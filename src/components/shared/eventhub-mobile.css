@@ -32,3 +32,7 @@
  .eventhub-owner-jump select{display:block;width:100%;border:1px solid #35c6bd88;border-radius:10px;background:#10242e;padding:12px;color:white}
 }
 @media(min-width:640px){.eventhub-owner-jump{display:none}}
+
+.eventhub-mobile main form.eventhub-auth-fields { padding: 0; }
+.eventhub-auth-fields input { min-height: 46px; }
+.eventhub-auth-fields input:focus-visible { outline: 2px solid #35c6bd; outline-offset: 2px; }
