@@ -8,6 +8,10 @@ export interface SponsorProfileMetadata {
   partnershipTypes?: string[];
   relatedEventIds?: number[];
   contribution?: string;
+  linkedinUrl?: string;
+  mediaPartnerVisible?: boolean;
+  mediaPartnerOrder?: number;
+  representativeIds?: string[];
 }
 
 export interface SponsorLogo extends SponsorProfileMetadata {

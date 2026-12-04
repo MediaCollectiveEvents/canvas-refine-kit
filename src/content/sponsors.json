@@ -76,9 +76,30 @@
       "alt": "Caretta Research"
     },
     {
+      "id": "decodetv",
       "name": "decodeTV",
       "src": "/src/assets/sponsors/250110-decodeTV-Logo-1.jpg",
-      "alt": "decodeTV"
+      "alt": "decodeTV",
+      "website": "https://decodetv.com",
+      "partnershipTypes": ["media-partner"],
+      "mediaPartnerVisible": true
+    },
+    {
+      "id": "faultline",
+      "name": "Faultline",
+      "src": "/uploads/featured-faultline.png",
+      "alt": "Faultline",
+      "website": "https://rethinkresearch.biz",
+      "partnershipTypes": ["media-partner"],
+      "mediaPartnerVisible": true
+    },
+    {
+      "id": "signal-shift",
+      "name": "Signal Shift",
+      "src": "/src/assets/event-producers/signalshift.png",
+      "alt": "Signal Shift",
+      "partnershipTypes": ["media-partner"],
+      "mediaPartnerVisible": true
     },
     {
       "name": "Fabric",

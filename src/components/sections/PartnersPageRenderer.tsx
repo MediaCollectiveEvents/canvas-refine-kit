@@ -37,6 +37,7 @@ interface PartnersPageRendererProps {
 // Event-specific sponsors remain in the directory and on their event pages.
 const excludedFromPartners = new Set(["norsk", "appear", "waldo"]);
 const currentSponsors = getOrganisations().filter(organisation =>
+  !organisation.partnershipTypes?.includes("media-partner") &&
   !excludedFromPartners.has((organisation.id || organisation.name || "").trim().toLowerCase())
 );
 const audienceSnapshot = communityContent.sections.find(section => section.id === AUDIENCE_SNAPSHOT_ID);

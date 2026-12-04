@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { eligibleReferenceRows, validateEditorialReferences, getStableDirectoryIssues, preserveHistoricalReferences } from "../src/lib/editorialRelationships";
-import { getOrganisations, getOrganisationIssues } from "../src/lib/organisations";
+import { getOrganisations, getOrganisationIssues, getPublicMediaPartners } from "../src/lib/organisations";
 import { getContributorIssues } from "../src/lib/contributors";
 import { registerReferenceWidgets, type ReferenceControlProps } from "../src/cms/controls/ReferenceRelationControl";
 import React from "react";
@@ -59,4 +59,20 @@ test("shared picker forwards numeric arrays and metadata, reports invalid histor
  const orgElement=orgControl.render() as React.ReactElement<{children:React.ReactElement[]}>;
  const orgPicker=orgElement.props.children[0] as React.ReactElement<ReferenceControlProps>;
  assert.deepEqual((orgPicker.props.queryHits[0].data as typeof source).logos.map(row=>row.id),["valid"]);
+});
+
+test("public media partners require explicit visibility and unique organisation IDs", () => {
+ const seed = {src:"/uploads/logo.png", partnershipTypes:["media-partner"], mediaPartnerVisible:true};
+ const profiles = getOrganisations({logos:[
+  {...seed,id:"zeta",name:"Zeta"},
+  {...seed,id:"alpha",name:"Alpha",representativeIds:["person","person","Invalid ID"],linkedinUrl:"https://www.linkedin.com/company/alpha/"},
+  {...seed,id:"beta",name:"Beta",mediaPartnerOrder:1},
+  {...seed,id:"hidden",name:"Hidden",mediaPartnerVisible:false},
+  {...seed,id:"sponsor",name:"Sponsor",partnershipTypes:["sponsor"]},
+  {...seed,id:"duplicate",name:"Duplicate 1"},
+  {...seed,id:"duplicate",name:"Duplicate 2"},
+ ]});
+ assert.deepEqual(getPublicMediaPartners(profiles).map(partner=>partner.id),["beta","alpha","zeta"]);
+ assert.deepEqual(profiles[1].representativeIds,["person"]);
+ assert.equal(profiles[1].linkedinUrl,"https://www.linkedin.com/company/alpha/");
 });
