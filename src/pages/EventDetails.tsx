@@ -13,6 +13,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
 import { EVENT_EXPERIENCE_LABELS, formatEventDate, getEventById, getRelatedEvents, getUpcomingEvents, isPastEvent } from "@/lib/events";
+import { getArticlesForEvent } from "@/lib/articles";
 import { getEventIndustryContext } from "@/lib/industryEvents";
 
 const EventDetails = () => {
@@ -49,6 +50,8 @@ const EventDetails = () => {
   const industryContext = getEventIndustryContext(event.id);
   const mpts = isMptsReception(event);
   const editorialRecommendations = mpts || isDecompressionParty(event) || isNetworkingBreakfast(event);
+  const recapArticles = getArticlesForEvent(event.id);
+  const offAirRecap = isOffAir(event) && isPastEvent(event);
   const upcomingLabel = isOffAir(event) || editorialRecommendations;
   // Apply eligibility before the helper ranks and limits candidates.
   const relatedEvents = isOffAir(event) ? getOffAirUpcomingEvents() : getRelatedEvents(event, {
@@ -63,6 +66,19 @@ const EventDetails = () => {
 
       <main id="main-content" tabIndex={-1} className="site-header-clearance font-body">
         <EventPageTemplate event={event} onRequest={() => setIsFormOpen(true)} context={<>
+        {(offAirRecap || recapArticles.length > 0) && <section aria-labelledby="event-recap" className="border-t border-white/10 py-8 md:py-10">
+          <h2 id="event-recap" className="font-display text-2xl font-light md:text-3xl">Event recap</h2>
+          {offAirRecap && <figure className="mt-5">
+            <img src="/uploads/team/off-air-team.jpeg" alt="Panellists on stage beside the OFF AIR title screen" width={2048} height={512} loading="lazy" className="h-auto w-full rounded-lg" />
+            <figcaption className="mt-2 text-sm text-muted-foreground">OFF AIR at White City House</figcaption>
+          </figure>}
+          {recapArticles.length > 0 && <ul className="mt-5 space-y-4">
+            {recapArticles.map(article => <li key={article.slug}>
+              <h3 className="font-display text-lg font-medium"><Link to={`/insights/${article.slug}`} className="text-primary underline underline-offset-4">{article.title}</Link></h3>
+              {article.excerpt && <p className="mt-2 max-w-[65ch] text-foreground/80">{article.excerpt}</p>}
+            </li>)}
+          </ul>}
+        </section>}
         {edition && <nav aria-label="Event editions" className="mt-10 md:mt-12">
           <Link to={`/events/${edition.id}`} className="text-base underline decoration-primary underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{editionLabel}: {edition.title}</Link>
         </nav>}

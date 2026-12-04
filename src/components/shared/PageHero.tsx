@@ -142,7 +142,14 @@ export default function PageHero(props: PageHeroProps) {
         {eyebrowText && <p className="mb-6 flex items-center gap-4 site-eyebrow text-[#9bd3c8]"><span aria-hidden="true" className="h-px w-10 shrink-0 bg-current" />{eyebrowText}</p>}
         <h1 className={`site-page-h1 mb-5 max-w-2xl text-balance font-display font-light leading-[1.12] tracking-[-0.035em] text-[#f7f3eb] ${identity ? "text-[32px] sm:text-[40px] lg:text-5xl" : "text-[26px] sm:text-[32px] lg:text-4xl"} ${titleClassName}`}>{identity && title === homepageContent.hero.title ? <>{title.slice(0, title.lastIndexOf(" "))}{" "}<br />{title.slice(title.lastIndexOf(" ") + 1)}</> : title}</h1>
         {description && <p className={`${identity ? "max-w-3xl text-[#9bd3c8]" : "max-w-xl text-[#f7f3eb]"} font-body text-base leading-relaxed ${descriptionClassName ?? ""}`}>{description.split("\n").map((line, index) => <span key={index} className={`block ${identity && (index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>}
-        {showCtas && primaryCtaText && <Button size="lg" variant="brand" className="mt-6 h-12 w-full font-semibold sm:w-auto" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>{primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}</Button>}
+        {showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex flex-wrap items-center gap-3">
+          {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
+            {primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}
+          </Button>}
+          {secondaryCtaText && <Button size="lg" variant="outline" className="min-h-11" asChild={!!secondaryCtaHref && !onSecondaryClick} onClick={onSecondaryClick}>
+            {secondaryCtaHref && !onSecondaryClick ? <a href={secondaryCtaHref}>{secondaryCtaText}</a> : secondaryCtaText}
+          </Button>}
+        </div>}
       </motion.div>
     </header>;
   }
