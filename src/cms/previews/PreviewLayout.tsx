@@ -15,7 +15,7 @@ export default function PreviewLayout({ route, children, ownMain = false }: { ro
   return <PreviewProviders route={route}>
     <div className="min-h-screen bg-background">
       <Header />
-      {ownMain ? children : <main className="site-header-clearance">{children}</main>}
+      {ownMain ? children : <main id="main-content" tabIndex={-1} className="site-header-clearance">{children}</main>}
       <Footer />
     </div>
   </PreviewProviders>;

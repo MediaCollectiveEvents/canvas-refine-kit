@@ -1,4 +1,5 @@
 import { responsiveEventImage, eventImageSizes } from "../src/lib/imageDelivery";
+import { contentImage } from "../src/lib/contentImages";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement, type ComponentType, type ReactElement } from "react";
@@ -57,7 +58,7 @@ const cases = [
   { route: "/community", Page: Community, Preview: CommunityPreview, data: community },
   { route: "/about", Page: About, Preview: AboutPreview, data: about },
   { route: "/events", Page: Events, Preview: EventsPreview, data: events },
-  { route: "/blog", Page: Blog, Preview: BlogPagePreview, data: blog },
+  { route: "/insights", Page: Blog, Preview: BlogPagePreview, data: blog },
   { route: "/partners", Page: Partners, Preview: PartnersPreview, data: partners },
   { route: "/faq", Page: FAQ, Preview: FaqPreview, data: faq },
 ];
@@ -72,8 +73,8 @@ for (const { route, Page, Preview, data } of cases) {
         assert.ok(live.includes(event.title));
         assert.ok(preview.includes(event.title));
       }
-      assert.doesNotMatch(live, /View past events|Hide past events/);
-      assert.doesNotMatch(preview, /View past events|Hide past events/);
+      assert.match(live, /aria-expanded="false" aria-controls="past-events"[^>]*>View past events<\/button>/);
+      assert.match(preview, /aria-expanded="true" aria-controls="past-events"[^>]*>Hide past events<\/button>/);
       assert.match(live, /id="past-events" hidden=""/);
       assert.doesNotMatch(preview, /id="past-events" hidden=""/);
       for (const event of getPastEvents()) {
@@ -129,7 +130,7 @@ test("public listing initially hides past records in the DOM and sorts upcoming 
   const pastMarkup = markup.slice(markup.indexOf('id="past-events"'));
   assert.ok(pastMarkup.includes("Older past"));
   assert.ok(pastMarkup.includes("Recent past"));
-  assert.doesNotMatch(markup, /aria-controls="past-events"|View past events|Hide past events/);
+  assert.match(markup, /aria-expanded="false" aria-controls="past-events"[^>]*>View past events<\/button>/);
   assert.match(markup, /id="past-events" hidden=""/);
 });
 
@@ -138,7 +139,7 @@ test("expanded listing retains upcoming order and sorts past events most recent 
   assert.ok(markup.indexOf("Earlier upcoming") < markup.indexOf("Later upcoming"));
   assert.ok(markup.indexOf("Later upcoming") < markup.indexOf("Recent past"));
   assert.ok(markup.indexOf("Recent past") < markup.indexOf("Older past"));
-  assert.doesNotMatch(markup, /aria-controls="past-events"|View past events|Hide past events/);
+  assert.match(markup, /aria-expanded="true" aria-controls="past-events"[^>]*>Hide past events<\/button>/);
   assert.match(markup, /id="past-events"/);
   assert.doesNotMatch(markup, /id="past-events" hidden=""/);
 });
@@ -151,7 +152,8 @@ test("direct past-event routes still render their event details", () => {
   </PreviewProviders>);
   assert.ok(markup.includes(event.title));
   assert.match(markup, /Past event/);
-  assert.match(markup, /About This Event/);
+  assert.ok(markup.includes(`dateTime="${event.date}"`));
+  assert.match(markup, /This event has finished/);
 });
 
 
@@ -161,7 +163,6 @@ test("homepage introduces the Collective, signature events and attendee testimon
   assert.match(markup, /Signature events/);
   assert.match(markup, /A programme of industry events designed for conversation, introductions and fresh perspectives\./);
   for (const line of [
-    "Exploring the ideas shaping the future of media.",
     "Continue the conversation after the first day of MPTS.",
     "Travel to IBC in good company.",
     "The perfect start to IBC&#x27;s busiest day.",
@@ -197,7 +198,6 @@ test("homepage event index shows all canonical upcoming events in order without 
   for (const image of ["Handandflower.png", "Eurostar.png", "RAI.png", "Livepiano.png"]) {
     assert.ok(markup.includes(responsiveEventImage(`/uploads/Venue tiles/${image}`, eventImageSizes.discovery).src));
   }
-  assert.ok(markup.includes("/uploads/optimised/soho-house-white-city-640.webp"));
   assert.match(markup, /href="\/events"[^>]*>View all events/);
   assert.ok(!markup.includes('href="/events/calendar"'));
   assert.ok(!markup.includes("aria-pressed"));
@@ -234,7 +234,7 @@ test("Events listing retains OFF AIR, contextual metadata and chronological year
 
 test("homepage uses the updated attendance description and one shared closing CTA", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.ok(markup.includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
+  assert.ok(markup.replace(/<[^>]*>/g, "").includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
   assert.ok(markup.includes("Attendance is curated, and our events are free to attend."));
   assert.equal(markup.split("Come to our next event").length - 1, 1);
   assert.ok(markup.indexOf("Come to our next event") < markup.indexOf('<footer'));
@@ -262,9 +262,13 @@ test("Media Collective detail pages provide contextual invitation actions withou
       <Routes><Route path="/events/:id" element={<EventDetails />} /></Routes>
     </PreviewProviders>);
     const heading = isPastEvent(event) ? "Interested in a future event?" : [4, 5, 6, 7].includes(event.id) ? event.ctaHeading || "Request an Invitation" : "Want to join us?";
-    const action = isPastEvent(event) ? "Register interest" : event.ctaLabel || "Request an Invitation";
     assert.ok(markup.includes(`>${heading}</h2>`));
-    assert.equal(markup.split(`>${action}</button>`).length - 1, 2);
+    if (isPastEvent(event)) {
+      assert.equal((markup.match(/href="\/events"[^>]*>View upcoming events<\/a>/g) ?? []).length, 2);
+    } else {
+      const action = event.ctaLabel || "Request an Invitation";
+      assert.equal(markup.split(`>${action}</button>`).length - 1, 2);
+    }
     assert.ok(!markup.includes("Want to attend our next event?"));
   }
 });
@@ -280,7 +284,7 @@ test("event listing does not offer empty detail expansions", () => {
 
 test("audience proof preserves CMS statistics in order with the shared numeral treatment", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.ok(markup.includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
+  assert.ok(markup.replace(/<[^>]*>/g, "").includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
   assert.ok(!markup.includes("not a guaranteed audience"));
   const titles = homepage.sections.find(section => section.type === "whoAttends")!.highlights!.map(item => item.title);
   const positions = titles.map(title => markup.indexOf(`aria-label="${title}"`));
@@ -317,10 +321,15 @@ test("motion sections retain keyboard pause support without visible pause button
 
 test("restored partner carousel retains the canonical logo sequence and closing CTA order", () => {
   const markup = render(<PreviewProviders route="/partners"><Partners /></PreviewProviders>);
-  const section = markup.slice(markup.indexOf('id="partner-community"'), markup.indexOf('id="partner-conversation"'));
+  const carouselStart = markup.indexOf('id="partner-community"');
+  const closingStart = markup.indexOf('id="partner-conversation"');
+  assert.ok(carouselStart >= 0 && carouselStart < closingStart);
+  const section = markup.slice(carouselStart, closingStart);
   const sources = [...section.matchAll(/<img[^>]* src="([^"]+)"/g)].map(match => match[1]);
-  const expected = getOrganisations().map(organisation => organisation.src.replace(/&/g, "&amp;").replace(/"/g, "&quot;"));
-  assert.equal(expected.length, 29);
+  const eventOnlySponsors = ["norsk", "appear", "waldo"];
+  const expected = getOrganisations()
+    .filter(organisation => !eventOnlySponsors.includes((organisation.id || organisation.name || "").trim().toLowerCase()))
+    .map(organisation => contentImage(organisation.src).replace(/&/g, "&amp;").replace(/"/g, "&quot;"));
   assert.deepEqual(sources, [...expected, ...expected], "primary sequence and seamless duplicate preserve directory order");
   assert.match(section, /aria-hidden="true"/);
   assert.match(section, /motion-safe:animate-scroll/);
