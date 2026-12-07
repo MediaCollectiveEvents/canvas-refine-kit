@@ -77,11 +77,13 @@ const Header = () => {
     { label: "Event Hub", href: "/eventhub/" },
   ];
 
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
   // Choose the longest matching route, respecting path segment boundaries.
   const activeHref = navItems
-    .filter(item => item.href === "/"
-      ? location.pathname === "/"
-      : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`))
+    .filter(item => {
+      const href = item.href.replace(/\/+$/, "") || "/";
+      return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    })
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   /* Scroll shrink behaviour */
@@ -186,7 +188,7 @@ const Header = () => {
 
             {/* NAVIGATION */}
 
-            <nav className="relative flex min-w-0 items-center justify-center">
+            <nav aria-label="Main navigation" className="relative flex min-w-0 items-center justify-center">
               <div className={`flex items-center ${showTeam ? "gap-3 xl:gap-5 2xl:gap-8" : "gap-5 xl:gap-8"}`}>
                 {navItems.map((item) => {
                   const isActive =
@@ -258,7 +260,7 @@ const Header = () => {
         {/* MOBILE MENU PANEL */}
 
         {(
-          <nav id="mobile-navigation" hidden={!isMenuOpen} className="max-h-[calc(100svh-96px)] overflow-y-auto bg-[#08111f] backdrop-blur-md lg:hidden">
+          <nav aria-label="Main navigation" id="mobile-navigation" hidden={!isMenuOpen} className="max-h-[calc(100svh-96px)] overflow-y-auto bg-[#08111f] backdrop-blur-md lg:hidden">
             <div className="site-container flex flex-col gap-1 py-5">
               {navItems.map((item) => {
                 const isActive =
