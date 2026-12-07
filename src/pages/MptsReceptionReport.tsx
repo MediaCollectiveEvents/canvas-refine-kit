@@ -1,3 +1,4 @@
+import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import {isEventHubStaging} from '@/lib/event-hub-backend';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
@@ -154,6 +155,7 @@ export default function MptsReceptionReport(){
     </section>:<>
      {session.sponsor===null&&<MptsReportManagement client={client} endsAt={session.state.endsAt} onChanged={()=>setReportRefresh(value=>value+1)}/>}
      <SponsorReportDashboard key={reportRefresh} report={session.state}
+      representation={isEventHubRehearsalReady?{client,eventId:'mpts-reception-2027',sponsor:session.sponsor}:undefined}
       event={{name:eventName,date:eventDate??'',venue,capacity,endsAt:session.state.endsAt,terms:mptsTerms,downloadFilename:'MPTS_Reception_2027_Registrants.csv'}}
       loadEventbrite={()=>client.mptsReport<EventbriteReport>('rows',session.sponsor)}
       loadDownload={()=>client.mptsReport('export',session.sponsor)}

@@ -1,3 +1,4 @@
+import type {RepresentationCategory,RepresentationEvent} from './gender-representation';
 import type {MptsReportAction} from './mpts';
 import type {AttendanceReport,AttendanceStatus} from './attendance';
 import {speakerError} from '@/lib/speakers/errors';
@@ -8,6 +9,22 @@ import {isEventHubRehearsalReady,projectUrl,publishableKey} from '../event-hub-b
 export {isEventHubRehearsalReady,projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
+  async genderRepresentation(event: string, sponsor: string | null, exporting = false) {
+    return await this.call('/rest/v1/rpc/portal_gender_representation', {
+      p_event: event, p_sponsor: sponsor, p_export: exporting,
+    }) as unknown as { rows: RepresentationCategory[] | null };
+  }
+
+  async representationEvents() {
+    return await this.call('/rest/v1/rpc/portal_owner_gender_representation', {}) as unknown as { events: RepresentationEvent[] };
+  }
+
+  async saveRepresentation(event: RepresentationEvent, action: 'draft' | 'approve' | 'unpublish', rows: RepresentationCategory[]) {
+    return await this.call('/rest/v1/rpc/portal_owner_gender_representation', {
+      p_event: event.id, p_action: action, p_rows: rows, p_revision: event.revision,
+    }) as unknown as RepresentationEvent;
+  }
+
   async panelRecordings(sponsor?: string): Promise<string[]> {
     const result = await this.call('/rest/v1/rpc/portal_offair_panel_recordings', { p_partner: sponsor ?? null });
     if (!Array.isArray(result)) throw new Error('Panel recordings unavailable.');
@@ -45,7 +62,9 @@ export class FrankfurtOwnerClient {
         throw new Error(message.replaceAll('_',' '));
       }
       let friendly='The request was rejected. Nothing was published.';
-      if(message.includes('stale_version'))friendly='A newer version exists. Sign out and back in to review against it.';
+      if(message==='invalid_representation')friendly='Use unique category labels, whole counts and whole percentages that sum to 100% for each group and match the counts.';
+      else if(message==='stale_representation')friendly='These figures changed in another session. Reload before editing again.';
+      else if(message.includes('stale_version'))friendly='A newer version exists. Sign out and back in to review against it.';
       else if(message==='stale_website_invitation')friendly='This request changed. Refresh the list before recording a decision.';
       else if(path.includes('/functions/v1/partner-code-request'))friendly='Your request could not be completed. Please wait a moment and try again, or contact us.';
       else if(path.includes('portal_owner_walk_in'))friendly=response.status===404?'Walk-in setup has not been installed yet. Existing reports are unchanged.':message.includes('stale_walk_in')?'This registration changed. Refresh the walk-in list before editing.':code==='23505'?'This email is already on the walk-in list. Refresh and check the existing record.':'Walk-in changes could not be saved. Check your owner session and the fields, then refresh.';
