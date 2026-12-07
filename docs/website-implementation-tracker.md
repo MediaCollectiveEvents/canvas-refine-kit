@@ -34,3 +34,18 @@ This batch changes the shared public hero, Home, Partners, the next-event anchor
 - The partnership logo carousel has a visible pause and resume control alongside existing keyboard and reduced-motion handling.
 - Contact and event enquiry dialogs use the current viewport height and contain scrolling on short screens. Existing verification and submission logic is reused.
 - Further recaps and publication-ready testimonials depend on approved material. Onboarding, editorial workflow, Event Hub reporting and HubSpot changes remain in their separate workstreams.
+
+## Waldo and Paskell low-effort workstream closeout
+
+**Status: Complete.** This closes the agreed low-effort website improvements. The historical phase and review notes above remain the record of the work as it was assessed at the time.
+
+| Category | Closeout record |
+| --- | --- |
+| Completed and tested | The consolidated batch restored homepage and partnership actions, surfaced featured Insights, moved the audience definition below its figures and added the OFF AIR recap and photo. TypeScript, 73 targeted tests, desktop and mobile journeys, keyboard access to the partnership form and staging search exclusion passed. The follow-up batch added the recap jump link, compact programme layout, consistent logo tiles and circular speaker portraits where supplied, visible carousel pause and resume, active navigation for nested Event Hub pages and short-screen enquiry scrolling. TypeScript, 34 targeted tests, the staging build and deployed desktop, mobile and keyboard checks passed. These batches did not submit live enquiries. Earlier rehearsal intake and acknowledgement evidence remains above. |
+| Live on staging | Consolidated improvements deployed from `f808b6b` ([staging release](https://github.com/MediaCollectiveEvents/canvas-refine-kit/actions/runs/47362367245)). Follow-up polish deployed from `6ca475e` ([staging release](https://github.com/MediaCollectiveEvents/canvas-refine-kit/actions/runs/47881384255)). See the [homepage](https://staging.mediacollective.events/), [Partners](https://staging.mediacollective.events/partners) and [OFF AIR](https://staging.mediacollective.events/events/4). Existing navigation, archive, testimonials, Team profiles and enquiry verification were retained. |
+| Outstanding content requirements | Additional archive photography and recaps need approved source material. New testimonials need verified wording, attribution and publication permission. Privacy copy still needs confirmation of account-specific transfer safeguards, lawful bases and retention wording. |
+| Outstanding commercial decisions | Decide the offer and any public pricing before introducing sponsorship packages. Agree whether a dedicated speaking-proposal process is needed and how it should work. |
+| Deferred functionality | Public sponsorship packages and pricing, a dedicated speaking-proposal workflow, and wider archive enhancements that require new content or substantial development. |
+| Separate workstream dependencies | Onboarding and account-linked profiles, media partner profiles, keyword classification, article submission and editorial workflows, Event Hub reporting and HubSpot integration remain in their own workstreams. Live staging HubSpot verification still needs a separate test destination. |
+
+This closeout updates the repository tracker only. It adds no new test or deployment results.
