@@ -65,7 +65,7 @@ const EventDetails = () => {
       {!event.partnerEvent && <EventRegistrationForm attendanceOnly event={event} open={isFormOpen} onOpenChange={setIsFormOpen} />}
 
       <main id="main-content" tabIndex={-1} className="site-header-clearance font-body">
-        <EventPageTemplate event={event} onRequest={() => setIsFormOpen(true)} context={<>
+        <EventPageTemplate event={event} recapHref={offAirRecap || recapArticles.length ? "#event-recap" : undefined} onRequest={() => setIsFormOpen(true)} context={<>
         {(offAirRecap || recapArticles.length > 0) && <section aria-labelledby="event-recap" className="border-t border-white/10 py-8 md:py-10">
           <h2 id="event-recap" className="font-display text-2xl font-light md:text-3xl">Event recap</h2>
           {offAirRecap && <figure className="mt-5">

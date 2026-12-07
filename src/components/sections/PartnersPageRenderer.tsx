@@ -91,7 +91,10 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
             return (
               <PageSection key={section.id ?? section.type} id="partner-community" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
                 <JourneyHeading step="THE PARTNER COMMUNITY" title="In good company." description={section.body} />
-                <div tabIndex={0} role="region" aria-label="Partner logos" aria-keyshortcuts="Space" aria-description={reducedMotion ? undefined : logosPaused ? "Logo movement paused. Press Space to resume." : "Press Space to pause logo movement."}
+                {!reducedMotion && <Button type="button" size="sm" variant="outline" className="mb-4 min-h-11" aria-controls="partner-logo-carousel" onClick={()=>setLogosPaused(value=>!value)}>
+                  {logosPaused ? "Resume partner logos" : "Pause partner logos"}
+                </Button>}
+                <div id="partner-logo-carousel" tabIndex={0} role="region" aria-label="Partner logos" aria-keyshortcuts="Space" aria-description={reducedMotion ? undefined : logosPaused ? "Logo movement paused. Press Space to resume." : "Press Space to pause logo movement."}
                   onKeyDown={event => { if (!reducedMotion && event.target === event.currentTarget && event.key === " ") { event.preventDefault(); setLogosPaused(value => !value); } }} className="group overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#35C5BB]">
                   {/* Equal-width sequences keep the existing half-track animation seamless. */}
                   <div style={{ animationDuration: "53.333333s", animationPlayState: logosPaused ? "paused" : undefined }} className="flex w-max motion-safe:animate-scroll group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none">
@@ -99,8 +102,8 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
                       <ul key={String(duplicate)} aria-hidden={duplicate || undefined}
                         className={`flex shrink-0 gap-3 pr-3 ${duplicate ? "motion-reduce:hidden" : "motion-reduce:grid motion-reduce:w-full motion-reduce:grid-cols-2 motion-reduce:pr-0 sm:motion-reduce:grid-cols-3 lg:motion-reduce:grid-cols-7"}`}>
                         {currentSponsors.map(sponsor => (
-                          <li key={sponsor.src} id={!duplicate && sponsor.id && getOrganisationById(sponsor.id) ? `organisation-${sponsor.id}` : undefined} className="flex h-[7.8rem] w-[14.3rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-4 motion-reduce:w-auto">
-                            <img src={contentImage(sponsor.src)} alt={duplicate ? "" : sponsor.alt || sponsor.name || "Organisation logo"} loading="eager" className="h-[5.2rem] w-full max-w-full object-contain" />
+                          <li key={sponsor.src} id={!duplicate && sponsor.id && getOrganisationById(sponsor.id) ? `organisation-${sponsor.id}` : undefined} className="flex h-24 w-44 sm:h-28 sm:w-52 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-4 motion-reduce:w-auto">
+                            <img src={contentImage(sponsor.src)} alt={duplicate ? "" : sponsor.alt || sponsor.name || "Organisation logo"} loading="eager" className="h-full w-full max-w-full object-contain" />
                           </li>
                         ))}
                       </ul>

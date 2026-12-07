@@ -109,7 +109,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
 
   return (
     <Dialog modal={false} open={open} onOpenChange={changeOpen}>
-      <DialogContent externalVerification onVerificationCancel={submissionPhase === "verifying" ? cancelVerification : undefined} className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-[540px]">
+      <DialogContent externalVerification onVerificationCancel={submissionPhase === "verifying" ? cancelVerification : undefined} className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain p-4 sm:max-w-[540px] sm:p-6">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">Contact us</DialogTitle>
           <DialogDescription>{context || "Send us a general enquiry."}</DialogDescription>

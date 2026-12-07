@@ -29,8 +29,8 @@ function CopySection({ title, children }: { title: string; children: ReactNode }
   </section>;
 }
 
-export default function EventPageTemplate({ event, onRequest, context, participantSources }: {
-  event: EventItem; onRequest: () => void; context?: ReactNode; participantSources?: EventParticipantSources;
+export default function EventPageTemplate({ event, onRequest, context, participantSources, recapHref }: {
+  event: EventItem; onRequest: () => void; context?: ReactNode; participantSources?: EventParticipantSources; recapHref?: string;
 }) {
   const party = isDecompressionParty(event);
   const mpts = isMptsReception(event);
@@ -80,7 +80,10 @@ export default function EventPageTemplate({ event, onRequest, context, participa
         </div>
         <p className="mt-3 text-base text-foreground/80">{party ? "Attendance by invitation" : attendance}</p>
         {!highlights && <EventTags event={event} />}
-        {hasAction && <div className="mt-6">{action()}</div>}
+        {hasAction && <div className="mt-6 flex flex-wrap items-center gap-3">
+          {action()}
+          {past && recapHref && <a href={recapHref} className="site-secondary-action min-h-11">Read the event recap</a>}
+        </div>}
       </div>
       {image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
     </header>

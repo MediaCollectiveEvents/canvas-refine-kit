@@ -18,11 +18,19 @@ Production source reference is `7ee0eba`. The staging baseline is `0f2ca34`. Bro
 | Status | Area | Evidence or remaining work |
 | --- | --- | --- |
 | Already complete | Archive, navigation, testimonials and Team | Staging keeps the past-event disclosure, distinct archived event status, carousel controls and existing Team and media partner profiles. |
-| Requires improvement | Homepage and commercial journeys | Restore visible first-screen event and partnership actions. Surface an existing featured Insight from the homepage and offer the existing partnership enquiry form beside the booking action. |
-| Requires improvement | Completed events and editorial links | Connect reverse article references on event detail pages, and use the supplied OFF AIR panorama alongside existing coverage. |
+| Complete on staging | Homepage and commercial journeys | Event and partnership actions, a featured Insight and the existing partnership form are visible from their entry points. |
+| Complete on staging | Completed events and editorial links | Event detail pages surface linked articles. OFF AIR uses the supplied panorama alongside existing coverage. |
 | Already complete | Enquiry implementation and staging isolation | Retain the existing rehearsal intake, verification components and acknowledgement flow. The prior tracker records accepted rehearsal submissions and delivery. |
 | Dependent on other development | Onboarding, profile approvals, keywords and editorial submissions | Keep the existing staged directories, taxonomy, contributor form and review queue. Continue the account-linked workflow under its own brief. |
 | Requires a decision | CRM automation and commercial claims | A separate HubSpot test destination is still outstanding. Package pricing, a speaking-proposal workflow, and any new public testimonial require commercial or publication approval. |
 | Requires a decision | Privacy policy evidence and additional archives | Account-specific transfer terms, lawful basis and retention wording need confirmation. Further event photography and recaps need approved source material. |
 
 This batch changes the shared public hero, Home, Partners, the next-event anchor and event details. It places the audience definition beneath the reported metrics and corrects the coverage typo. It uses the existing OFF AIR image, event and article records. Hosting and credentials stay within the staging release workflow.
+
+### Follow-up staging polish
+
+- Shared navigation normalises trailing slashes for active sections, including nested Event Hub pages. Main navigation is labelled on desktop and mobile.
+- The event template links directly to available recaps from the completed-event header. Participant sections use consistent logo tiles, circular headshots when supplied and a compact timed panel layout.
+- The partnership logo carousel has a visible pause and resume control alongside existing keyboard and reduced-motion handling.
+- Contact and event enquiry dialogs use the current viewport height and contain scrolling on short screens. Existing verification and submission logic is reused.
+- Further recaps and publication-ready testimonials depend on approved material. Onboarding, editorial workflow, Event Hub reporting and HubSpot changes remain in their separate workstreams.
