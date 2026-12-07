@@ -185,6 +185,26 @@
       "heading": "In their words",
       "items": [
         {
+          "quote": "Fantastic energy in the room, thought-provoking discussions and some refreshingly open conversations about the challenges and opportunities facing our industry.",
+          "name": "Tuncay Pervaz",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Tunpers"
+        },
+        {
+          "quote": "We really enjoyed the whole thing. Such a great atmosphere and great people too. Exactly as you promised!",
+          "name": "Barney MacDonald",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Waldo"
+        },
+        {
+          "quote": "Great event and great connections.",
+          "name": "Paskell Etesse",
+          "role": "OFF AIR 2026",
+          "eventId": 4
+        },
+        {
           "quote": "The intimate format creates opportunities for genuine dialogue with peers.",
           "name": "Laurence Mifsud",
           "role": "SVP Global Head of Media & Entertainment",
@@ -225,6 +245,34 @@
           "name": "Idunn Sofie Riise",
           "role": "Founder and MD",
           "company": "Zille Media"
+        },
+        {
+          "quote": "Can't wait for the next one!",
+          "name": "Nic Kemp",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Adobe"
+        },
+        {
+          "quote": "what a great afternoon. Another success for Chris Parry. Stimulating conversation both on the panels and afterwards.",
+          "name": "Stephen Stewart",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Levira"
+        },
+        {
+          "quote": "Great event! Proud to be a sponsor!",
+          "name": "Dom Robinson",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Norsk"
+        },
+        {
+          "quote": "Great event, you certainly pack out the room!",
+          "name": "Ben Schofield",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "GC-SC"
         }
       ],
       "styleTitle": {
