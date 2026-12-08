@@ -1,3 +1,4 @@
+import CommunicationPreferences from "@/components/shared/CommunicationPreferences";
 import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import {isEventHubStaging} from '@/lib/event-hub-backend';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
@@ -134,6 +135,7 @@ export default function MptsReceptionReport(){
     <h1 className="mt-3 font-display text-4xl font-light">{eventName}</h1>
     {event&&<p className="mt-4 text-white/75">{eventDate} · {venue}</p>}
     {error&&<p role="alert" className="mt-5 rounded-lg border border-amber-300/40 p-4 text-amber-200">{error}</p>}
+    {isEventHubStaging && session && <CommunicationPreferences update={(choices, requestId) => client.communicationsPreferences(choices, requestId)} />}
     {ownerGate?<OwnerMfaGate client={client} onReady={openOwner} onSignOut={()=>void logout()}/>
     :teams.length>0?<section className="mt-6 space-y-3"><h2 className="text-xl">Choose a sponsor team</h2>{teams.map(team=><Button key={team.sponsorId} variant="outline" onClick={()=>{setError('');void openTeam(team.sponsorId).catch(e=>setError(e.message));}}>{team.company}</Button>)}</section>
     :!session?<>

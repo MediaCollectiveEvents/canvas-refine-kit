@@ -1,3 +1,5 @@
+import CommunicationPreferences from "@/components/shared/CommunicationPreferences";
+import { isEventHubStaging } from "@/lib/event-hub-backend";
 import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import '@/components/shared/eventhub-mobile.css';
 import EventHubLanding from '@/components/shared/EventHubLanding';
@@ -50,6 +52,7 @@ export default function SponsorReportsFrankfurt(){
   <SponsorPortalFooter/>
  </div>;
  return <div className="eventhub-mobile min-h-screen bg-[#0a1b23] text-white"><Header/><main id="main-content" className="site-header-clearance">
+ {isEventHubStaging && <div className="site-container px-6"><CommunicationPreferences update={(choices, requestId) => client.communicationsPreferences(choices, requestId)} /></div>}
  <div className="border-y border-white/10 bg-[#10242e]"><div className="site-container flex items-center justify-between gap-4 px-6 py-4 text-sm"><p className="text-white/60">{state.sponsor}</p><button className="min-h-10 shrink-0 whitespace-nowrap underline underline-offset-4" onClick={()=>void logout()}>Sign out</button></div></div>
  <div className="site-container max-w-6xl px-6 py-12">{!state.accepted&&<><h1 className="font-display text-4xl font-light">Welcome to the Event Hub</h1><SponsorPortalWelcome showTitle={false}/></>}
  {error&&<p role="alert" className="mt-5 rounded border border-red-300 p-4 text-red-200">{error}</p>}

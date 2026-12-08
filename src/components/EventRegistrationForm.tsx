@@ -1,3 +1,5 @@
+import CommunicationsConsent from "@/components/shared/CommunicationsConsent";
+import { consentVersion } from "../../supabase/functions/_shared/communications-consent";
 import { EVENT_UPDATES_CONSENT_TEXT, getEventUpdatesMetadata } from "@/lib/eventUpdates";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
 import { sendEnquiry, EnquiryDeliveryError, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
@@ -104,7 +106,7 @@ const EventRegistrationForm = ({
   onCloseAutoFocus,
   event
 }: EventRegistrationFormProps) => {
-  const usesEnquiryNotice = usesSupabaseEventEnquiries && !eventUpdatesOnly;
+  const usesEnquiryNotice = usesSupabaseEventEnquiries;
   const privacyStep = usesEnquiryNotice ? "Privacy" : "Consent";
   const eventOptions = useMemo(() => attendanceOnly ? getAttendanceOptions() : legacyEventOptions, [attendanceOnly]);
   const selectedId = eventUpdatesOnly ? "all-events" : attendanceOnly ? getAttendanceSelection(event) ?? preselectedEvent : preselectedEvent;
@@ -124,6 +126,7 @@ const EventRegistrationForm = ({
   const updatesRequestId = useRef<string>();
   const [submissionPhase, setSubmissionPhase] = useState<"idle" | "verifying" | "sending">("idle");
   const isSubmitting = submissionPhase !== "idle";
+  const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const captchaRef = useRef<ReCAPTCHA>(null);
   const form = useForm<FormData>({
@@ -241,12 +244,14 @@ const EventRegistrationForm = ({
         ...(usesEnquiryNotice
           ? { privacyNoticeVersion: enquiryNoticeVersion }
           : { consent: data.gdprConsent ? "Y" : "N" }),
-        ...(eventUpdatesOnly ? getEventUpdatesMetadata(updatesRequestId.current ??= crypto.randomUUID()) : {}),
+        ...(eventUpdatesOnly ? usesSupabaseEventEnquiries ? { formType: "communications-newsletter" } : getEventUpdatesMetadata(updatesRequestId.current ??= crypto.randomUUID()) : {}),
+        ...(usesSupabaseEventEnquiries && agreed ? { marketing: { version: consentVersion, requestId: updatesRequestId.current ??= crypto.randomUUID(), eventId: data.interestedEvents.length === 1 ? data.interestedEvents[0] : undefined } } : {}),
         "g-recaptcha-response": captchaToken,
       };
 
       setSubmissionPhase("sending");
-      await sendEnquiry(webhookData);
+      const saved = await sendEnquiry(webhookData);
+      if (saved === false) toast({ description: "Your email preferences could not be saved. Please try again from your account or contact us." });
 
       setSubmitted(true);
       captchaRef.current?.reset();
@@ -267,6 +272,7 @@ const EventRegistrationForm = ({
     }
     if (isSubmitting) return;
     if (submitted) {
+      setAgreed(false);
       form.reset({ fullName: "", companyName: "", email: "", engagementTypes: eventUpdatesOnly ? ["notifications"] : attendanceOnly ? ["attend"] : [],
         interestedEvents: eventOptions.some(option => option.id === selectedId) ? [selectedId] : [], gdprConsent: false });
       setCurrentStage(1);
@@ -299,9 +305,9 @@ const EventRegistrationForm = ({
         </DialogHeader>
 
         {submitted ? <div role="status" className="space-y-4 py-4">
-          <h3 className="font-display text-xl">{eventUpdatesOnly ? "Event updates requested" : attendanceOnly ? "Request sent" : "Enquiry sent"}</h3>
+          <h3 className="font-display text-xl">{eventUpdatesOnly ? usesSupabaseEventEnquiries ? agreed ? "Email preference request received" : "No email preference recorded" : "Event updates requested" : attendanceOnly ? "Request sent" : "Enquiry sent"}</h3>
           <p>Your request has been received.</p>
-          <p>{eventUpdatesOnly ? "Your request to receive new-event emails has been received. If your address needs verification, follow the link in the confirmation email. This does not request or confirm attendance at an event." : attendanceOnly ? "Requests are reviewed. If accepted, you receive a link to register. Sending a request does not confirm attendance." : "Sending an enquiry does not confirm attendance or a partnership. Your details are used to respond to your enquiry."}</p>
+          <p>{eventUpdatesOnly && usesSupabaseEventEnquiries ? "You can manage your email preferences from your account or contact us." : eventUpdatesOnly ? "Your request to receive new-event emails has been received. If your address needs verification, follow the link in the confirmation email. This does not request or confirm attendance at an event." : attendanceOnly ? "Requests are reviewed. If accepted, you receive a link to register. Sending a request does not confirm attendance." : "Sending an enquiry does not confirm attendance or a partnership. Your details are used to respond to your enquiry."}</p>
           <Button variant="brand" onClick={handleClose}>Close</Button>
         </div> : <>
         {attendanceOnly && <div className="mb-2"><p className="mt-1 text-base text-muted-foreground">{event && getAttendanceSelection(event) ? eventOptions.find(option => option.id === selectedId)?.displayLabel : "Choose an upcoming event or express interest in future gatherings."}</p></div>}
@@ -429,7 +435,7 @@ const EventRegistrationForm = ({
                   <div className="p-4 bg-muted/50 rounded-lg text-base text-muted-foreground leading-relaxed">
                     <p>
                       {usesEnquiryNotice
-                        ? "We use your details to review your request and contact you about it. Read our "
+                        ? eventUpdatesOnly ? "Your email choice is optional. Read our " : "We use your details to review your request and contact you about it. Read our "
                         : <>{eventUpdatesOnly ? "We use your details to record your request for emails announcing new Media Collective events." : "We use the details you provide to handle your enquiry and any relevant event follow-up."} Contact information is not automatically shared with all partners. Any sharing remains subject to explicit consent and our Privacy Policy. You can withdraw your consent at any time by contacting us. For full details, please review our{" "}</>}
                       <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
                     </p>
@@ -449,6 +455,7 @@ const EventRegistrationForm = ({
                         </div>
                       </FormItem>} />}
 
+                  {usesSupabaseEventEnquiries && <CommunicationsConsent checked={agreed} onChange={setAgreed} />}
                   {verification.siteKey && <ReCAPTCHA
                     key={verification.attempt}
                     ref={captchaRef}
@@ -499,7 +506,7 @@ const EventRegistrationForm = ({
                 button.focus();
               }
             }} disabled={isSubmitting || !captchaReady} className="h-auto min-h-10 whitespace-normal gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-                  {isSubmitting ? submissionPhase === "verifying" ? "Verifying…" : "Sending…" : eventUpdatesOnly ? "Subscribe to event updates" : attendanceOnly ? "Request an invitation" : "Submit enquiry"}
+                  {isSubmitting ? submissionPhase === "verifying" ? "Verifying…" : "Sending…" : eventUpdatesOnly ? usesSupabaseEventEnquiries ? "Save email choice" : "Subscribe to event updates" : attendanceOnly ? "Request an invitation" : "Submit enquiry"}
                 </Button>}
             </div>
             </fieldset>

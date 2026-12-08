@@ -16,7 +16,7 @@ export class EnquiryDeliveryError extends Error {
 }
 
 /** The handler acknowledges only after the destination has accepted the submission. */
-export async function sendEnquiry(payload: unknown): Promise<void> {
+export async function sendEnquiry(payload: unknown): Promise<boolean> {
   try {
     const response = await fetch(staging ? isolatedEndpoint : productionEndpoint, {
       method: "POST",
@@ -30,6 +30,7 @@ export async function sendEnquiry(payload: unknown): Promise<void> {
     if (!receipt || typeof receipt !== "object" || !("success" in receipt)) throw new EnquiryDeliveryError(false);
     if (receipt.success === false) throw new EnquiryDeliveryError(!("outcomeUnknown" in receipt && receipt.outcomeUnknown === true));
     if (receipt.success !== true) throw new EnquiryDeliveryError(false);
+    return !("marketingSaved" in receipt && receipt.marketingSaved === false);
   } catch (error) {
     if (error instanceof EnquiryDeliveryError) throw error;
     throw new EnquiryDeliveryError(false);

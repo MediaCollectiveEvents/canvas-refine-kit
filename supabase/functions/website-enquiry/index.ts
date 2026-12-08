@@ -1,3 +1,5 @@
+import { consentVersion as communicationsVersion } from "../_shared/communications-consent.ts";
+
 const stagingOrigin = "https://staging.mediacollective.events";
 const responseHeaders = {
   "Access-Control-Allow-Origin": stagingOrigin,
@@ -15,8 +17,8 @@ const requestIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3
 const engagementOptions = ["Attend", "Sponsor", "Co-host", "Receive new event notifications"];
 const rehearsalUrl = "https://ioynilkvrfujnmudaped.supabase.co";
 
-function receipt(success: boolean, outcomeUnknown = false) {
-  return Response.json({ success, outcomeUnknown }, { headers: responseHeaders });
+function receipt(success: boolean, outcomeUnknown = false, marketingSaved?: boolean) {
+  return Response.json({ success, outcomeUnknown, marketingSaved }, { headers: responseHeaders });
 }
 
 async function rpc(name: string, args: Record<string, unknown>, key: string) {
@@ -145,13 +147,14 @@ Deno.serve(async (request) => {
 
   const contact = data.formType === "contact";
   const updates = data.formType === "event-updates";
+  const newsletter = data.formType === "communications-newsletter";
   const usesEnquiryNotice = !contact && !updates && data.privacyNoticeVersion === enquiryNoticeVersion;
   if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   let invitation = false;
   if (contact) {
     if (typeof data.message !== "string" || !data.message.trim() || data.message.length > 5000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
-  } else {
+  } else if (!newsletter) {
     if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
       !singleLine(data.howEngage, 500) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
     const choices = data.howEngage.split(", ");
@@ -187,6 +190,25 @@ Deno.serve(async (request) => {
   try {
     const email = data.emailAddress.trim().toLowerCase();
     if (updates) return await subscribe(email, data.requestId);
+    const marketing = data.marketing;
+    async function recordMarketing() {
+      if (marketing === undefined) return true;
+      if (marketing?.version !== communicationsVersion || typeof marketing.requestId !== "string" || !requestIdPattern.test(marketing.requestId) ||
+        (marketing.eventId != null && !singleLine(marketing.eventId, 1000)) || !serviceKey) return false;
+      try {
+        return await rpc("portal_record_communications_consent", {
+          p_request: marketing.requestId, p_email: email, p_version: communicationsVersion,
+          p_source: newsletter ? "newsletter" : contact ? "contact" : invitation ? "invitation" : "commercial",
+          p_event: !newsletter && invitation ? marketing.eventId ?? null : null,
+        }, serviceKey) === true;
+      } catch {
+        return false;
+      }
+    }
+    if (newsletter) {
+      const saved = await recordMarketing();
+      return receipt(saved, !saved, saved);
+    }
     if (!invitation) {
       const saved = await rpc(usesEnquiryNotice ? "portal_record_staging_enquiry_with_notice" : "portal_record_staging_website_enquiry", {
         p_kind: contact ? "contact" : "commercial", p_name: data.fullName.trim(), p_email: email,
@@ -200,7 +222,7 @@ Deno.serve(async (request) => {
       await acknowledge(contact ? "contact" : "commercial", email, contact
         ? [data.fullName.trim(), data.message.trim()]
         : [data.fullName.trim(), data.companyName.trim(), data.event.trim(), data.howEngage]);
-      return receipt(true);
+      return receipt(true, false, await recordMarketing());
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const sourceRef = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -211,7 +233,7 @@ Deno.serve(async (request) => {
     }, publishableKey!);
     if (saved !== true) return receipt(false, true);
     await acknowledge("invitation", email, [data.fullName.trim(), data.companyName.trim(), data.event.trim(), data.howEngage]);
-    return receipt(true);
+    return receipt(true, false, await recordMarketing());
   } catch {
     return receipt(false, true);
   }

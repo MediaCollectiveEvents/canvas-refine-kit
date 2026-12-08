@@ -1,3 +1,6 @@
+import CommunicationsConsent from "@/components/shared/CommunicationsConsent";
+import { consentVersion } from "../../supabase/functions/_shared/communications-consent";
+import { usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
 import { EnquiryDeliveryError } from "@/lib/enquiryTransport";
 import { useEffect, useRef, useState } from "react";
@@ -35,6 +38,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
   const [submissionError, setSubmissionError] = useState("");
   const [submissionPhase, setSubmissionPhase] = useState<"idle" | "verifying" | "sending">("idle");
   const isSubmitting = submissionPhase !== "idle";
+  const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const form = useForm<ContactData>({
     resolver: zodResolver(contactSchema),
@@ -55,6 +59,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
     if (!value) {
       if (submitted) {
         form.reset();
+        setAgreed(false);
         setSubmitted(false);
         setSubmissionError("");
       }
@@ -85,7 +90,9 @@ export default function ContactForm({ open, onOpenChange, context }: {
       cancelAttempt.current = null;
       if (!token) throw new Error("Verification unavailable");
       setSubmissionPhase("sending");
-      await sendContact(data, token);
+      const saved = await sendContact(data, token, usesSupabaseEventEnquiries && agreed ?
+        { version: consentVersion, requestId: crypto.randomUUID() } : undefined);
+      if (saved === false) toast({ description: "Your enquiry was sent, but your email preferences could not be saved." });
       setSubmitted(true);
     } catch (error) {
       if (cancelled) {
@@ -145,6 +152,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
             <p className="text-base leading-relaxed text-muted-foreground">
               We use your details to respond to your enquiry. Read our <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
             </p>
+            {usesSupabaseEventEnquiries && <CommunicationsConsent checked={agreed} onChange={setAgreed} />}
             {verification.siteKey && <ReCAPTCHA
               key={verification.attempt}
               ref={captchaRef}

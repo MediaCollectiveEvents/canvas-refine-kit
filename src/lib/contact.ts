@@ -21,6 +21,6 @@ export function contactPayload(data: ContactData, captchaToken: string) {
   };
 }
 
-export async function sendContact(data: ContactData, captchaToken: string) {
-  await sendEnquiry(contactPayload(data, captchaToken));
+export async function sendContact(data: ContactData, captchaToken: string, marketing?: { version: string; requestId: string }) {
+  return sendEnquiry({ ...contactPayload(data, captchaToken), ...(marketing && { marketing }) });
 }

@@ -1,3 +1,4 @@
+import { consentVersion, type CommunicationPurpose } from "../../../supabase/functions/_shared/communications-consent";
 import type {RepresentationCategory,RepresentationEvent} from './gender-representation';
 import type {MptsReportAction} from './mpts';
 import type {AttendanceReport,AttendanceStatus} from './attendance';
@@ -9,6 +10,12 @@ import {isEventHubRehearsalReady,projectUrl,publishableKey} from '../event-hub-b
 export {isEventHubRehearsalReady,projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
+  async communicationsPreferences(choices?: Partial<Record<CommunicationPurpose, boolean>>, requestId?: string) {
+    return await this.call('/rest/v1/rpc/portal_communications_preferences', choices
+      ? { p_request: requestId, p_choices: choices, p_version: consentVersion }
+      : {}) as Partial<Record<CommunicationPurpose, boolean>>;
+  }
+
   async genderRepresentation(event: string, sponsor: string | null, exporting = false) {
     return await this.call('/rest/v1/rpc/portal_gender_representation', {
       p_event: event, p_sponsor: sponsor, p_export: exporting,

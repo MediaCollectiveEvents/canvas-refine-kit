@@ -6,11 +6,15 @@ import ts from "typescript";
 const project = "https://ioynilkvrfujnmudaped.supabase.co";
 const origin = "https://staging.mediacollective.events";
 const source = readFileSync(new URL("../../supabase/functions/website-enquiry/index.ts", import.meta.url), "utf8");
-const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+const { outputText } = ts.transpileModule(source.replace(
+  'import { consentVersion as communicationsVersion } from "../_shared/communications-consent.ts";',
+  readFileSync(new URL("../../supabase/functions/_shared/communications-consent.ts", import.meta.url), "utf8")
+    .split("\n")[0].replace("export const consentVersion", "const communicationsVersion")
+), { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
 const registration = { fullName: "QA", emailAddress: "QA@example.com", companyName: "QA", event: "MPTS", consent: "Y" };
 const contact = { formType: "contact", fullName: "QA", emailAddress: "QA@example.com", message: "Test enquiry" };
 
-function mount({ hostname = new URL(origin).hostname, verified = true, mail = false, save = true, mailStatus = 200 } = {}) {
+function mount({ hostname = new URL(origin).hostname, verified = true, mail = false, save = true, mailStatus = 200, marketingSave = true } = {}) {
   const calls = [];
   let handler;
   const env = {
@@ -23,6 +27,7 @@ function mount({ hostname = new URL(origin).hostname, verified = true, mail = fa
   async function fakeFetch(url, options) {
     calls.push({ url, options });
     if (url === "https://www.google.com/recaptcha/api/siteverify") return Response.json({ success: verified, hostname });
+    if (url.endsWith("/portal_record_communications_consent")) return Response.json(marketingSave);
     if (url.startsWith(project + "/rest/v1/rpc/")) return Response.json(save);
     if (url === "https://api.resend.com/emails") return Response.json({}, { status: mailStatus });
     throw new Error("Unexpected outbound request");
@@ -128,4 +133,29 @@ test("an unknown notice or a notice in place of email opt-in cannot create a sub
     assert.equal((await (await submit(payload)).json()).success, false);
     assert.equal(calls.length, 0);
   }
+});
+
+
+test("staging captures an explicit email choice without sending it to HubSpot", async () => {
+  const { submit, calls } = mount();
+  const marketing = { version: "communications-email-v1", requestId: "11111111-1111-4111-8111-111111111111" };
+  assert.equal((await (await submit({ ...contact, marketing })).json()).marketingSaved, true);
+  const saved = calls.find(call => call.url.endsWith("portal_record_communications_consent"));
+  assert.equal(JSON.parse(saved.options.body).p_email, "qa@example.com");
+  assert.equal(JSON.parse(saved.options.body).p_source, "contact");
+  assert.ok(!calls.some(call => call.url.includes("hubapi") || call.url.includes("hsforms")));
+});
+
+test("an unavailable marketing store does not reject an accepted enquiry", async () => {
+  const { submit } = mount({ marketingSave: false });
+  const marketing = { version: "communications-email-v1", requestId: "11111111-1111-4111-8111-111111111111" };
+  assert.deepEqual(await (await submit({ ...contact, marketing })).json(),
+    { success: true, outcomeUnknown: false, marketingSaved: false });
+});
+
+test("an unticked staging newsletter choice creates no consent event or subscription", async () => {
+  const { submit, calls } = mount();
+  const payload = { ...registration, formType: "communications-newsletter", privacyNoticeVersion: "enquiry-privacy-v1" };
+  assert.equal((await (await submit(payload)).json()).success, true);
+  assert.equal(calls.length, 1);
 });

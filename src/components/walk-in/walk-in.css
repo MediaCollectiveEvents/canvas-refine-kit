@@ -103,3 +103,6 @@
 .holding-sponsors svg{display:block;width:100%;height:100%;max-height:8svh;mix-blend-mode:multiply}
 .holding-media{display:block;min-height:0;max-height:8svh;width:65%;object-fit:contain;mix-blend-mode:multiply}
 .holding-layout,.holding-layout *{box-sizing:border-box}
+
+.walk-in-form .walk-in-marketing label{display:flex;align-items:flex-start;gap:1rem}
+.walk-in-form .walk-in-marketing input[type=checkbox]{width:28px;height:28px;flex:0 0 auto;appearance:auto}
