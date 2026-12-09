@@ -67,7 +67,7 @@ export function generateApacheRouting(content) {
     "",
     "# Existing React compatibility redirects and the Decap launcher remain client-side.",
     "RewriteCond %{HTTP_HOST} ^staging[.]mediacollective[.]events$ [NC]",
-    "RewriteRule ^media-library/?$ /index.html [END,NC]",
+    "RewriteRule ^(?:media-library|communication-preferences)/?$ /index.html [END,NC]",
     "RewriteRule ^(?:about|events/calendar|(?:blog|insights)(?:/[^/]+)?|manage)/?$ /index.html [END,NC]",
     "",
     "# Leave real assets and directories (including /admin/) to Apache.",
