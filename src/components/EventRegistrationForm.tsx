@@ -1,5 +1,5 @@
 import CommunicationsConsent from "@/components/shared/CommunicationsConsent";
-import { consentVersion } from "../../supabase/functions/_shared/communications-consent";
+import { consentVersion, type ConsentSelection } from "../../supabase/functions/_shared/communications-consent";
 import { EVENT_UPDATES_CONSENT_TEXT, getEventUpdatesMetadata } from "@/lib/eventUpdates";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
 import { sendEnquiry, EnquiryDeliveryError, usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
@@ -126,7 +126,7 @@ const EventRegistrationForm = ({
   const updatesRequestId = useRef<string>();
   const [submissionPhase, setSubmissionPhase] = useState<"idle" | "verifying" | "sending">("idle");
   const isSubmitting = submissionPhase !== "idle";
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState<ConsentSelection>([]);
   const [submitted, setSubmitted] = useState(false);
   const captchaRef = useRef<ReCAPTCHA>(null);
   const form = useForm<FormData>({
@@ -245,7 +245,7 @@ const EventRegistrationForm = ({
           ? { privacyNoticeVersion: enquiryNoticeVersion }
           : { consent: data.gdprConsent ? "Y" : "N" }),
         ...(eventUpdatesOnly ? usesSupabaseEventEnquiries ? { formType: "communications-newsletter" } : getEventUpdatesMetadata(updatesRequestId.current ??= crypto.randomUUID()) : {}),
-        ...(usesSupabaseEventEnquiries && agreed ? { marketing: { version: consentVersion, requestId: updatesRequestId.current ??= crypto.randomUUID(), eventId: data.interestedEvents.length === 1 ? data.interestedEvents[0] : undefined } } : {}),
+        ...(usesSupabaseEventEnquiries && agreed.length ? { marketing: { version: consentVersion, purposes: agreed, requestId: updatesRequestId.current ??= crypto.randomUUID(), eventId: data.interestedEvents.length === 1 ? data.interestedEvents[0] : undefined } } : {}),
         "g-recaptcha-response": captchaToken,
       };
 
@@ -272,7 +272,7 @@ const EventRegistrationForm = ({
     }
     if (isSubmitting) return;
     if (submitted) {
-      setAgreed(false);
+      setAgreed([]);
       form.reset({ fullName: "", companyName: "", email: "", engagementTypes: eventUpdatesOnly ? ["notifications"] : attendanceOnly ? ["attend"] : [],
         interestedEvents: eventOptions.some(option => option.id === selectedId) ? [selectedId] : [], gdprConsent: false });
       setCurrentStage(1);
@@ -305,7 +305,7 @@ const EventRegistrationForm = ({
         </DialogHeader>
 
         {submitted ? <div role="status" className="space-y-4 py-4">
-          <h3 className="font-display text-xl">{eventUpdatesOnly ? usesSupabaseEventEnquiries ? agreed ? "Email preference request received" : "No email preference recorded" : "Event updates requested" : attendanceOnly ? "Request sent" : "Enquiry sent"}</h3>
+          <h3 className="font-display text-xl">{eventUpdatesOnly ? usesSupabaseEventEnquiries ? agreed.length ? "Check your email to confirm" : "No email preference recorded" : "Event updates requested" : attendanceOnly ? "Request sent" : "Enquiry sent"}</h3>
           <p>Your request has been received.</p>
           <p>{eventUpdatesOnly && usesSupabaseEventEnquiries ? "You can manage your email preferences from your account or contact us." : eventUpdatesOnly ? "Your request to receive new-event emails has been received. If your address needs verification, follow the link in the confirmation email. This does not request or confirm attendance at an event." : attendanceOnly ? "Requests are reviewed. If accepted, you receive a link to register. Sending a request does not confirm attendance." : "Sending an enquiry does not confirm attendance or a partnership. Your details are used to respond to your enquiry."}</p>
           <Button variant="brand" onClick={handleClose}>Close</Button>

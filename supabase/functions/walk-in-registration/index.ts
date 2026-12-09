@@ -1,4 +1,5 @@
-import { consentVersion } from "../_shared/communications-consent.ts";
+import { sendCommunicationsLink } from "../_shared/communications-links.ts";
+import { consentVersion, isConsentSelection, purposeKeys } from "../_shared/communications-consent.ts";
 // Dedicated public kiosk API. No list, owner actions, automatic emails or Eventbrite writes.
 const PROJECT='https://qtmbioguefmtwtngbava.supabase.co';
 type Dependencies={env:(key:string)=>string|undefined;fetch:typeof fetch;now:()=>number};
@@ -21,7 +22,7 @@ export function createWalkInHandler(deps:Dependencies){return async(req:Request)
   const gate=await rpc('portal_walk_in_status',{});if(req.method==='GET')return reply(200,{enabled:gate.enabled===true});if(gate.enabled!==true)return reply(403,{error:'walk_in_closed'});
   const value=await limitedBody(req);const updates=value?.action==='event_updates';
   const allowedFields=new Set(updates?['action','email','requestId','captchaToken','website','agreed']:['firstName','lastName','company','email','requestId','captchaToken','website']);
-  if(staging && !updates) allowedFields.add('marketingVersion');
+  if(staging && !updates) { allowedFields.add('marketingVersion'); allowedFields.add('marketingPurposes'); }
   if(!value||Array.isArray(value)||typeof value!=='object'||Object.keys(value).some(k=>!allowedFields.has(k)))throw Error('invalid_request');
   if(typeof value.website!=='string'||value.website!=='')throw Error('invalid_request');
   const fields:Record<string,string>={};for(const name of(updates?['email']:['firstName','lastName','company','email'])){if(typeof value[name]!=='string')throw Error('invalid_request');fields[name]=value[name].trim();if(/[\u0000-\u001f\u007f]/.test(fields[name]))throw Error('invalid_request');}
@@ -41,10 +42,12 @@ export function createWalkInHandler(deps:Dependencies){return async(req:Request)
    marketingSaved = false;
    if (value.marketingVersion === consentVersion) {
     try {
-     marketingSaved = await rpc('portal_record_communications_consent', {
-      p_request: value.requestId, p_email: fields.email, p_version: consentVersion,
-      p_source: 'walk-in', p_event: 'off-air',
-     }) === true;
+     const purposes = value.marketingPurposes ?? purposeKeys;
+     if (isConsentSelection(purposes) && purposes.length) marketingSaved = await sendCommunicationsLink({
+      email: fields.email, requestId: value.requestId, source: 'walk-in', eventId: 'off-air', purposes,
+      recipient: deps.env('STAGING_ENQUIRY_TEST_RECIPIENT'), mailKey: deps.env('STAGING_ENQUIRY_RESEND_API_KEY'),
+      rpc, deliver: deps.fetch,
+     });
     } catch { /* Registration remains valid. */ }
    }
   }

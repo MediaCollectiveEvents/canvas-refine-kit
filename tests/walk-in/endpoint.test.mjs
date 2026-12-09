@@ -1,9 +1,10 @@
 import fs from'node:fs/promises';import ts from'typescript';import assert from'node:assert/strict';
 const compile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const load=async p=>import('data:text/javascript;base64,'+Buffer.from(compile((await fs.readFile(p,'utf8')).replace(
- 'import { consentVersion } from "../_shared/communications-consent.ts";',
- 'const consentVersion = "communications-email-v1";'))).toString('base64'));
-const{createWalkInHandler}=await load('supabase/functions/walk-in-registration/index.ts');const{normalizeWalkIn,walkInCsv}=await load('src/lib/walk-in/model.ts');
+const load=async p=>import('data:text/javascript;base64,'+Buffer.from(compile(await fs.readFile(p,'utf8'))).toString('base64'));
+const { buildSync } = await import("esbuild");
+const bundle = buildSync({entryPoints:["supabase/functions/walk-in-registration/index.ts"],bundle:true,write:false,format:"esm"}).outputFiles[0].text;
+const {createWalkInHandler}=await import('data:text/javascript;base64,'+Buffer.from(bundle).toString('base64'));
+const {normalizeWalkIn,walkInCsv}=await load('src/lib/walk-in/model.ts');
 assert.equal(normalizeWalkIn({firstName:' Ana ',lastName:' O’Neill ',company:'',email:' ANA+Guest@Example.com '}).email,'ana+guest@example.com');assert.throws(()=>normalizeWalkIn({firstName:'',lastName:'Guest',company:'',email:'a@example.com'}));assert.throws(()=>normalizeWalkIn({firstName:'A\nB',lastName:'Guest',company:'',email:'a@example.com'}));
 const now=Date.now(),body={firstName:'Ana',lastName:'Guest',company:'Example',email:'ANA@example.com',requestId:'11111111-1111-4111-8111-111111111111',captchaToken:'synthetic-captcha-token',website:''};
 const request=(override={},origin='https://www.mediacollective.events')=>new Request('https://example.invalid',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','x-forwarded-for':'192.0.2.1'},body:JSON.stringify({...body,...override})});
@@ -28,28 +29,29 @@ const stagingCalls = [];
 let saveMarketing = false;
 let checkInResult = 'registered';
 const stageHandler = createWalkInHandler({
- env: key => ({SUPABASE_URL: rehearsal, WALK_IN_KIOSK_ENABLED:'true', WALK_IN_RECAPTCHA_SECRET:'test',
+ env: key => ({SUPABASE_URL: rehearsal, STAGING_ENQUIRY_TEST_RECIPIENT:'ana@example.com', STAGING_ENQUIRY_RESEND_API_KEY:'test', WALK_IN_KIOSK_ENABLED:'true', WALK_IN_RECAPTCHA_SECRET:'test',
    SUPABASE_SECRET_KEYS:JSON.stringify({stage:'sb_secret_SYNTHETIC'})})[key],
  now: () => now,
  fetch: async (url, options) => {
   stagingCalls.push({url, options});
   if (url.includes('google.com')) return Response.json({success:true,hostname:new URL(staging).hostname,challenge_ts:new Date(now).toISOString()});
+  if (url === 'https://api.resend.com/emails') return Response.json({});
   assert.ok(url.startsWith(rehearsal));
   if (url.endsWith('/portal_walk_in_status')) return Response.json({enabled:true});
   if (url.endsWith('/portal_walk_in_submit')) return Response.json({status:checkInResult});
-  if (url.endsWith('/portal_record_communications_consent')) return Response.json(saveMarketing);
+  if (url.endsWith('/portal_issue_communications_link')) return Response.json(saveMarketing);
   throw new Error('Unexpected external request');
  },
 });
 const consent = {marketingVersion:'communications-email-v1'};
 assert.deepEqual(await (await stageHandler(request({}, staging))).json(), {status:'registered'});
-assert.ok(!stagingCalls.some(({url}) => url.endsWith('/portal_record_communications_consent')));
+assert.ok(!stagingCalls.some(({url}) => url.endsWith('/portal_issue_communications_link')));
 assert.deepEqual(await (await stageHandler(request(consent, staging))).json(), {status:'registered',marketingSaved:false});
 saveMarketing = true;
 assert.deepEqual(await (await stageHandler(request(consent, staging))).json(), {status:'registered',marketingSaved:true});
-const recorded = stagingCalls.filter(({url}) => url.endsWith('/portal_record_communications_consent'));
+const recorded = stagingCalls.filter(({url}) => url.endsWith('/portal_issue_communications_link'));
 assert.equal(JSON.parse(recorded[1].options.body).p_request, body.requestId);
 checkInResult = 'refer_to_staff';
 assert.deepEqual(await (await stageHandler(request(consent, staging))).json(), {status:'refer_to_staff'});
-assert.equal(stagingCalls.filter(({url}) => url.endsWith('/portal_record_communications_consent')).length, 2);
+assert.equal(stagingCalls.filter(({url}) => url.endsWith('/portal_issue_communications_link')).length, 2);
 assert.equal((await stageHandler(request())).status, 403);

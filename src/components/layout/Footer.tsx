@@ -1,3 +1,4 @@
+import { isEventHubStaging } from "@/lib/event-hub-backend";
 import { Link, useLocation } from "react-router-dom";
 import { useRef, useState } from "react";
 import { EventRegistrationForm } from "@/components/shared/LazyEnquiryForms";
@@ -32,6 +33,7 @@ export default function Footer({ hideAttendanceCTA = false }: { hideAttendanceCT
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1 xl:gap-x-8">
           {!isAdmin && <button ref={updatesTrigger} type="button" className={linkClassName} onClick={() => setUpdatesOpen(true)}>Be the first to hear about new events</button>}
           <Link to="/faq" className={linkClassName}>FAQ</Link>
+          {isEventHubStaging && <Link to="/communication-preferences" className={linkClassName}>Email preferences</Link>}
           <Link to="/privacy-policy" className={linkClassName}>Privacy Policy</Link>
           <Link to="/privacy-policy#cookies" className={linkClassName}>Cookies</Link>
           {!isAdmin && <CookieSettingsButton className={linkClassName} />}

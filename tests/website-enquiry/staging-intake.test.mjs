@@ -1,16 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import ts from "typescript";
-
+import { buildSync } from "esbuild";
 const project = "https://ioynilkvrfujnmudaped.supabase.co";
 const origin = "https://staging.mediacollective.events";
-const source = readFileSync(new URL("../../supabase/functions/website-enquiry/index.ts", import.meta.url), "utf8");
-const { outputText } = ts.transpileModule(source.replace(
-  'import { consentVersion as communicationsVersion } from "../_shared/communications-consent.ts";',
-  readFileSync(new URL("../../supabase/functions/_shared/communications-consent.ts", import.meta.url), "utf8")
-    .split("\n")[0].replace("export const consentVersion", "const communicationsVersion")
-), { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+const outputText = buildSync({ entryPoints: ["supabase/functions/website-enquiry/index.ts"], bundle: true, write: false }).outputFiles[0].text;
 const registration = { fullName: "QA", emailAddress: "QA@example.com", companyName: "QA", event: "MPTS", consent: "Y" };
 const contact = { formType: "contact", fullName: "QA", emailAddress: "QA@example.com", message: "Test enquiry" };
 
@@ -27,7 +20,7 @@ function mount({ hostname = new URL(origin).hostname, verified = true, mail = fa
   async function fakeFetch(url, options) {
     calls.push({ url, options });
     if (url === "https://www.google.com/recaptcha/api/siteverify") return Response.json({ success: verified, hostname });
-    if (url.endsWith("/portal_record_communications_consent")) return Response.json(marketingSave);
+    if (url.endsWith("/portal_issue_communications_link")) return Response.json(marketingSave);
     if (url.startsWith(project + "/rest/v1/rpc/")) return Response.json(save);
     if (url === "https://api.resend.com/emails") return Response.json({}, { status: mailStatus });
     throw new Error("Unexpected outbound request");
@@ -137,12 +130,17 @@ test("an unknown notice or a notice in place of email opt-in cannot create a sub
 
 
 test("staging captures an explicit email choice without sending it to HubSpot", async () => {
-  const { submit, calls } = mount();
-  const marketing = { version: "communications-email-v1", requestId: "11111111-1111-4111-8111-111111111111" };
+  const { submit, calls } = mount({ mail: true });
+  const marketing = { version: "communications-email-v1", purposes: ["events"], requestId: "11111111-1111-4111-8111-111111111111" };
   assert.equal((await (await submit({ ...contact, marketing })).json()).marketingSaved, true);
-  const saved = calls.find(call => call.url.endsWith("portal_record_communications_consent"));
+  const saved = calls.find(call => call.url.endsWith("portal_issue_communications_link"));
   assert.equal(JSON.parse(saved.options.body).p_email, "qa@example.com");
   assert.equal(JSON.parse(saved.options.body).p_source, "contact");
+  assert.deepEqual(JSON.parse(saved.options.body).p_purposes, ["events"]);
+  const verification = calls.map(call => JSON.parse(call.options.body instanceof URLSearchParams ? "{}" : call.options.body ?? "{}"))
+    .find(body => body.subject === "Confirm your email preferences");
+  const token = verification.text.match(/#([a-f0-9]{64})/)[1];
+  assert.notEqual(JSON.parse(saved.options.body).p_hash, token);
   assert.ok(!calls.some(call => call.url.includes("hubapi") || call.url.includes("hsforms")));
 });
 

@@ -1,4 +1,4 @@
-import { consentVersion } from "../../../supabase/functions/_shared/communications-consent";
+import { consentVersion, type ConsentSelection } from "../../../supabase/functions/_shared/communications-consent";
 import {projectUrl,publishableKey} from './supabase-connection';
 export type Invitation={token:string;type:string;email:string;user:string;sponsor:string};
 export class SponsorActivationClient{
@@ -12,12 +12,12 @@ export class SponsorActivationClient{
   try{await this.checkAccess();}catch{this.accessToken=null;throw new Error('This sponsor access has expired or been revoked.');}
  })();return this.verification;}
  private async checkAccess(){const r=await fetch(`${projectUrl}/rest/v1/rpc/portal_sponsor_state`,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{apikey:publishableKey,Authorization:`Bearer ${this.accessToken}`,'Content-Type':'application/json'},body:JSON.stringify({p_event:'off-air',p_sponsor:this.sponsor})});if(!r.ok)throw new Error('Access unavailable.');}
- async setPassword(password:string, marketing = false){if(!this.accessToken)throw new Error('Open a valid setup link first.');if(password.length<12)throw new Error('Use at least 12 characters.');await this.checkAccess();const headers={apikey:publishableKey,Authorization:`Bearer ${this.accessToken}`,'Content-Type':'application/json'};const r=await fetch(`${projectUrl}/auth/v1/user`,{method:'PUT',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers,body:JSON.stringify({password})});if(!r.ok)throw new Error('Password was not saved. Try a stronger password.');let marketingSaved = true;
-  if (marketing) {
+ async setPassword(password:string, marketing: ConsentSelection = []){if(!this.accessToken)throw new Error('Open a valid setup link first.');if(password.length<12)throw new Error('Use at least 12 characters.');await this.checkAccess();const headers={apikey:publishableKey,Authorization:`Bearer ${this.accessToken}`,'Content-Type':'application/json'};const r=await fetch(`${projectUrl}/auth/v1/user`,{method:'PUT',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers,body:JSON.stringify({password})});if(!r.ok)throw new Error('Password was not saved. Try a stronger password.');let marketingSaved = true;
+  if (marketing.length) {
    try {
     const saved = await fetch(`${projectUrl}/rest/v1/rpc/portal_communications_preferences`, {
      method: 'POST', credentials: 'omit', cache: 'no-store', headers,
-     body: JSON.stringify({p_request: crypto.randomUUID(), p_choices: {events: true, insights: true, commercial: true},
+     body: JSON.stringify({p_request: crypto.randomUUID(), p_choices: Object.fromEntries(marketing.map(purpose => [purpose, true])),
       p_version: consentVersion, p_source: 'partner-onboarding'}),
     });
     marketingSaved = saved.ok;

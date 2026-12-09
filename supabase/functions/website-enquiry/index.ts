@@ -1,4 +1,5 @@
-import { consentVersion as communicationsVersion } from "../_shared/communications-consent.ts";
+import { linkHash, sendCommunicationsLink } from "../_shared/communications-links.ts";
+import { consentVersion as communicationsVersion, isConsentSelection, purposeKeys } from "../_shared/communications-consent.ts";
 
 const stagingOrigin = "https://staging.mediacollective.events";
 const responseHeaders = {
@@ -141,6 +142,17 @@ Deno.serve(async (request) => {
   }
 
   if (!data || typeof data !== "object" || Array.isArray(data)) return receipt(false);
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (data.formType === "communications-link-use") {
+    if (!serviceKey || typeof data.link !== "string" || !/^[a-f0-9]{64}$/.test(data.link) ||
+      !["read", "confirm", "save"].includes(data.action)) return receipt(false);
+    try {
+      const result = await rpc("portal_use_communications_link", {
+        p_hash: await linkHash(data.link), p_action: data.action, p_choices: data.choices ?? null,
+      }, serviceKey);
+      return Response.json({ result }, { headers: { ...responseHeaders, "Cache-Control": "no-store" } });
+    } catch { return receipt(false); }
+  }
   const token = data["g-recaptcha-response"];
   if (!singleLine(token, 4096) || !singleLine(data.emailAddress, 255) || !emailPattern.test(data.emailAddress.trim()) ||
     !singleLine(data.fullName, 100)) return receipt(false);
@@ -148,13 +160,14 @@ Deno.serve(async (request) => {
   const contact = data.formType === "contact";
   const updates = data.formType === "event-updates";
   const newsletter = data.formType === "communications-newsletter";
+  const preferences = data.formType === "communications-link-request";
   const usesEnquiryNotice = !contact && !updates && data.privacyNoticeVersion === enquiryNoticeVersion;
   if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   let invitation = false;
   if (contact) {
     if (typeof data.message !== "string" || !data.message.trim() || data.message.length > 5000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
-  } else if (!newsletter) {
+  } else if (!newsletter && !preferences) {
     if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
       !singleLine(data.howEngage, 500) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
     const choices = data.howEngage.split(", ");
@@ -171,7 +184,6 @@ Deno.serve(async (request) => {
   const secret = Deno.env.get("WEBSITE_ENQUIRY_RECAPTCHA_SECRET");
   const key = Deno.env.get("WEBSITE_INVITATION_WRITE_KEY");
   const publishableKey = Deno.env.get("WEBSITE_INVITATION_PUBLISHABLE_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!secret || (invitation && (!key || !publishableKey)) || (!invitation && !serviceKey)) return receipt(false);
 
   try {
@@ -190,17 +202,28 @@ Deno.serve(async (request) => {
   try {
     const email = data.emailAddress.trim().toLowerCase();
     if (updates) return await subscribe(email, data.requestId);
+    async function emailLink(requestId: string, source: string, eventId: string | null, purposes: string[] | null) {
+      return sendCommunicationsLink({ email, requestId, source, eventId, purposes,
+        recipient: Deno.env.get("STAGING_ENQUIRY_TEST_RECIPIENT"),
+        mailKey: Deno.env.get("STAGING_ENQUIRY_RESEND_API_KEY"),
+        rpc: (name, args) => rpc(name, args, serviceKey!),
+      });
+    }
+    if (preferences) {
+      try { await emailLink(crypto.randomUUID(), "account", null, null); } catch { /* Do not disclose delivery or account status. */ }
+      return receipt(true);
+    }
     const marketing = data.marketing;
     async function recordMarketing() {
       if (marketing === undefined) return true;
       if (marketing?.version !== communicationsVersion || typeof marketing.requestId !== "string" || !requestIdPattern.test(marketing.requestId) ||
         (marketing.eventId != null && !singleLine(marketing.eventId, 1000)) || !serviceKey) return false;
       try {
-        return await rpc("portal_record_communications_consent", {
-          p_request: marketing.requestId, p_email: email, p_version: communicationsVersion,
-          p_source: newsletter ? "newsletter" : contact ? "contact" : invitation ? "invitation" : "commercial",
-          p_event: !newsletter && invitation ? marketing.eventId ?? null : null,
-        }, serviceKey) === true;
+        const purposes = marketing.purposes ?? purposeKeys;
+        if (!isConsentSelection(purposes) || !purposes.length) return false;
+        return await emailLink(marketing.requestId,
+          newsletter ? "newsletter" : contact ? "contact" : invitation ? "invitation" : "commercial",
+          invitation ? marketing.eventId ?? null : null, purposes);
       } catch {
         return false;
       }

@@ -1,0 +1,9 @@
+# Eventbrite communication choices
+
+For events where Eventbrite collects these choices, set Order Form collection to **Each attendee** and use an optional multiple-choice question. Offer the three individual topics from the website’s versioned consent copy, with nothing selected by default. Use the website’s exact “I agree to receive emails…” wording and Privacy Policy link. Do not require consent for a ticket. If a buyer can answer for other attendees, each guest must instead provide their own choice through a verified route.
+
+For historical evidence, review the organiser’s original question text, answer and collection method event by event. Record the attendee’s own answer, the attendee ID, event name and ID, the registration and response timestamps, and evidence linking the answer to that attendee's email. Use a versioned mapping of exact event ID, question ID, wording and affirmative answer to purposes. Do not broaden old wording. The supplied OFF AIR registration export does not contain consent questions or answers and cannot establish an affirmative choice.
+
+`scripts/prepare-eventbrite-communications-evidence.mjs` creates a review proposal from attendee-level evidence and mappings. It holds ambiguous identity and unapproved wording. Its output is personal data and belongs in a private staging review location. The service-only import RPC records evidence separately from registration and attendance and appends historical decisions at their original response time. A later withdrawal remains effective. Provider delivery stays disabled and HubSpot opt-outs remain a separate veto for any future synchronisation.
+
+Before publishing the policy, the controller should confirm provider contracts and actual transfer routes, the proposed retention schedule and enforcement jobs, and coverage of the withdrawal route for all senders. Configure future Eventbrite templates only after checking that attendees answer on their own behalf.

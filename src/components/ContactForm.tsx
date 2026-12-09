@@ -1,5 +1,5 @@
 import CommunicationsConsent from "@/components/shared/CommunicationsConsent";
-import { consentVersion } from "../../supabase/functions/_shared/communications-consent";
+import { consentVersion, type ConsentSelection } from "../../supabase/functions/_shared/communications-consent";
 import { usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import { protectUnsavedForm } from "@/lib/unsavedForm";
 import { EnquiryDeliveryError } from "@/lib/enquiryTransport";
@@ -38,7 +38,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
   const [submissionError, setSubmissionError] = useState("");
   const [submissionPhase, setSubmissionPhase] = useState<"idle" | "verifying" | "sending">("idle");
   const isSubmitting = submissionPhase !== "idle";
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState<ConsentSelection>([]);
   const [submitted, setSubmitted] = useState(false);
   const form = useForm<ContactData>({
     resolver: zodResolver(contactSchema),
@@ -59,7 +59,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
     if (!value) {
       if (submitted) {
         form.reset();
-        setAgreed(false);
+        setAgreed([]);
         setSubmitted(false);
         setSubmissionError("");
       }
@@ -90,8 +90,8 @@ export default function ContactForm({ open, onOpenChange, context }: {
       cancelAttempt.current = null;
       if (!token) throw new Error("Verification unavailable");
       setSubmissionPhase("sending");
-      const saved = await sendContact(data, token, usesSupabaseEventEnquiries && agreed ?
-        { version: consentVersion, requestId: crypto.randomUUID() } : undefined);
+      const saved = await sendContact(data, token, usesSupabaseEventEnquiries && agreed.length ?
+        { version: consentVersion, purposes: agreed, requestId: crypto.randomUUID() } : undefined);
       if (saved === false) toast({ description: "Your enquiry was sent, but your email preferences could not be saved." });
       setSubmitted(true);
     } catch (error) {

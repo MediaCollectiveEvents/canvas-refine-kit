@@ -10,3 +10,10 @@ export const communicationPurposes = {
 export type CommunicationPurpose = keyof typeof communicationPurposes;
 
 export const preferenceWording = "By ticking and saving a preference, you agree to receive that type of email from The Media Collective, operated by Modula Media Ltd.";
+
+export const purposeKeys = Object.keys(communicationPurposes) as CommunicationPurpose[];
+export type ConsentSelection = CommunicationPurpose[];
+export function isConsentSelection(value: unknown): value is ConsentSelection {
+  return Array.isArray(value) && value.length <= purposeKeys.length &&
+    new Set(value).size === value.length && value.every(key => purposeKeys.includes(key));
+}

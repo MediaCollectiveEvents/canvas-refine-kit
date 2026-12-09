@@ -26,6 +26,7 @@ const SponsorActivate = lazy(() => import("@/pages/SponsorActivate"));
 const WalkInKiosk = lazy(() => import("@/components/walk-in/WalkInKiosk"));
 const SpeakerProfile = lazy(() => import("@/pages/SpeakerProfile"));
 const SpeakerEdit = lazy(() => import("@/pages/SpeakerEdit"));
+const PublicCommunicationPreferences = lazy(() => import("@/pages/PublicCommunicationPreferences"));
 const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
 const MyNewPage = lazy(() => import("@/pages/MyNewPage"));
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -121,6 +122,7 @@ const App = () => {
 
               {/* FAQ & Policy */}
               <Route path="/faq" element={<FAQ />} />
+              {isEventHubStaging && <Route path="/communication-preferences" element={<PublicCommunicationPreferences />} />}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
               <Route path="/eventhub" element={eventHubScreen(<SponsorReportsFrankfurt />)} />
