@@ -13,3 +13,7 @@ These requirements are also recorded as decisions MC-D005 and MC-D006 in the pri
 ## Action-first homepages
 
 The next action must be immediately apparent. Place one clear action above the register, with what to do, why it matters, who needs to act and a direct link. Derive the recommendation and counts from recorded priorities, task status, dependencies and review evidence. Show blocked work separately and link to what is holding it up. Keep the register accessible and visually secondary.
+
+## Guided owner work
+
+Show one action at a time by default. State what to do, where to do it, what success looks like and how to confirm it. Present specific checks with clear answers, and request details only when a check fails or cannot be completed. Save the result before advancing and restore progress from saved records when the owner returns. Explain what is blocking the current step and show how to resolve it. Keep the register, governance and technical evidence available in secondary management tools.

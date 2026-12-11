@@ -4,12 +4,15 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { describeResource, encodeEvidence, qualitySummary, resourceKind, results, safeResourceUrl } from '@/lib/control-centre/presentation';
 import { Button } from '@/components/ui/button';
 import ControlCentreHome from './ControlCentreHome';
+import GuidedOwnerAcceptance from './GuidedOwnerAcceptance';
+import {acceptanceTask, encodeOwnerAnswer, type OwnerAnswer, type OwnerStep} from '@/lib/control-centre/owner-acceptance';
 import { taskStatuses, type Register, type Task, type TaskStatus } from '@/lib/control-centre/types';
 import type { FrankfurtOwnerClient } from '@/lib/sponsor-reports/supabase-connection';
 
 export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) {
   const [params, setParams] = useSearchParams();
   const dedicated = params.get('task')?.trim() ?? '';
+  const managing = params.get('view') === 'manage';
   const trigger = useRef<HTMLElement | null>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const registerHeading = useRef<HTMLHeadingElement>(null);
@@ -270,15 +273,62 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
     </details>
   </div>;
 
+  function navigateWorkflow(destination: OwnerStep['destination']) {
+    if (!canLeave()) return;
+    resetTaskDraft();
+    select('');
+    if (destination === 'manage') setRegisterOpen(true);
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set('section','control-centre');
+      next.delete('task');
+      next.delete('view');
+      if (destination === 'task') next.set('task',acceptanceTask);
+      if (destination === 'manage') next.set('view','manage');
+      return next;
+    });
+  }
+
+  async function saveOwnerAnswer(step: OwnerStep, answer: OwnerAnswer, notes: string) {
+    if (busy || !editable) return false;
+    setBusy(true);
+    setMessage('');
+    try {
+      const entry = await client.controlCentreRecordQuality(acceptanceTask, {
+        test_case: `${step.id} · ${step.title}`,
+        result: answer === 'yes' ? 'pass' : answer === 'no' ? 'fail' : 'blocked',
+        evidence: encodeOwnerAnswer(step, answer, notes, new Date()),
+        version: 'MC-001 guided owner acceptance',
+      });
+      setRegister(previous => previous && {...previous, quality: [...previous.quality, entry]});
+      return true;
+    } catch {
+      setMessage('Your answer could not be saved. Check your connection and try again. This step is still open.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!dedicated && !managing) return <div className="my-8">
+    <GuidedOwnerAcceptance quality={quality} editable={editable} busy={busy}
+      onNavigate={navigateWorkflow} onSave={saveOwnerAnswer} />
+    {message && <p className="mt-3" role="status">{message}</p>}
+  </div>;
+
   return <section className="my-8 space-y-6">
     {dedicated ? <section className="space-y-5" aria-label="Task page">
-      <Button type="button" variant="outline" onClick={close}>Back to task register</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" onClick={() => navigateWorkflow('guide')}>Owner acceptance</Button>
+        <Button type="button" variant="outline" onClick={() => navigateWorkflow('manage')}>Back to task register</Button>
+      </div>
       {task ? <><h2 ref={detailHeading} tabIndex={-1} className="font-display text-3xl">{task.id} · {task.title}</h2>
         <p>{task.workstream} · {taskStatuses[task.status]}</p>{taskBody}</>
         : <p role="status">This task could not be found.</p>}
     </section> : <>
       <header><h2 ref={registerHeading} tabIndex={-1} className="font-display text-3xl">Control Centre</h2>
-        <p>{editable ? 'Private preview' : 'Shadow preview · read-only'}</p></header>
+        <p>{editable ? 'Private preview' : 'Shadow preview · read-only'}</p>
+        <Button type="button" variant="outline" onClick={() => navigateWorkflow('guide')}>Owner acceptance</Button></header>
       <ControlCentreHome register={register} recentIds={recentIds} onOpen={open} />
       <details className="rounded-lg border p-4" open={registerOpen} onToggle={event=>setRegisterOpen(event.currentTarget.open)}>
         <summary className="font-semibold">Full task register ({tasks.length})</summary>
