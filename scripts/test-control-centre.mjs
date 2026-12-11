@@ -24,6 +24,7 @@ await db.exec("update portal_private.control_centre_tasks set task=jsonb_set(tas
 await run('supabase/seed-control-centre.sql');
 assert.equal((await db.query('select count(*)::int as n from portal_private.control_centre_tasks')).rows[0].n,13);
 assert.equal((await db.query("select task->>'next_action' as action from portal_private.control_centre_tasks where id='MC-001'")).rows[0].action,'Synthetic review');
+await run('supabase/migrations/202612110004_guided_approval.sql');
 await run('supabase/test-control-centre.sql');
 assert.equal((await db.query("select task->>'status' as status from portal_private.control_centre_tasks where id='MC-001'")).rows[0].status,'blocked');
 console.log('PASS: 13 task seed, rerun preserves edits, owner/MFA/session isolation, default flags, persistence and denied publish/shadow/live actions');

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { describeResource, encodeEvidence, qualitySummary, resourceKind, results, safeResourceUrl } from '@/lib/control-centre/presentation';
 import { Button } from '@/components/ui/button';
+import {getWorkQueue} from '@/lib/control-centre/work-queue';
 import ControlCentreHome from './ControlCentreHome';
 import GuidedOwnerAcceptance from './GuidedOwnerAcceptance';
 import {acceptanceTask, encodeOwnerAnswer, type OwnerAnswer, type OwnerStep} from '@/lib/control-centre/owner-acceptance';
@@ -310,9 +311,23 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
     }
   }
 
+  const accepted = Boolean(byId.get(acceptanceTask)?.workflow_acceptance);
+  async function approveWorkflow() {
+    if (busy || !editable) return;
+    setBusy(true);
+    try {
+      const approved = await client.controlCentreUpdate('approve_workflow', acceptanceTask, '');
+      setRegister(previous => previous && {...previous, tasks: previous.tasks.map(row => row.id === approved.id ? approved : row)});
+      setMessage('Acceptance saved.');
+    } catch {
+      setMessage('Approval could not be saved. Confirm that all four checks have passed and try again.');
+    } finally { setBusy(false); }
+  }
   if (!dedicated && !managing) return <div className="my-8">
     <GuidedOwnerAcceptance quality={quality} editable={editable} busy={busy}
-      onNavigate={navigateWorkflow} onSave={saveOwnerAnswer} />
+      onNavigate={navigateWorkflow} onSave={saveOwnerAnswer}
+      accepted={accepted} next={accepted ? getWorkQueue(tasks,quality).next?.task : undefined}
+      onApprove={() => void approveWorkflow()} onNext={id => changePage(id)} />
     {message && <p className="mt-3" role="status">{message}</p>}
   </div>;
 

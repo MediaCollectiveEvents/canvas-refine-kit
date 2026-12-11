@@ -11,6 +11,7 @@ export type Task = {
   priority: string;
   next_action: string;
   objective?: string;
+  workflow_acceptance?: {approved_at: string};
   dependencies: string[];
   decisions?: { id: string; text: string }[];
   resources: (string | { label: string; url: string; kind?: string })[];

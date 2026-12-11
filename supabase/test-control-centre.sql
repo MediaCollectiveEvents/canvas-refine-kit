@@ -39,11 +39,15 @@ begin
 
   update portal_private.control_centre_features set enabled=true,stage='private_preview' where key='control-centre';
   if jsonb_array_length(public.portal_owner_control_centre('list')->'tasks')<>13 then raise exception 'Seed mismatch'; end if;
-  perform public.portal_owner_control_centre('status','MC-001','completed');
+  begin
+    perform public.portal_owner_control_centre('approve_workflow','MC-001');
+    raise exception 'Approval allowed before checks passed';
+  exception when insufficient_privilege then null; end;
+  perform public.portal_owner_control_centre('status','MC-001','in_progress');
   perform public.portal_owner_control_centre('resource','MC-001','https://example.invalid/evidence');
   perform public.portal_owner_control_centre('resource','MC-001','https://example.invalid/evidence');
   select task into task_data from portal_private.control_centre_tasks where id='MC-001';
-  if task_data->>'status'<>'completed' or jsonb_array_length(task_data->'resources')<>1 then raise exception 'Persistence failed'; end if;
+  if task_data->>'status'<>'in_progress' or jsonb_array_length(task_data->'resources')<>1 then raise exception 'Persistence failed'; end if;
   perform public.portal_owner_control_centre('quality','MC-001',
     '{"test_case":"Synthetic test","result":"pass","evidence":"Verified fixture","version":"fixture"}');
   if not exists(select from portal_private.control_centre_quality where task_id='MC-001'
@@ -76,6 +80,18 @@ begin
     perform public.portal_owner_control_centre('publish','MC-001','live');
     raise exception 'Publish action was accepted';
   exception when insufficient_privilege then null; end;
+
+  insert into portal_private.control_centre_quality(id,task_id,test_case,result,evidence)
+  select 'approval-fixture-'||i,'MC-001','MC-001-OWNER-0'||i||' · Fixture','pass',
+    '{"workflow":"mc001-owner-acceptance-v1","recordedAt":"2026-12-11T12:00:00.000Z"}'
+  from generate_series(1,4) i;
+  task_data := public.portal_owner_control_centre('approve_workflow','MC-001');
+  if task_data->>'status'<>'completed' or not (task_data ? 'workflow_acceptance') then
+    raise exception 'Guided approval was not saved';
+  end if;
+  if public.portal_owner_control_centre('approve_workflow','MC-001')<>task_data then
+    raise exception 'Guided approval was not idempotent';
+  end if;
 
   update portal_private.control_centre_features set stage='shadow_testing' where key='control-centre';
   begin

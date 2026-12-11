@@ -3,15 +3,19 @@ import {Button} from '@/components/ui/button';
 import {
   developmentPrompt, ownerProgress, ownerSteps, type OwnerAnswer, type OwnerStep,
 } from '@/lib/control-centre/owner-acceptance';
-import type {Register} from '@/lib/control-centre/types';
+import type {Register, Task} from '@/lib/control-centre/types';
 
 type Props = {
+  onApprove: () => void;
+  accepted: boolean;
+  next?: Task;
+  onNext: (id:string) => void;
   quality: Register['quality']; editable: boolean; busy: boolean;
   onNavigate: (destination: OwnerStep['destination']) => void;
   onSave: (step: OwnerStep, answer: OwnerAnswer, notes: string) => Promise<boolean>;
 };
 
-export default function GuidedOwnerAcceptance({quality, editable, busy, onNavigate, onSave}: Props) {
+export default function GuidedOwnerAcceptance({quality, editable, busy, onNavigate, onSave, onApprove, accepted, next, onNext}: Props) {
   const {step, index, answer} = ownerProgress(quality);
   const [choice, setChoice] = useState<Exclude<OwnerAnswer,'yes'> | null>(null);
   const [notes, setNotes] = useState('');
@@ -42,8 +46,15 @@ export default function GuidedOwnerAcceptance({quality, editable, busy, onNaviga
         <progress id="owner-check-progress" className="block h-2 w-full accent-primary" value={progress} max={ownerSteps.length} />
       </div>
       {!step ? <>
-        <h3 className="font-display text-2xl">Owner checks complete</h3>
-        <p>All four answers are saved. There are no more steps in this workflow.</p>
+        <h3 className="font-display text-2xl">{accepted ? 'MC-001 accepted' : 'Approve MC-001'}</h3>
+        {accepted ? next ? <>
+          <p><strong>Next action · {next.id}</strong> {next.title}</p>
+          <p>{next.next_action || 'Open the task to review the next action.'}</p>
+          <Button type="button" onClick={() => onNext(next.id)}>Open next task · {next.id}</Button>
+        </> : <><p>No task is ready to start. Open the register to see what is outstanding.</p>
+          <Button type="button" onClick={() => onNavigate('manage')}>Review outstanding work</Button></>
+          : <><p>All four checks passed. Approve MC-001 to record your acceptance and see the next action.</p>
+          <Button type="button" disabled={!editable || busy} onClick={onApprove}>Approve MC-001</Button></>}
       </> : <>
         <h3 className="font-display text-2xl">{step.title}</h3>
         {blocked ? <>
