@@ -1,6 +1,6 @@
 /** Render only LinkedIn profile URLs as links; never turn arbitrary spreadsheet text into a URL. */
-export default function LinkedInProfileLink({ value,compact=false }: { value: string;compact?:boolean }) {
-  const text = value.trim();
+export default function LinkedInProfileLink({ value,compact=false }: { value?: string | null;compact?:boolean }) {
+  const text = value?.trim() ?? '';
   const candidate = /^https?:\/\//i.test(text) ? text : `https://${text}`;
   let href: string | undefined;
   try {

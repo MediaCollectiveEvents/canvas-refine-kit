@@ -1,3 +1,4 @@
+import type {PreviewMode, Register, Task} from '@/lib/control-centre/types';
 import { consentVersion, type CommunicationPurpose } from "../../../supabase/functions/_shared/communications-consent";
 import type {RepresentationCategory,RepresentationEvent} from './gender-representation';
 import type {MptsReportAction} from './mpts';
@@ -109,6 +110,21 @@ export class FrankfurtOwnerClient {
       throw new Error(friendly);
     }
     return value;
+  }
+  async controlCentreAccess() {
+    const value = await this.call('/rest/v1/rpc/portal_owner_control_centre', {p_action: 'access'});
+    return (value.mode === 'private_preview' || value.mode === 'shadow_testing') ? value.mode as PreviewMode : null;
+  }
+  async controlCentreList() {
+    return await this.call('/rest/v1/rpc/portal_owner_control_centre', {p_action: 'list'}) as unknown as Register;
+  }
+  async controlCentreUpdate(action: 'status' | 'resource', id: string, value: string) {
+    return await this.call('/rest/v1/rpc/portal_owner_control_centre',
+      {p_action: action, p_task_id: id, p_value: value}) as unknown as Task;
+  }
+  async controlCentreRecordQuality(id: string, test: {test_case: string; result: string; evidence: string; version: string}) {
+    return await this.call('/rest/v1/rpc/portal_owner_control_centre',
+      {p_action: 'quality', p_task_id: id, p_value: JSON.stringify(test)}) as unknown as Register['quality'][number];
   }
   async signIn(email:string,password:string){this.forget();const value=await this.call('/auth/v1/token?grant_type=password',{email:email.trim(),password},false);if(typeof value.access_token!=='string'||typeof value.expires_in!=='number')throw new Error('Sign-in did not return a session.');this.accessToken=value.access_token;this.expiresAt=Date.now()+value.expires_in*1000;this.email=email;}
   async requestEmailCode(email:string){
