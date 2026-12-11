@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { describeResource, encodeEvidence, qualitySummary, resourceKind, results, safeResourceUrl } from '@/lib/control-centre/presentation';
 import { Button } from '@/components/ui/button';
+import ControlCentreHome from './ControlCentreHome';
 import { taskStatuses, type Register, type Task, type TaskStatus } from '@/lib/control-centre/types';
 import type { FrankfurtOwnerClient } from '@/lib/sponsor-reports/supabase-connection';
 
@@ -13,6 +14,13 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const registerHeading = useRef<HTMLHeadingElement>(null);
   const scrollPosition = useRef(0);
+  const [recentIds, setRecentIds] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(sessionStorage.getItem('control-centre-recent') ?? '[]');
+      return Array.isArray(saved) ? saved.filter(id => typeof id === 'string' && /^MC-\d+$/.test(id)).slice(0, 5) : [];
+    } catch { return []; }
+  });
+  const [registerOpen, setRegisterOpen] = useState(false);
   const [register, setRegister] = useState<Register>();
   const [selected, select] = useState('');
   const [query, setQuery] = useState('');
@@ -55,14 +63,21 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
     }
   }
 
+  const viewedId = dedicated || selected;
+  const viewed = Boolean(register?.tasks.some(task => task.id === viewedId));
+  useEffect(() => {
+    if (!viewed) return;
+    setRecentIds(previous => [viewedId, ...previous.filter(id => id !== viewedId)].slice(0, 5));
+  }, [viewed, viewedId]);
+  useEffect(() => {
+    try { sessionStorage.setItem('control-centre-recent', JSON.stringify(recentIds)); } catch { /* Optional history. */ }
+  }, [recentIds]);
+
   if (!register) return <p role="status">{message || 'Loading Control Centre…'}</p>;
   const {tasks, mode, metadata, features, quality} = register;
   const editable = mode === 'private_preview';
   const byId = new Map(tasks.map(task => [task.id, task]));
   const blockers = (task: Task) => task.dependencies.filter(id => byId.get(id)?.status !== 'completed');
-  const actionable = tasks.filter(row => row.status !== 'completed' && !blockers(row).length);
-  const next = actionable.find(row => row.id === 'MC-001') ?? actionable.find(row => row.status === 'in_progress')
-    ?? actionable.find(row => row.status === 'planned') ?? actionable[0];
   const filtered = tasks.filter(task =>
     (!status || task.status === status) && (!stream || task.workstream === stream)
     && `${task.id} ${task.title}`.toLowerCase().includes(query.trim().toLowerCase()));
@@ -264,10 +279,10 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
     </section> : <>
       <header><h2 ref={registerHeading} tabIndex={-1} className="font-display text-3xl">Control Centre</h2>
         <p>{editable ? 'Private preview' : 'Shadow preview · read-only'}</p></header>
-      <section className="space-y-2"><h3 className="text-xl font-semibold">Next recommended action</h3>
-        {next ? <><p>{next.next_action}</p><Button type="button" onClick={() => open(next.id)}>Resume {next.id}</Button></>
-          : <p>No next action recorded.</p>}</section>
-      <div className="flex flex-wrap gap-4">
+      <ControlCentreHome register={register} recentIds={recentIds} onOpen={open} />
+      <details className="rounded-lg border p-4" open={registerOpen} onToggle={event=>setRegisterOpen(event.currentTarget.open)}>
+        <summary className="font-semibold">Full task register ({tasks.length})</summary>
+      <div className="my-4 flex flex-wrap gap-4">
         <label>Find a task <input type="search" className="m-1 rounded border bg-background px-2 py-1" value={query} onChange={event => setQuery(event.target.value)} /></label>
         <label>Filter by status <select className="bg-background" value={status} onChange={event => filterStatus(event.target.value)}>
           <option value="">All statuses</option>{Object.entries(taskStatuses).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
@@ -282,6 +297,7 @@ export default function ControlCentre({client}: {client: FrankfurtOwnerClient}) 
         <h3 className="font-semibold">{label} ({rows.length})</h3>
         <ul>{rows.map(row => <li key={row.id}><button type="button" className="text-left underline" onClick={() => open(row.id)}>{row.id} · {row.title}</button></li>)}</ul>
       </section>)}</div>
+      </details>
       <Dialog open={Boolean(task)} onOpenChange={value => { if (!value) close(); }}>
         {task && <DialogContent className="flex max-h-[92dvh] w-[calc(100%-1rem)] max-w-4xl flex-col overflow-hidden p-0"
           onOpenAutoFocus={event => { event.preventDefault(); detailHeading.current?.focus(); }}

@@ -9,3 +9,7 @@ Apply these requirements to new work and to interfaces changed by the current ta
 - Keep test outcomes accurate. Derive totals from recorded results, distinguish automated checks from owner acceptance, identify pre-existing issues separately from changes, and leave unrecorded dates, environments and measurements unknown.
 
 These requirements are also recorded as decisions MC-D005 and MC-D006 in the private programme register.
+
+## Action-first homepages
+
+The next action must be immediately apparent. Place one clear action above the register, with what to do, why it matters, who needs to act and a direct link. Derive the recommendation and counts from recorded priorities, task status, dependencies and review evidence. Show blocked work separately and link to what is holding it up. Keep the register accessible and visually secondary.
