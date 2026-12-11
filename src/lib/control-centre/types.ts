@@ -13,7 +13,7 @@ export type Task = {
   objective?: string;
   dependencies: string[];
   decisions?: { id: string; text: string }[];
-  resources: (string | { label: string; url: string })[];
+  resources: (string | { label: string; url: string; kind?: string })[];
   acceptance_criteria: string[];
   test_results: unknown[];
   measurement_baseline: unknown;

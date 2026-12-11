@@ -19,6 +19,7 @@ await run('supabase/migrations/202611180031_temporary_owner_mfa.sql');
 await run('supabase/migrations/202612110001_control_centre.sql');
 await run('supabase/migrations/202612110002_control_centre_quality.sql');
 await run('supabase/seed-control-centre.sql');
+await run('supabase/migrations/202612110003_control_centre_usability.sql');
 await db.exec("update portal_private.control_centre_tasks set task=jsonb_set(task,'{next_action}','\"Synthetic review\"') where id='MC-001'");
 await run('supabase/seed-control-centre.sql');
 assert.equal((await db.query('select count(*)::int as n from portal_private.control_centre_tasks')).rows[0].n,13);

@@ -118,7 +118,7 @@ export class FrankfurtOwnerClient {
   async controlCentreList() {
     return await this.call('/rest/v1/rpc/portal_owner_control_centre', {p_action: 'list'}) as unknown as Register;
   }
-  async controlCentreUpdate(action: 'status' | 'resource', id: string, value: string) {
+  async controlCentreUpdate(action: 'status' | 'resource' | 'related_resource', id: string, value: string) {
     return await this.call('/rest/v1/rpc/portal_owner_control_centre',
       {p_action: action, p_task_id: id, p_value: value}) as unknown as Task;
   }

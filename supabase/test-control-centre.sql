@@ -50,6 +50,21 @@ begin
     and test_case='Synthetic test' and result='pass' and baseline is null) then
     raise exception 'Quality evidence did not persist';
   end if;
+  perform public.portal_owner_control_centre('related_resource','MC-001',
+    '{"url":"https://example.invalid/evidence","label":"Existing evidence","kind":"Document"}');
+  perform public.portal_owner_control_centre('related_resource','MC-001',
+    '{"url":"https://example.invalid/spec","label":"Test specification","kind":"Document"}');
+  if (select jsonb_array_length(task->'resources') from portal_private.control_centre_tasks where id='MC-001')<>2
+     or not exists(select from portal_private.control_centre_tasks where id='MC-001'
+       and task->'resources' @> '[{"label":"Test specification","kind":"Document"}]') then
+    raise exception 'Named resource or duplicate protection failed';
+  end if;
+  perform public.portal_owner_control_centre('quality','MC-001',
+    '{"test_case":"Deferred check","result":"deferred","evidence":"Awaiting owner review"}');
+  perform public.portal_owner_control_centre('quality','MC-001',
+    '{"test_case":"Pending check","result":"pending","evidence":"Not run yet"}');
+  if (select count(*) from portal_private.control_centre_quality where task_id='MC-001'
+       and result in ('deferred','pending'))<>2 then raise exception 'Additional test statuses did not persist'; end if;
   if not exists (select 1 from portal_private.control_centre_features where stage='private_preview') then
     raise exception 'Task completion activated a feature';
   end if;
