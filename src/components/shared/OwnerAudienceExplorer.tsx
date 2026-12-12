@@ -2,105 +2,47 @@ import {useMemo,useState} from 'react';
 import {seniorityGroup,seniorityGroups} from '@/lib/sponsor-reports/audience-profile';
 import {Button} from '@/components/ui/button';
 import type {FrankfurtOwnerClient} from '@/lib/sponsor-reports/supabase-connection';
-import {audienceTotals,filterAudience,filterFields,outcomes,smallCell,type AttendanceRow,type AudienceFilters} from '@/lib/audience/results';
+import {audienceTotals,filterAudience,outcomes,smallCell,type AttendanceRow,type AudienceFilters} from '@/lib/audience/results';
 
 export interface AudienceResponse {
-  coverage: {reportRows:number;verifiedRows:number};
-  attendance: AttendanceRow[];
-  history: {event_label:string;event_year:string;source_rows:number;attendance_observations:number;mapped_people:number}[];
-  recruitment: {target_list:string;source_rows:number;mapped_people:number;unmapped_rows:number;people_with_current_employment:number}[];
-  commercial: {sponsors?:{company:string;event:string;date:string}[];historicalAccounts?:string[];marketingContacts?:number};
-  keywords: {id:string;label:string}[];
-  profiles: {id:string;name:string;filters:AudienceFilters}[];
+  coverage:{reportRows:number;verifiedRows:number};
+  attendance:AttendanceRow[];
+  history:{event_label:string;event_year:string;source_rows:number;attendance_observations:number;mapped_people:number}[];
+  recruitment:{target_list:string;source_rows:number;mapped_people:number;unmapped_rows:number;people_with_current_employment:number}[];
+  commercial:{sponsors?:{company:string;event:string;date:string}[];historicalAccounts?:string[];marketingContacts?:number};
+  keywords:{id:string;label:string}[];
+  profiles:{id:string;name:string;filters:AudienceFilters}[];
 }
 
-const labels = {
-  event_id:'Event identifier',company:'Company',title:'Job title',function_area:'Function',
-  seniority:'Seniority',side:'Market side',category:'Company category',
-};
-const sections = ['Attendance','Reliability','Recruitment','Commercial and keywords'] as const;
+const labels={company:'Company',function_area:'Function',seniority:'Seniority',side:'Market side',category:'Company category'};
+const sections=['Audience','Reliability','Recruitment','Commercial'] as const;
+const eventNames={'off-air':'OFF AIR London 2026 · 24 November 2026'};
 
-export default function OwnerAudienceExplorer({client}:{client:FrankfurtOwnerClient}) {
-  const [data,setData]=useState<AudienceResponse>();
-  const [section,setSection]=useState<typeof sections[number]>('Attendance');
-  const [filters,setFilters]=useState<AudienceFilters>({});
-  const [profileName,setProfileName]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState('');
-  async function load(action:'read'|'save'|'remove'='read',payload:Record<string,unknown>={}) {
-    setBusy(true);
-    setMessage('');
-    try {
-      setData(await client.audience(action,payload));
-      if(action!=='read') setMessage(action==='save'?'Target profile saved.':'Target profile removed.');
-    } catch {
-      setMessage('Audience Explorer could not load or save. Check your owner session and try again.');
-    } finally { setBusy(false); }
-  }
+function options(rows:AttendanceRow[],field:keyof AudienceFilters){return [...new Set(rows.map(row=>String(row[field]??'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
 
-  const attendance=useMemo(()=>data?.attendance.map(row=>{
-    if(row.event_id!=='off-air'||row.seniority!=='Unknown') return row;
-    const group=seniorityGroup(row.title);
-    return {...row,seniority:group==='unknown'?'Unknown':seniorityGroups.find(item=>item.id===group)!.label};
-  })??[],[data]);
-  const matched=filterAudience(attendance,filters);
-  const totals=audienceTotals(matched);
-  return <section className="my-8 space-y-5" aria-labelledby="audience-title">
-    <h2 id="audience-title" className="font-display text-2xl">Audience Explorer</h2>
-    <p>Explore verified attendance, registration outcomes and recruitment evidence.</p>
-    <Button onClick={()=>void load()} disabled={busy}>{data?'Refresh evidence':'Load audience evidence'}</Button>
-    {message&&<p role="status">{message}</p>}
-    {data&&<>
-      <nav aria-label="Audience Explorer views" className="flex flex-wrap gap-2">{sections.map(view=>
-        <Button key={view} variant={section===view?'brand':'outline'} aria-pressed={section===view} onClick={()=>setSection(view)}>{view}</Button>)}</nav>
-      {(section==='Attendance'||section==='Reliability')&&<>
-        <p>{data.coverage.verifiedRows} of {data.coverage.reportRows} current report rows mapped to native people. OFF AIR outcomes come from the reviewed 3 December archive. Small groups display counts as fewer than five.</p>
-        <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <legend>Filter verified records</legend>
-          {filterFields.map(field=><label key={field} className="grid gap-1">{labels[field]}
-            <input className="rounded border border-white/30 bg-transparent p-2" value={filters[field]??''}
-              onChange={event=>setFilters({...filters,[field]:event.target.value})}/></label>)}
-        </fieldset>
-        <div className="flex flex-wrap items-end gap-3">
-          <Button variant="outline" onClick={()=>setFilters({})}>Clear filters</Button>
-          <form className="flex flex-wrap items-end gap-2" onSubmit={event=>{event.preventDefault();void load('save',{name:profileName,filters});}}>
-            <label className="grid gap-1">Target profile name<input required maxLength={100} value={profileName} onChange={event=>setProfileName(event.target.value)} className="rounded border border-white/30 bg-transparent p-2"/></label>
-            <Button type="submit" disabled={busy||!profileName.trim()}>Save target profile</Button>
-          </form>
-        </div>
-        <ul className="space-y-2">{data.profiles.map(profile=><li key={profile.id} className="flex gap-2">
-          <Button variant="outline" onClick={()=>{setFilters(profile.filters);setProfileName(profile.name);}}>{profile.name}</Button>
-          <Button variant="outline" aria-label={`Remove ${profile.name}`} disabled={busy} onClick={()=>void load('remove',{id:profile.id})}>Remove</Button>
-        </li>)}</ul>
-      </>}
-      {section==='Attendance'&&<>
-        <p><strong>{smallCell(totals.uniqueAttendees)}</strong> unique attendees · <strong>{smallCell(totals.attendances)}</strong> attendances</p>
-        <details><summary>Historical source coverage by event</summary>
-          <p>Historical observations can include repeat or unresolved source records.</p>
-          <ul>{data.history.map(row=><li key={JSON.stringify([row.event_label,row.event_year])}>
-            {row.event_label||'Unknown event'} {row.event_year} · {smallCell(row.attendance_observations)} attendance observations · {smallCell(row.mapped_people)} mapped people
-          </li>)}</ul>
-        </details>
-      </>}
-      {section==='Reliability'&&<>
-        <p>Attendance rate uses people recorded as attended or no-show. Other outcomes stay visible separately.</p>
-        <p>{totals.attendanceRate!==null&&totals.eligibleOutcomes>=5&&!(totals.byStatus.Attended>0&&totals.byStatus.Attended<5)&&!(totals.byStatus['No show']>0&&totals.byStatus['No show']<5)?`${totals.attendanceRate}% attended`:'Attendance rate unavailable for this group'}</p>
-        <dl>{outcomes.map(status=><div key={status} className="flex gap-2"><dt>{status}</dt><dd>{smallCell(totals.byStatus[status])}</dd></div>)}</dl>
-      </>}
-      {section==='Recruitment'&&<>
-        <p>Invitation targets are kept separate from registrants and attendees. Employment coverage uses existing LinkedIn evidence.</p>
-        <ul>{data.recruitment.map(row=><li key={row.target_list}>{row.target_list||'Unlabelled list'} · {smallCell(row.mapped_people)} mapped people · {smallCell(row.people_with_current_employment)} with current employment evidence · {smallCell(row.unmapped_rows)} unmapped source rows</li>)}</ul>
-      </>}
-      {section==='Commercial and keywords'&&<>
-        <h3 className="font-semibold">Confirmed sponsorships</h3>
-        <ul>{data.commercial.sponsors?.map((sponsor,index)=><li key={index}>{sponsor.company} · {sponsor.event||'Event unspecified'} · {sponsor.date}</li>)}</ul>
-        {!data.commercial.sponsors?.length&&<p>No dated sponsorships available in this environment.</p>}
-        <h3 className="font-semibold">Historical sponsor accounts</h3>
-        <p>{data.commercial.historicalAccounts?.join(', ')||'No historical sponsor evidence available.'}</p>
-        <p>{data.commercial.marketingContacts===undefined?'Marketing contact evidence unavailable.':`${smallCell(data.commercial.marketingContacts)} linked marketing contacts`}</p>
-        <h3 className="font-semibold">Active keyword vocabulary</h3>
-        <p>{data.keywords.map(keyword=>keyword.label).join(', ')||'No active keywords available in this environment.'}</p>
-      </>}
-    </>}
-  </section>;
+export default function OwnerAudienceExplorer({client}:{client:FrankfurtOwnerClient}){
+ const [data,setData]=useState<AudienceResponse>(); const [section,setSection]=useState<typeof sections[number]>('Audience');
+ const [filters,setFilters]=useState<AudienceFilters>({}); const [profileName,setProfileName]=useState('');
+ const [recruitmentQuery,setRecruitmentQuery]=useState(''); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
+ async function load(action:'read'|'save'|'remove'='read',payload:Record<string,unknown>={}){setBusy(true);setMessage('');try{setData(await client.audience(action,payload));if(action!=='read')setMessage(action==='save'?'Target profile saved.':'Target profile removed.');}catch{setMessage('Audience Explorer could not load this evidence. Check your owner session and try again.');}finally{setBusy(false);}}
+ const attendance=useMemo(()=>data?.attendance.map(row=>{if(row.seniority!=='Unknown')return row;const group=seniorityGroup(row.title);return {...row,seniority:group==='unknown'?'Unknown':seniorityGroups.find(item=>item.id===group)!.label};})??[],[data]);
+ const matched=filterAudience(attendance,filters), totals=audienceTotals(matched);
+ const selected=(field:keyof AudienceFilters)=>filters[field]?.split('|').filter(Boolean)??[];
+ const setMulti=(field:keyof AudienceFilters,values:string[])=>setFilters({...filters,[field]:values.join('|')});
+ return <section className="audience-explorer my-8 space-y-6" aria-labelledby="audience-title">
+  <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm uppercase tracking-[.18em] text-[#9bf8ed]">Audience intelligence</p><h2 id="audience-title" className="font-display text-3xl">Audience Explorer</h2><p className="mt-2 max-w-2xl text-white/70">Explore verified people, attendance reliability, recruitment targets and commercial relationships from the approved native records.</p></div><Button onClick={()=>void load()} disabled={busy}>{data?'Refresh evidence':'Load audience evidence'}</Button></div>
+  {message&&<p role="status" className="rounded border border-[#f5c76b]/40 bg-[#f5c76b]/10 p-3">{message}</p>}
+  {data&&<><nav aria-label="Audience Explorer views" className="flex flex-wrap gap-2 border-b border-white/15 pb-4">{sections.map(view=><Button key={view} variant={section===view?'brand':'outline'} aria-pressed={section===view} onClick={()=>setSection(view)}>{view}</Button>)}</nav>
+   {(section==='Audience'||section==='Reliability')&&<><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Unique attendees" value={smallCell(totals.uniqueAttendees)}/><Metric label="Attendances" value={smallCell(totals.attendances)}/><Metric label="Mapped report rows" value={data.coverage.verifiedRows+'/'+data.coverage.reportRows}/><Metric label="Attendance rate" value={totals.attendanceRate===null?'—':totals.attendanceRate+'%'}/></div>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]"><div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><h3 className="font-display text-xl">Verified audience records</h3><p className="mt-1 text-sm text-white/60">{eventNames['off-air']}. Current outcomes use the reviewed attendance archive.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(['company','function_area','seniority','side','category'] as const).map(field=><label key={field} className="grid gap-1 text-sm">{labels[field]}<select multiple value={selected(field)} onChange={event=>setMulti(field,[...event.currentTarget.selectedOptions].map(o=>o.value))} className="min-h-20 rounded border border-white/25 bg-[#10242e] p-2">{options(attendance,field).map(value=><option key={value} value={value}>{value}</option>)}</select></label>)}</div><div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" onClick={()=>setFilters({})}>Clear filters</Button><span className="self-center text-sm text-white/60">{matched.length} matching records</span></div></div>
+     <div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><h3 className="font-display text-xl">Outcome breakdown</h3><div className="mt-3 space-y-3">{outcomes.map(status=><div key={status}><div className="flex justify-between text-sm"><span>{status}</span><strong>{smallCell(totals.byStatus[status])}</strong></div><div className="mt-1 h-2 rounded bg-white/10"><div className="h-2 rounded bg-[#35c6bd]" style={{width:(matched.length?Math.min(100,totals.byStatus[status]/matched.length*100):0)+'%'}}/></div></div>)}</div></div></div>
+    {section==='Reliability'&&<div className="rounded-xl border border-white/15 p-4"><h3 className="font-display text-xl">Registration reliability</h3><p className="mt-2 text-white/70">The rate uses Attended and No show outcomes. Unable to attend and Unconfirmed remain separate.</p><dl className="mt-4 grid gap-3 sm:grid-cols-4">{outcomes.slice(0,4).map(status=><div key={status}><dt className="text-sm text-white/60">{status}</dt><dd className="text-2xl font-semibold">{smallCell(totals.byStatus[status])}</dd></div>)}</dl></div>}
+    <details className="rounded-xl border border-white/15 p-4"><summary className="cursor-pointer font-semibold">Historical source coverage</summary><ul className="mt-3 space-y-2 text-sm">{data.history.map(row=><li key={JSON.stringify([row.event_label,row.event_year])}>{row.event_label||'Unknown event'} {row.event_year} · {smallCell(row.attendance_observations)} attendance observations · {smallCell(row.mapped_people)} mapped people</li>)}</ul></details></>}
+   {section==='Recruitment'&&<div className="space-y-4"><div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><h3 className="font-display text-2xl">Recruitment planning</h3><p className="mt-2 text-white/70">Invitation targets are separate from registrants and attendees. Search approved target lists and review employment coverage before inviting anyone.</p><input value={recruitmentQuery} onChange={event=>setRecruitmentQuery(event.target.value)} placeholder="Search target lists" className="mt-4 w-full rounded border border-white/25 bg-transparent p-3"/></div><div className="overflow-x-auto rounded-xl border border-white/15"><table className="w-full text-left text-sm"><thead><tr className="border-b border-white/15"><th className="p-3">Target list</th><th className="p-3">Source rows</th><th className="p-3">Mapped people</th><th className="p-3">Current employment</th><th className="p-3">Needs review</th></tr></thead><tbody>{data.recruitment.filter(row=>(row.target_list||'').toLowerCase().includes(recruitmentQuery.toLowerCase())).map(row=><tr key={row.target_list} className="border-b border-white/10"><td className="p-3">{row.target_list||'Unlabelled list'}</td><td className="p-3">{smallCell(row.source_rows)}</td><td className="p-3">{smallCell(row.mapped_people)}</td><td className="p-3">{smallCell(row.people_with_current_employment)}</td><td className="p-3">{smallCell(row.unmapped_rows)}</td></tr>)}</tbody></table></div></div>}
+   {section==='Commercial'&&<div className="space-y-4"><div className="grid gap-4 sm:grid-cols-3"><Metric label="Confirmed sponsorships" value={String(data.commercial.sponsors?.length??0)}/><Metric label="Historical accounts" value={smallCell(data.commercial.historicalAccounts?.length??0)}/><Metric label="Linked marketing contacts" value={smallCell(data.commercial.marketingContacts??0)}/></div><div className="overflow-x-auto rounded-xl border border-white/15"><table className="w-full text-left text-sm"><thead><tr className="border-b border-white/15"><th className="p-3">Company</th><th className="p-3">Event</th><th className="p-3">Date</th></tr></thead><tbody>{(data.commercial.sponsors??[]).map((sponsor,index)=><tr key={index} className="border-b border-white/10"><td className="p-3">{sponsor.company}</td><td className="p-3">{sponsor.event||'Event unspecified'}</td><td className="p-3">{sponsor.date||'Date unspecified'}</td></tr>)}</tbody></table></div><div className="rounded-xl border border-white/15 p-4"><h3 className="font-display text-xl">Active keyword metadata</h3><p className="mt-2 text-white/70">{data.keywords.map(keyword=>keyword.label).join(', ')||'No active keywords available in this environment.'}</p></div></div>}
+   <div className="rounded-xl border border-white/15 p-4"><h3 className="font-display text-xl">Save a target audience profile</h3><form className="mt-3 flex flex-wrap gap-2" onSubmit={event=>{event.preventDefault();void load('save',{name:profileName,filters});}}><input required maxLength={100} value={profileName} onChange={event=>setProfileName(event.target.value)} placeholder="Profile name" className="rounded border border-white/25 bg-transparent p-2"/><Button type="submit" disabled={busy||!profileName.trim()}>Save profile</Button></form>{data.profiles.length>0&&<ul className="mt-3 flex flex-wrap gap-2">{data.profiles.map(profile=><li key={profile.id}><Button variant="outline" onClick={()=>{setFilters(profile.filters);setProfileName(profile.name);}}>{profile.name}</Button></li>)}</ul>}</div>
+   <details className="rounded-xl border border-white/10 p-4 text-sm text-white/65"><summary className="cursor-pointer font-semibold text-white/80">Data quality and source coverage</summary><p className="mt-3">{data.coverage.verifiedRows} of {data.coverage.reportRows} current rows map to native people. Unmatched historical and recruitment evidence remains source-only or in review. Unknown classifications are preserved where the approved registry has no value.</p></details>
+  </>}
+ </section>;
 }
+function Metric({label,value}:{label:string;value:string}){return <div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><p className="text-sm text-white/60">{label}</p><p className="mt-1 text-3xl font-semibold text-[#9bf8ed]">{value}</p></div>}
