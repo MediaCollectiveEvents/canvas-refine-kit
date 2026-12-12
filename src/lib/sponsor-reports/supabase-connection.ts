@@ -1,3 +1,4 @@
+import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
 import type {PreviewMode, Register, Task} from '@/lib/control-centre/types';
 import { consentVersion, type CommunicationPurpose } from "../../../supabase/functions/_shared/communications-consent";
 import type {RepresentationCategory,RepresentationEvent} from './gender-representation';
@@ -110,6 +111,12 @@ export class FrankfurtOwnerClient {
       throw new Error(friendly);
     }
     return value;
+  }
+  async commercialList() {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:'list'}) as unknown as CommercialRegister;
+  }
+  async commercialSave(action:CommercialAction, data:Record<string,string>) {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:action,p_data:data}) as {id:string};
   }
   async controlCentreAccess() {
     const value = await this.call('/rest/v1/rpc/portal_owner_control_centre', {p_action: 'access'});
