@@ -1,3 +1,4 @@
+import type {AudienceResponse} from '@/components/shared/OwnerAudienceExplorer';
 import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
 import type {PreviewMode, Register, Task} from '@/lib/control-centre/types';
 import { consentVersion, type CommunicationPurpose } from "../../../supabase/functions/_shared/communications-consent";
@@ -111,6 +112,9 @@ export class FrankfurtOwnerClient {
       throw new Error(friendly);
     }
     return value;
+  }
+  async audience(action:'read'|'save'|'remove',data:Record<string,unknown>) {
+    return await this.call('/rest/v1/rpc/portal_owner_audience',{p_action:action,p_data:data}) as unknown as AudienceResponse;
   }
   async commercialList() {
     return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:'list'}) as unknown as CommercialRegister;

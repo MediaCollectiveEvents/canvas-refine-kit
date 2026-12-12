@@ -1,0 +1,129 @@
+begin;
+
+create table portal_private.audience_saved_profiles (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id),
+  name text not null check (char_length(btrim(name)) between 1 and 100),
+  filters jsonb not null check (jsonb_typeof(filters)='object' and octet_length(filters::text)<=2000),
+  unique (owner_id,name)
+);
+alter table portal_private.audience_saved_profiles enable row level security;
+revoke all on portal_private.audience_saved_profiles from public,anon,authenticated;
+
+create function public.portal_owner_audience(p_action text default 'read',p_data jsonb default '{}')
+returns jsonb language plpgsql security definer set search_path='' as $audience$
+declare
+ actor uuid;
+ result jsonb;
+ keywords jsonb := '[]';
+ commercial jsonb := '{}';
+begin
+ actor := portal_private.require_owner();
+ if p_action='save' then
+   insert into portal_private.audience_saved_profiles(owner_id,name,filters)
+   values(actor,btrim(p_data->>'name'),p_data->'filters')
+   on conflict(owner_id,name) do update set filters=excluded.filters;
+ elsif p_action='remove' then
+   delete from portal_private.audience_saved_profiles where owner_id=actor and id=(p_data->>'id')::uuid;
+ elsif p_action<>'read' then
+   raise exception 'Unknown audience action';
+ end if;
+
+ if to_regclass('portal_private.taxonomy_active_versions') is not null then
+   select coalesce(jsonb_agg(jsonb_build_object('id',term_id,'label',snapshot->>'label') order by snapshot->>'label'), '[]')
+     into keywords from portal_private.taxonomy_active_versions where snapshot->>'kind'='keyword';
+ end if;
+ if to_regclass('portal_private.commercial_accounts') is not null
+    and to_regclass('portal_private.commercial_sponsorships') is not null
+    and to_regclass('portal_private.commercial_import_evidence') is not null then
+   select jsonb_build_object(
+     'sponsors',coalesce((select jsonb_agg(jsonb_build_object('company',a.name,'event',e.title,'date',s.starts_on) order by s.starts_on desc,a.name)
+      from portal_private.commercial_sponsorships s join portal_private.commercial_accounts a on a.id=s.account_id
+      left join portal_private.events e on e.id=s.event_id),'[]'),
+     'historicalAccounts',coalesce((select jsonb_agg(name order by name) from portal_private.commercial_accounts a
+       where exists(select from portal_private.commercial_import_evidence i where i.kind='historical_sponsor' and i.account_id=a.id)),'[]'),
+     'marketingContacts',(select count(distinct person_id) from portal_private.commercial_import_evidence where kind='contact' and disposition='linked')
+   ) into commercial;
+ end if;
+
+ with identity_matches as (
+   select i.candidate_id,(array_agg(distinct g.person_id))[1] person_id
+   from portal_private.native_identity_import_evidence i join portal_private.native_person_event_guests g
+     on (g.event_id,g.guest_ref)=(i.event_id,i.guest_ref)
+   where i.reviewed_participant group by i.candidate_id having count(distinct g.person_id)=1
+ ), observations as (
+   select h.*,m.person_id from portal_private.native_participation_evidence h
+     left join identity_matches m on m.candidate_id=h.candidate_id
+ ), history as (
+   select event_label,coalesce(evidence->>'observed_year','') event_year,
+     count(*) source_rows,count(*) filter(where source_status='Attended') attendance_observations,
+     count(distinct person_id) filter(where source_status='Attended') mapped_people
+   from observations group by 1,2
+ ), resolved as (
+   select q.event_id,q.version_id,j.row,
+     (select (array_agg(distinct a.guest_ref))[1] from portal_private.meeting_guest_aliases a
+        where a.event_id=q.event_id and a.identity in ('eb:'||nullif(btrim(j.row->>'attendeeId'),''),'email:'||nullif(lower(btrim(j.row->>'email')),''))
+        having count(distinct a.guest_ref)=1) guest_ref
+   from portal_private.report_current q join portal_private.report_versions v on v.id=q.version_id
+   cross join lateral jsonb_array_elements(v.records) j(row)
+   where q.source_kind='enriched'
+ ), reviewed_status as (
+   select regexp_replace(lower(btrim(j.row->>'First name')),'[[:space:]]+',' ','g') first_name,
+     regexp_replace(lower(btrim(j.row->>'Last name')),'[[:space:]]+',' ','g') last_name,
+     nullif(lower(btrim(j.row->>'Email')),'') email, j.row->>'Attendance status' status
+   from portal_private.report_versions v cross join lateral jsonb_array_elements(v.records) j(row)
+   where v.event_id='off-air' and v.label='OFF AIR final source report — 3 December 2026'
+     and not exists(select from portal_private.report_versions other where other.event_id=v.event_id and other.label=v.label and other.id<>v.id)
+ ), verified as (
+   select r.event_id,g.person_id,
+     coalesce(nullif(btrim(r.row->>'company'),''),'Unknown') company,
+     coalesce(nullif(btrim(r.row->>'jobTitle'),''),'Unknown') title,
+     coalesce(nullif(r.row->>'Department',''),nullif(r.row->>'department',''),'Unknown') function_area,
+     coalesce(nullif(r.row->>'Seniority',''),nullif(r.row->>'seniority',''),'Unknown') seniority,
+     case lower(coalesce(a.status,r.row->>'Attendance status',r.row->>'attendanceStatus'))
+       when 'attended' then 'Attended' when 'no show' then 'No show' when 'no_show' then 'No show'
+       when 'unable to attend' then 'Unable to attend' when 'unable_to_attend' then 'Unable to attend'
+       when 'unconfirmed' then 'Unconfirmed' else 'Unknown' end status
+   from resolved r join portal_private.native_person_event_guests g on (r.event_id,r.guest_ref)=(g.event_id,g.guest_ref)
+   left join lateral (
+     select case when count(distinct a.status)=1 then min(a.status)
+       when count(distinct a.status) filter(where a.email=lower(btrim(r.row->>'email')))=1
+       then min(a.status) filter(where a.email=lower(btrim(r.row->>'email'))) end status
+     from reviewed_status a where r.event_id='off-air'
+     and a.first_name=regexp_replace(lower(btrim(r.row->>'firstName')),'[[:space:]]+',' ','g')
+     and a.last_name=regexp_replace(lower(btrim(r.row->>'lastName')),'[[:space:]]+',' ','g')
+     and (select count(*) from resolved n where n.event_id=r.event_id
+       and regexp_replace(lower(btrim(n.row->>'firstName')),'[[:space:]]+',' ','g')=a.first_name
+       and regexp_replace(lower(btrim(n.row->>'lastName')),'[[:space:]]+',' ','g')=a.last_name)=1
+   ) a on true
+   where (select count(*) from resolved other where (other.event_id,other.guest_ref)=(r.event_id,r.guest_ref))=1
+ ), classified as (
+   select v.*,coalesce(c.side,'Unknown') side,coalesce(c.category,'Unknown') category
+   from verified v left join lateral (
+     select min(market_side) side,min(approved_company_category) category
+     from portal_private.native_company_classification_evidence c
+     where lower(btrim(c.company_name))=lower(v.company) and c.source_id_status='Existing ID retained from v4.3'
+     having count(distinct (c.market_side,c.approved_company_category))=1
+   ) c on true
+ ), recruitment as (
+   select t.target_list,count(*) source_rows,count(distinct i.person_id) mapped_people,
+     count(*) filter(where i.person_id is null) unmapped_rows,
+     count(distinct i.person_id) filter(where exists(select from portal_private.native_employment_evidence e
+       where e.person_id=i.person_id and e.kind='linkedin_employment' and e.employer<>'Unknown')) people_with_current_employment
+   from portal_private.native_recruitment_targets t left join identity_matches i on i.candidate_id=t.candidate_id
+   group by 1
+ )
+ select jsonb_build_object(
+   'coverage',jsonb_build_object('reportRows',(select count(*) from resolved),'verifiedRows',(select count(*) from verified)),
+   'attendance',coalesce((select jsonb_agg(to_jsonb(c) order by event_id,company,title) from classified c),'[]'),
+   'history',coalesce((select jsonb_agg(to_jsonb(h) order by event_year desc,event_label) from history h),'[]'),
+   'recruitment',coalesce((select jsonb_agg(to_jsonb(r) order by target_list) from recruitment r),'[]'),
+   'commercial',commercial,'keywords',keywords,
+   'profiles',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name,'filters',filters) order by name)
+     from portal_private.audience_saved_profiles where owner_id=actor),'[]')
+ ) into result;
+ return result;
+end $audience$;
+revoke all on function public.portal_owner_audience(text,jsonb) from public,anon;
+grant execute on function public.portal_owner_audience(text,jsonb) to authenticated;
+commit;
