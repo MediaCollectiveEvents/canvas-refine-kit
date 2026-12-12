@@ -17,6 +17,7 @@ declare
  result jsonb;
  keywords jsonb := '[]';
  commercial jsonb := '{}';
+  data_state jsonb := '{}'::jsonb;
 begin
  actor := portal_private.require_owner();
  if p_action='save' then
@@ -105,6 +106,19 @@ begin
      where lower(btrim(c.company_name))=lower(v.company) and c.source_id_status='Existing ID retained from v4.3'
      having count(distinct (c.market_side,c.approved_company_category))=1
    ) c on true
+ ), recruitment_rows as (
+   select t.target_list,t.candidate_id,
+     t.evidence->>'First name' first_name,
+     t.evidence->>'Last name' last_name,
+     t.evidence->>'Email' email,
+     i.person_id,
+     coalesce(e.employer,'Unknown') current_employer,
+     case when i.person_id is null then 'Needs identity review' else 'Mapped' end match_state
+   from portal_private.native_recruitment_targets t
+   left join identity_matches i on i.candidate_id=t.candidate_id
+   left join lateral (select employer from portal_private.native_employment_evidence x
+     where x.person_id=i.person_id and x.kind='linkedin_employment'
+     order by x.source_version desc nulls last,x.ordinal desc limit 1) e on true
  ), recruitment as (
    select t.target_list,count(*) source_rows,count(distinct i.person_id) mapped_people,
      count(*) filter(where i.person_id is null) unmapped_rows,
@@ -114,11 +128,22 @@ begin
    group by 1
  )
  select jsonb_build_object(
+   'reportCurrent',exists(select 1 from portal_private.report_current where event_id='off-air' and source_kind='enriched'),
+   'reportRows',coalesce((select sum(jsonb_array_length(v.records)) from portal_private.report_current q join portal_private.report_versions v on v.id=q.version_id where q.event_id='off-air' and q.source_kind='enriched'),0),
+   'nativePeople',coalesce((select count(*) from portal_private.native_people),0),
+   'nativeGuests',coalesce((select count(*) from portal_private.native_person_event_guests),0),
+   'nativeParticipation',coalesce((select count(*) from portal_private.native_participation_evidence),0),
+   'recruitmentRows',coalesce((select count(*) from portal_private.native_recruitment_targets),0),
+   'commercialSponsorships',coalesce((select count(*) from portal_private.commercial_sponsorships),0)
+ ) into data_state;
+ select jsonb_build_object(
    'coverage',jsonb_build_object('reportRows',(select count(*) from resolved),'verifiedRows',(select count(*) from verified)),
    'attendance',coalesce((select jsonb_agg(to_jsonb(c) order by event_id,company,title) from classified c),'[]'),
    'history',coalesce((select jsonb_agg(to_jsonb(h) order by event_year desc,event_label) from history h),'[]'),
-   'recruitment',coalesce((select jsonb_agg(to_jsonb(r) order by target_list) from recruitment r),'[]'),
+   'recruitment',coalesce((select jsonb_agg(to_jsonb(r) order by target_list,candidate_id) from recruitment_rows r),'[]'),
+   'recruitmentSummary',coalesce((select jsonb_agg(to_jsonb(r) order by target_list) from recruitment r),'[]'),
    'commercial',commercial,'keywords',keywords,
+   'dataState',data_state,
    'profiles',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name,'filters',filters) order by name)
      from portal_private.audience_saved_profiles where owner_id=actor),'[]')
  ) into result;
