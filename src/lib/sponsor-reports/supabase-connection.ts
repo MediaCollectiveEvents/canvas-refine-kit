@@ -72,7 +72,8 @@ export class FrankfurtOwnerClient {
         throw new Error(message.replaceAll('_',' '));
       }
       let friendly='The request was rejected. Nothing was published.';
-      if(message==='invalid_representation')friendly='Use unique category labels, whole counts and whole percentages that sum to 100% for each group and match the counts.';
+      if(path==='/rest/v1/rpc/portal_owner_audience') friendly=`Audience Explorer RPC failed (${response.status}): ${message||code||'unknown database error'}`;
+      else if(message==='invalid_representation')friendly='Use unique category labels, whole counts and whole percentages that sum to 100% for each group and match the counts.';
       else if(message==='stale_representation')friendly='These figures changed in another session. Reload before editing again.';
       else if(message.includes('stale_version'))friendly='A newer version exists. Sign out and back in to review against it.';
       else if(message==='stale_website_invitation')friendly='This request changed. Refresh the list before recording a decision.';
@@ -114,7 +115,15 @@ export class FrankfurtOwnerClient {
     return value;
   }
   async audience(action:'read'|'save'|'remove',data:Record<string,unknown>) {
-    return await this.call('/rest/v1/rpc/portal_owner_audience',{p_action:action,p_data:data}) as unknown as AudienceResponse;
+    try {
+      return await this.call('/rest/v1/rpc/portal_owner_audience',{p_action:action,p_data:data}) as unknown as AudienceResponse;
+    } catch (error) {
+      // Keep the owner-facing message useful when the staging RPC/schema is
+      // out of sync; do not hide the actionable database response behind a
+      // generic load failure.
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`Audience Explorer RPC failed: ${message}`);
+    }
   }
   async commercialList() {
     return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:'list'}) as unknown as CommercialRegister;

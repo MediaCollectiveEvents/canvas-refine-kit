@@ -1,6 +1,6 @@
 begin;
 
-create table portal_private.audience_saved_profiles (
+create table if not exists portal_private.audience_saved_profiles (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id),
   name text not null check (char_length(btrim(name)) between 1 and 100),
@@ -10,7 +10,27 @@ create table portal_private.audience_saved_profiles (
 alter table portal_private.audience_saved_profiles enable row level security;
 revoke all on portal_private.audience_saved_profiles from public,anon,authenticated;
 
-create function public.portal_owner_audience(p_action text default 'read',p_data jsonb default '{}')
+-- These native views intentionally have no direct public grants.  They are
+-- consumed only by the owner SECURITY DEFINER RPC below.  SECURITY INVOKER
+-- would otherwise reapply the authenticated user's table restrictions and
+-- make the owner RPC fail even after successful sign-in.
+do $views$
+declare view_name text;
+begin
+  foreach view_name in array array[
+    'native_participation_evidence','native_company_classification_evidence',
+    'native_employment_evidence','native_recruitment_targets'
+  ] loop
+    if exists (
+      select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='portal_private' and c.relname=view_name and c.relkind='v'
+    ) then
+      execute format('alter view portal_private.%I set (security_invoker=false)',view_name);
+    end if;
+  end loop;
+end $views$;
+
+create or replace function public.portal_owner_audience(p_action text default 'read',p_data jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $audience$
 declare
  actor uuid;
