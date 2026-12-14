@@ -67,6 +67,17 @@ begin
    ) into commercial;
  end if;
 
+ -- Keep the source counts separate from the response query's CTEs.
+ select jsonb_build_object(
+   'reportCurrent',exists(select 1 from portal_private.report_current where event_id='off-air' and source_kind='enriched'),
+   'reportRows',coalesce((select sum(jsonb_array_length(v.records)) from portal_private.report_current q join portal_private.report_versions v on v.id=q.version_id where q.event_id='off-air' and q.source_kind='enriched'),0),
+   'nativePeople',coalesce((select count(*) from portal_private.native_people),0),
+   'nativeGuests',coalesce((select count(*) from portal_private.native_person_event_guests),0),
+   'nativeParticipation',coalesce((select count(*) from portal_private.native_participation_evidence),0),
+   'recruitmentRows',coalesce((select count(*) from portal_private.native_recruitment_targets),0),
+   'commercialSponsorships',coalesce((select count(*) from portal_private.commercial_sponsorships),0)
+ ) into data_state;
+
  with identity_matches as (
    select i.candidate_id,(array_agg(distinct g.person_id))[1] person_id
    from portal_private.native_identity_import_evidence i join portal_private.native_person_event_guests g
@@ -118,9 +129,33 @@ begin
        and regexp_replace(lower(btrim(n.row->>'lastName')),'[[:space:]]+',' ','g')=a.last_name)=1
    ) a on true
    where (select count(*) from resolved other where (other.event_id,other.guest_ref)=(r.event_id,r.guest_ref))=1
+ ), archive_candidates as (
+   -- Rehearsal has reviewed native evidence without an active report pointer.
+   select i.event_id,g.person_id,
+     coalesce(nullif(btrim(h.evidence->>'company'),''),'Unknown') company,
+     coalesce(nullif(btrim(h.evidence->>'job_title'),''),'Unknown') title,
+     'Unknown'::text function_area,'Unknown'::text seniority,h.source_status status,
+     count(*) over (partition by i.event_id,g.person_id) observations
+   from portal_private.native_participation_evidence h
+   join portal_private.native_identity_import_evidence i
+     on (i.source_version,i.candidate_id)=(h.source_version,h.candidate_id)
+   join portal_private.native_person_event_guests g
+     on (g.event_id,g.guest_ref)=(i.event_id,i.guest_ref)
+   where i.event_id='off-air' and i.reviewed_participant
+     and h.source_version='mc002-integration-v3' and h.event_label='OFF AIR London 2026'
+     and h.source_status in ('Attended','No show','Unable to attend','Unconfirmed')
+     and not exists(select from portal_private.report_current q
+       where q.event_id=i.event_id and q.source_kind='enriched')
+ ), archive_verified as (
+   select event_id,person_id,company,title,function_area,seniority,status
+   from archive_candidates where observations=1
+ ), attendance_evidence as (
+   select * from verified
+   union all
+   select * from archive_verified
  ), classified as (
    select v.*,coalesce(c.side,'Unknown') side,coalesce(c.category,'Unknown') category
-   from verified v left join lateral (
+   from attendance_evidence v left join lateral (
      select min(market_side) side,min(approved_company_category) category
      from portal_private.native_company_classification_evidence c
      where lower(btrim(c.company_name))=lower(v.company) and c.source_id_status='Existing ID retained from v4.3'
@@ -148,16 +183,14 @@ begin
    group by 1
  )
  select jsonb_build_object(
-   'reportCurrent',exists(select 1 from portal_private.report_current where event_id='off-air' and source_kind='enriched'),
-   'reportRows',coalesce((select sum(jsonb_array_length(v.records)) from portal_private.report_current q join portal_private.report_versions v on v.id=q.version_id where q.event_id='off-air' and q.source_kind='enriched'),0),
-   'nativePeople',coalesce((select count(*) from portal_private.native_people),0),
-   'nativeGuests',coalesce((select count(*) from portal_private.native_person_event_guests),0),
-   'nativeParticipation',coalesce((select count(*) from portal_private.native_participation_evidence),0),
-   'recruitmentRows',coalesce((select count(*) from portal_private.native_recruitment_targets),0),
-   'commercialSponsorships',coalesce((select count(*) from portal_private.commercial_sponsorships),0)
- ) into data_state;
- select jsonb_build_object(
-   'coverage',jsonb_build_object('reportRows',(select count(*) from resolved),'verifiedRows',(select count(*) from verified)),
+   'coverage',jsonb_build_object(
+     'reportRows',(select count(*) from resolved) + case when exists(select from archive_verified)
+       then coalesce((select jsonb_array_length(v.records) from portal_private.report_versions v
+         where v.event_id='off-air' and v.label='OFF AIR final source report — 3 December 2026'
+         and not exists(select from portal_private.report_versions other
+           where other.event_id=v.event_id and other.label=v.label and other.id<>v.id)),0)
+       else 0 end,
+     'verifiedRows',(select count(*) from attendance_evidence)),
    'attendance',coalesce((select jsonb_agg(to_jsonb(c) order by event_id,company,title) from classified c),'[]'),
    'history',coalesce((select jsonb_agg(to_jsonb(h) order by event_year desc,event_label) from history h),'[]'),
    'recruitment',coalesce((select jsonb_agg(to_jsonb(r) order by target_list,candidate_id) from recruitment_rows r),'[]'),
