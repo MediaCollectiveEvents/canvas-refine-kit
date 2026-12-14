@@ -1,3 +1,4 @@
+import type {CommercialAction,CommercialIntelligence,CommercialRegister} from '@/lib/commercial/types';
 import type {AudienceResponse} from '@/components/shared/OwnerAudienceExplorer';
 import type {MptsReportAction} from './mpts';
 import type {AttendanceReport,AttendanceStatus} from './attendance';
@@ -11,6 +12,15 @@ export type OwnerState={current:number;versions:Version[];introductions:{guestNa
 export class FrankfurtOwnerClient {
   async audience(action: 'read'|'save'|'remove', data: Record<string,unknown>) {
     return await this.call('/rest/v1/rpc/portal_owner_audience', {p_action:action,p_data:data}) as unknown as AudienceResponse;
+  }
+  async commercialIntelligence() {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial_intelligence',{}) as unknown as CommercialIntelligence;
+  }
+  async commercialList() {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:'list'}) as unknown as CommercialRegister;
+  }
+  async commercialSave(action:CommercialAction, data:Record<string,string>) {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:action,p_data:data}) as {id:string};
   }
   async panelRecordings(sponsor?: string): Promise<string[]> {
     const result = await this.call('/rest/v1/rpc/portal_offair_panel_recordings', { p_partner: sponsor ?? null });
