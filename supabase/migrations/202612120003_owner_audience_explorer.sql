@@ -30,6 +30,23 @@ begin
   end loop;
 end $views$;
 
+-- MC-006 source projection start. Source observations and identity IDs are unchanged.
+create table if not exists portal_private.native_audience_details (
+  source_version text not null,
+  kind text not null check (kind in ('historical_participation','recruitment_target')),
+  ordinal integer not null,
+  candidate_id text,
+  display_name text,
+  function_area text,
+  source_company text,
+  source_title text,
+  primary key (source_version,kind,ordinal),
+  foreign key (source_version,kind,ordinal)
+    references portal_private.native_import_observations(source_version,kind,ordinal)
+);
+alter table portal_private.native_audience_details enable row level security;
+revoke all on portal_private.native_audience_details from public,anon,authenticated;
+
 create or replace function public.portal_owner_audience(p_action text default 'read',p_data jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $audience$
 declare
@@ -153,9 +170,45 @@ begin
    select * from verified
    union all
    select * from archive_verified
+ ), named_history as (
+   select h.*,
+     d.display_name,
+     case when coalesce((select s.evidence->'schemes'->'functional_area'
+       from portal_private.taxonomy_sources s where id='mc002-approved-vocabularies-v1'),'[]') ? d.function_area
+       then d.function_area end as approved_function,
+     coalesce(nullif(h.evidence->>'observed_year',''),'') event_year
+   from observations h
+   left join portal_private.native_audience_details d
+     on (d.source_version,d.kind,d.ordinal,d.candidate_id)=(h.source_version,'historical_participation',h.ordinal,h.candidate_id)
+   where h.source_version='mc002-integration-v3'
+ ), historical_rows as (
+   select 'history:'||encode(sha256(convert_to(h.event_label||chr(31)||h.event_year,'UTF8')),'hex') event_id,
+     coalesce(h.person_id::text,'source:'||h.candidate_id) person_id,
+     h.event_label event_name,h.event_year,nullif(h.evidence->>'observation_date','') event_date,
+     h.display_name,
+     coalesce(nullif(btrim(h.evidence->>'company'),''),'Unknown') company,
+     coalesce(nullif(btrim(h.evidence->>'job_title'),''),'Unknown') title,
+     coalesce(h.approved_function,'Unknown') function_area,'Unknown'::text seniority,
+     h.source_status status,h.person_id is not null identity_verified,
+     false reliability_eligible
+   from named_history h
+   where nullif(h.candidate_id,'') is not null and nullif(h.event_label,'') is not null
+     and h.event_label<>'OFF AIR London 2026'
+ ), audience_rows as (
+   select a.event_id,a.person_id::text,
+     coalesce(e.title,a.event_id) event_name,
+     coalesce(to_char(e.event_date,'YYYY'),'') event_year,e.event_date::text,
+     h.display_name,a.company,a.title,
+     coalesce(nullif(a.function_area,'Unknown'),h.approved_function,'Unknown') function_area,
+     a.seniority,a.status,true identity_verified,(a.event_id='off-air') reliability_eligible
+   from attendance_evidence a
+   left join portal_private.events e on e.id=a.event_id
+   left join named_history h on a.event_id='off-air' and h.event_label='OFF AIR London 2026' and h.person_id=a.person_id
+   union all
+   select * from historical_rows
  ), classified as (
    select v.*,coalesce(c.side,'Unknown') side,coalesce(c.category,'Unknown') category
-   from attendance_evidence v left join lateral (
+   from audience_rows v left join lateral (
      select min(market_side) side,min(approved_company_category) category
      from portal_private.native_company_classification_evidence c
      where lower(btrim(c.company_name))=lower(v.company) and c.source_id_status='Existing ID retained from v4.3'
@@ -163,14 +216,15 @@ begin
    ) c on true
  ), recruitment_rows as (
    select t.target_list,t.candidate_id,
-     t.evidence->>'First name' first_name,
-     t.evidence->>'Last name' last_name,
-     t.evidence->>'Email' email,
+     d.display_name,d.source_company,d.source_title,
      i.person_id,
      coalesce(e.employer,'Unknown') current_employer,
      case when i.person_id is null then 'Needs identity review' else 'Mapped' end match_state
    from portal_private.native_recruitment_targets t
    left join identity_matches i on i.candidate_id=t.candidate_id
+   left join portal_private.native_audience_details d
+     on (d.source_version,d.kind,d.ordinal)=(t.source_version,'recruitment_target',t.ordinal)
+     and d.candidate_id is not distinct from t.candidate_id
    left join lateral (select employer from portal_private.native_employment_evidence x
      where x.person_id=i.person_id and x.kind='linkedin_employment'
      order by x.source_version desc nulls last,x.ordinal desc limit 1) e on true
