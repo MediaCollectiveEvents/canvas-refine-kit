@@ -55,7 +55,9 @@ begin
     select r.source_row, r.data->>'company' company,
       case
         when exists(select from portal_private.commercial_sponsorships s join portal_private.commercial_accounts a on a.id=s.account_id
-          where s.event_id='off-air' and s.starts_on='2026-11-24' and lower(trim(a.name))=c.name_key) and n.id=c.id
+          where s.event_id='off-air' and s.starts_on='2026-11-24'
+            and lower(regexp_replace(trim(a.name),'[[:space:]]+',' ','g'))=
+                lower(regexp_replace(trim(r.data->>'company'),'[[:space:]]+',' ','g')))
           and r.data->>'priority_lane' like '1 - %' then 1
         when n.id=c.id and exists (select from portal_private.commercial_import_evidence h
           join portal_private.commercial_accounts a on a.id=h.account_id
