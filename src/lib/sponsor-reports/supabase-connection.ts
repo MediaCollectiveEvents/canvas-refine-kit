@@ -1,3 +1,4 @@
+import type {AudienceResponse} from '@/components/shared/OwnerAudienceExplorer';
 import type {MptsReportAction} from './mpts';
 import type {AttendanceReport,AttendanceStatus} from './attendance';
 import {speakerError} from '@/lib/speakers/errors';
@@ -8,6 +9,9 @@ import {projectUrl,publishableKey} from '../event-hub-backend';
 export {projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
+  async audience(action: 'read'|'save'|'remove', data: Record<string,unknown>) {
+    return await this.call('/rest/v1/rpc/portal_owner_audience', {p_action:action,p_data:data}) as unknown as AudienceResponse;
+  }
   async panelRecordings(sponsor?: string): Promise<string[]> {
     const result = await this.call('/rest/v1/rpc/portal_offair_panel_recordings', { p_partner: sponsor ?? null });
     if (!Array.isArray(result)) throw new Error('Panel recordings unavailable.');
