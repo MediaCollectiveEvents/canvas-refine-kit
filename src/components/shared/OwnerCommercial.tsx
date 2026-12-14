@@ -1,5 +1,7 @@
 import {useEffect, useState, type FormEvent} from 'react';
 import {Button} from '@/components/ui/button';
+import {isEventHubStaging} from '@/lib/event-hub-backend';
+import OwnerCommercialIntelligence from './OwnerCommercialIntelligence';
 import type {FrankfurtOwnerClient} from '@/lib/sponsor-reports/supabase-connection';
 
 import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
@@ -52,6 +54,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
   return <section className="my-8 space-y-5" aria-labelledby="commercial-title">
     <div><h2 id="commercial-title" className="font-display text-2xl">Commercial management</h2>
       <p className="mt-2 text-sm text-white/70">Manage commercial accounts, sponsorships and opportunities.</p></div>
+    {isEventHubStaging&&<OwnerCommercialIntelligence client={client}/>}
     {error&&<p role="alert" className="text-red-300">{error}</p>}
     {message&&<p role="status">{message}</p>}
     {!data&&!error&&<p role="status">Loading commercial records…</p>}

@@ -1,5 +1,5 @@
 import type {AudienceResponse} from '@/components/shared/OwnerAudienceExplorer';
-import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
+import type {CommercialAction,CommercialIntelligence,CommercialRegister} from '@/lib/commercial/types';
 import type {PreviewMode, Register, Task} from '@/lib/control-centre/types';
 import { consentVersion, type CommunicationPurpose } from "../../../supabase/functions/_shared/communications-consent";
 import type {RepresentationCategory,RepresentationEvent} from './gender-representation';
@@ -124,6 +124,9 @@ export class FrankfurtOwnerClient {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(`Audience Explorer RPC failed: ${message}`);
     }
+  }
+  async commercialIntelligence() {
+    return await this.call('/rest/v1/rpc/portal_owner_commercial_intelligence',{}) as unknown as CommercialIntelligence;
   }
   async commercialList() {
     return await this.call('/rest/v1/rpc/portal_owner_commercial',{p_action:'list'}) as unknown as CommercialRegister;
