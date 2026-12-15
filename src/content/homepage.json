@@ -110,18 +110,18 @@
       "type": "whoAttends",
       "highlights": [
         {
-          "title": "Technology",
-          "subtitle": "Technology providers",
+          "title": "THE 3",
+          "subtitle": "Top Tech Giants",
           "icon": "globe"
         },
         {
-          "title": "Production",
-          "subtitle": "Studios",
+          "title": "THE 5",
+          "subtitle": "Major Hollywood Studios",
           "icon": "film"
         },
         {
-          "title": "Distribution",
-          "subtitle": "Streaming services",
+          "title": "THE 8",
+          "subtitle": "Leading Streamers",
           "icon": "play"
         }
       ],
@@ -293,7 +293,7 @@
       "customBackground": null
     },
     {
-      "body": "Anyone can request an invitation. Requesting an invitation does not guarantee attendance. The Media Collective curates each event and decides whether it is the right fit for the applicant.\n\nApplicants should receive a response by email within 5 working days. If accepted, they receive a link to register for the event. Membership is not required. All events are free to attend.",
+      "body": "Anyone can request an invitation. Requesting an invitation does not guarantee attendance. The Media Collective curates each event and decides whether it is the right fit for the applicant.\n\nApplicants should receive a response by email within 5 working days. If accepted, they receive a link to register for the event. Membership is not required. Attendance arrangements vary by event. Please check the individual event page for details.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",
