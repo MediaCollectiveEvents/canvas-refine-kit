@@ -33,7 +33,6 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
           eyebrow={hero?.eyebrow}
           title={hero?.title}
           description={hero?.description}
-          descriptionClassName="!text-[#9bd3c8]"
           presentation="public" mobileArtworkPath="/partners" showCtas
           primaryCtaText={hero?.primaryCta?.label ?? hero?.cta?.label}
           primaryCtaHref={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? undefined : (hero?.primaryCta ?? hero?.cta)?.url}

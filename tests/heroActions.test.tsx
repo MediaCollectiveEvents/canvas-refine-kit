@@ -18,3 +18,13 @@ for (const presentation of ["business", "editorial"] as const) {
     assert.ok(!html.includes("<a "));
   });
 }
+
+
+test("public heroes share the responsive heading and description contract without fixed desktop height", () => {
+  const html = renderToStaticMarkup(<PageHero presentation="public" eyebrow="Section" title="Example heading" description="Supporting copy" />);
+  assert.ok(html.includes("site-page-h1"));
+  assert.ok(html.includes("leading-[1.12]"));
+  assert.ok(html.includes("font-body text-base leading-relaxed text-[#9bd3c8]"));
+  assert.ok(html.includes("lg:min-h-[clamp(480px,calc(100svh-270px),560px)]"));
+  assert.ok(!html.includes("lg:h-[clamp"));
+});

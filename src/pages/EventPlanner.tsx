@@ -56,7 +56,7 @@ export default function EventPlanner(){
     <main id="main-content" tabIndex={-1} className="site-header-clearance">
       <PageSection className="border-b border-white/10">
         <Link to="/events" className={linkClass}>Back to our events</Link>
-        <h1 className="mt-4 font-display text-[40px] font-light leading-tight md:text-5xl">{year} Year Event Planner</h1>
+        <h1 className="site-page-h1 mt-4 font-display font-light leading-[1.12] tracking-[-0.035em]">{year} Year Event Planner</h1>
         <p className="mt-4 max-w-[65ch] text-white/75">{description}</p>
       </PageSection>
       <PageSection variant="accent" className="!py-6 border-b border-white/10">

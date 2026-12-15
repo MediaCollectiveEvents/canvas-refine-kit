@@ -111,7 +111,7 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
           <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             <div>
 
-              <h1 id="team-intro" className="font-display text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.12] tracking-tight">
+              <h1 id="team-intro" className="site-page-h1 font-display font-light leading-[1.12] tracking-[-0.035em]">
                 Different perspectives. Shared purpose.
               </h1>
             </div>

@@ -24,7 +24,7 @@ export default function FAQ({ content = faqPageData }: { content?: typeof faqPag
       <ContactForm open={isFormOpen} onOpenChange={setIsFormOpen} />
 
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
-        <PageHero {...(hero as ComponentProps<typeof PageHero>)} presentation="business" editorialCoherence className="!min-h-0 sm:!min-h-0 lg:!min-h-0 lg:!pb-40" titleSizeClassName="text-[28px] md:text-4xl" titleClassName="!max-w-2xl" descriptionClassName="mb-0 sm:mb-10 max-w-3xl font-body text-base leading-[1.6] text-slate-200 md:text-lg" />
+        <PageHero {...(hero as ComponentProps<typeof PageHero>)} presentation="public" mobileArtworkPath="/faq" />
 
         {/* FAQ Sections */}
         <FaqPageRenderer

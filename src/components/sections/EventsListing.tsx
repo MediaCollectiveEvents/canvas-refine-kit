@@ -84,7 +84,6 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
           eyebrow={hero.eyebrow}
           title={hero.title}
           description={hero.description}
-          descriptionClassName="!text-[#9bd3c8] min-h-[4.875em]"
           image={hero.image}
           primaryCtaText={hero.cta?.label}
           primaryCtaHref={hero.cta?.url}

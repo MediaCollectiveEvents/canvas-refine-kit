@@ -27,8 +27,8 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
       {/* Match header clearance with other pages */}
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
         <PageHero
-          presentation="business"
-          editorialCoherence
+          presentation="public"
+          mobileArtworkPath="/insights"
           eyebrow={hero?.eyebrow}
           title={hero?.title}
           description={hero?.description}
