@@ -12,9 +12,9 @@ export function Section({ title, children, wide = false }: { title: string; chil
   </section>;
 }
 
-export function Audience({ text }: { text: string }) {
+export function Audience({ text, completed = false }: { text: string; completed?: boolean }) {
   const audience = paragraphs(text);
-  return <Section title="Who Attends">
+  return <Section title={completed ? "Who Attended" : "Who Attends"}>
     <p>{audience[0]}</p>
     {audience[1] && <ul className="my-5 grid gap-x-8 gap-y-2 sm:grid-cols-2">{audience[1].split("\n").filter(Boolean).map(label => <li key={label} className="border-l-2 border-primary/40 pl-4">{label}</li>)}</ul>}
     {audience.slice(2).map((copy, i) => <p key={i}>{copy}</p>)}
