@@ -209,7 +209,7 @@ test("homepage event index shows all canonical upcoming events in order without 
   assert.deepEqual(destinations, expected.map(event => event.id));
   assert.equal(markup.split("<article ").length - 1, expected.length);
   assert.ok(!markup.includes("Learn more"));
-  assert.equal(markup.split('aria-labelledby="homepage-event-').length - 1, expected.length);
+  assert.doesNotMatch(markup, /aria-labelledby="homepage-event-/);
   assert.match(markup, /focus-visible:outline-2/);
   assert.match(markup, /grid-rows-\[subgrid\]/);
   for (const event of expected) {
