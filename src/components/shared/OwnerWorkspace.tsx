@@ -1,5 +1,7 @@
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import './owner-workspace.css';
+import PartnerEventInformation from './PartnerEventInformation';
+import {Narrative,Programme} from './EditorialEventSections';
 import {formatEventDate,getEventById,getEventCapacity} from '@/lib/events';
 import {formatEventTime} from '@/lib/eventTimeZone';
 const eventTools = [
@@ -116,12 +118,28 @@ export function OwnerEventPreparation({id}:{id:number}) {
  const event=getEventById(id);
  if(!event)return null;
  const capacity=getEventCapacity(event);
- return <section className="owner-overview">
-  <h2>Event preparation</h2>
-  <OwnerEventDetails id={id}/>
-  {event.attendanceStatement&&<p>{event.attendanceStatement}</p>}
-  {capacity!==undefined&&<p>Published venue capacity: {capacity}</p>}
- </section>;
+ const rehearsal=typeof window!=='undefined'&&window.location.hostname==='staging.mediacollective.events';
+ return <>
+  <section className="owner-overview">
+   <h2>Event preparation</h2>
+   <OwnerEventDetails id={id}/>
+   {event.attendanceStatement&&<p>{event.attendanceStatement}</p>}
+   {capacity!==undefined&&<p>Published venue capacity: {capacity}</p>}
+   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+    <a href={`/events/${event.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm text-primary underline">View event page (new tab)</a>
+    {rehearsal&&<a href="/admin/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm text-primary underline">Open website content manager (new tab)</a>}
+   </div>
+   {rehearsal&&<p className="text-sm text-white/65">Website content is maintained in the existing CMS with its own sign-in. Changes do not edit registration records.</p>}
+  </section>
+  {id===4?<details className="my-6 rounded-xl border border-white/15 p-5">
+   <summary className="min-h-11 cursor-pointer font-semibold">Archived OFF AIR partner briefing</summary>
+   <p className="text-sm text-white/65">Historical pre-event information, including the planned programme and venue arrangements. It is not a verified record of what took place.</p>
+   <PartnerEventInformation/>
+  </details>:<>
+   {event.details&&<section className="owner-overview mt-6"><h3 className="font-semibold">Venue and reception information</h3><Narrative text={event.details}/></section>}
+   <Programme title="Website programme" items={event.programme??[]}/>
+  </>}
+ </>;
 }
 export type OwnerDashboardMetrics = {
  registrations: number|null;
