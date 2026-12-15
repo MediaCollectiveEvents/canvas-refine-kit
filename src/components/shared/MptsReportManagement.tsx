@@ -1,15 +1,15 @@
 import {useEffect,useState,type ChangeEvent,type FormEvent} from 'react';
 import SponsorGuestEditor from './SponsorGuestEditor';
 import {Button} from '@/components/ui/button';
-import type {FrankfurtSponsorClient} from '@/lib/sponsor-reports/supabase-connection';
-import type {MptsSettings} from '@/lib/sponsor-reports/mpts';
+import type {FrankfurtOwnerClient,EventbriteReport} from '@/lib/sponsor-reports/supabase-connection';
+import type {MptsSettings,MptsState} from '@/lib/sponsor-reports/mpts';
 import {parseMptsCheckins,parseMptsRegistrations,type MptsRegistration} from '@/lib/sponsor-reports/mpts-csv';
 import type {AttendanceReport} from '@/lib/sponsor-reports/attendance';
 
 type PendingUpload={filename:string;checkins:false;rows:MptsRegistration[]}
  |{filename:string;checkins:true;rows:ReturnType<typeof parseMptsCheckins>};
 
-export default function MptsReportManagement({client,endsAt,onChanged}:{client:FrankfurtSponsorClient;endsAt:string;onChanged:()=>void}){
+export default function MptsReportManagement({client,endsAt,onChanged,onSwitchBlocked}:{client:FrankfurtOwnerClient;endsAt:string;onChanged:()=>void;onSwitchBlocked?:(blocked:boolean)=>void}){
  const [settings,setSettings]=useState<MptsSettings|null>(null);
  const [attendance,setAttendance]=useState<AttendanceReport|null>(null);
  const [pending,setPending]=useState<PendingUpload|null>(null);
@@ -18,6 +18,7 @@ export default function MptsReportManagement({client,endsAt,onChanged}:{client:F
  const [busy,setBusy]=useState(false);
  const [team,setTeam]=useState('');
  const [adding,setAdding]=useState(false);
+ useEffect(()=>{onSwitchBlocked?.(busy||!!pending||adding);return()=>onSwitchBlocked?.(false);},[busy,pending,adding,onSwitchBlocked]);
  const afterEvent=Date.now()>=Date.parse(endsAt);
  const accessExpiry=new Date(Date.parse(endsAt)+21*86400000).toISOString();
 
@@ -109,5 +110,33 @@ export default function MptsReportManagement({client,endsAt,onChanged}:{client:F
    }}/>}
   {message&&<p className="mt-5 text-primary" role="status">{message}</p>}
   {error&&<p className="mt-5 text-amber-200" role="alert">{error}</p>}
+ </section>;
+}
+
+/** Owner-only embedding. Existing server-side owner checks are still required. */
+export function MptsOwnerWorkspace({client,onSwitchBlocked}:{client:FrankfurtOwnerClient;onSwitchBlocked:(blocked:boolean)=>void}){
+ const [state,setState]=useState<MptsState|null>(null);
+ const [rows,setRows]=useState<number|null>(null);
+ const [error,setError]=useState('');
+ const [loading,setLoading]=useState(true);
+ const [revision,setRevision]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  setLoading(true);setError('');
+  void client.mptsReport<MptsState>('state').then(async report=>{
+   if(!active)return;
+   if(!report.accepted||!report.endsAt||!Number.isFinite(Date.parse(report.endsAt)))throw new Error('Owner report access or event timing could not be verified.');
+   setState(report);
+   try{const result=await client.mptsReport<EventbriteReport>('rows');if(active)setRows(result.syncedAt&&Array.isArray(result.rows)?result.rows.length:null);}
+   catch{if(active)setRows(null);}
+  }).catch(()=>{if(active){setState(null);setRows(null);setError('MPTS owner access could not be verified. No event controls are available.');}}).finally(()=>{if(active)setLoading(false);});
+  return()=>{active=false;};
+ },[client,revision]);
+ return <section className="owner-overview">
+  <div className="flex flex-wrap items-center justify-between gap-3"><h2>MPTS Reception 2027</h2><Button variant="outline" disabled={loading} onClick={()=>setRevision(v=>v+1)}>Refresh event</Button></div>
+  <p>12 May 2027 · The Hand &amp; Flower · London · Upcoming event</p>
+  {error&&<p role="alert" className="text-amber-200">{error}</p>}
+  <div className="owner-overview-stats"><strong>{loading?'Loading…':rows??'Unavailable'}<span>Registration snapshot records</span></strong><strong>120<span>Published venue capacity</span></strong></div>
+  {state&&<MptsReportManagement client={client} endsAt={state.endsAt} onChanged={()=>setRevision(v=>v+1)} onSwitchBlocked={onSwitchBlocked}/>}
  </section>;
 }
