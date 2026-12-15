@@ -17,27 +17,12 @@ test("editorial event heading falls back to the label without empty headings", (
   assert.match(html, /max-w-\[65ch\]/);
 });
 
-test("empty authority strips disappear and shared Home testimonials replace the single quote", () => {
+test("Partners links to Community and leaves common testimonials on Home", () => {
   assert.equal(renderToStaticMarkup(<AuthorityStrip section={{ heading: " ", body: "\n" }} />), "");
   const html = renderPartners();
-  const shared = homepage.sections.find(section => section.type === "testimonials")!;
-  assert.match(html, /role="region" aria-label="Testimonials"/);
-  assert.ok(html.replace(/<[^>]*>/g, "").includes(shared.heading!));
-  for (const item of shared.items!) {
-    assert.ok(html.includes(item.name!), item.name);
-    for (const sentence of item.quote!.split("\n").map(line => line.trim()).filter(Boolean)) {
-      assert.ok(html.includes(sentence.replaceAll("'", "&#x27;").replaceAll("&", "&amp;").replaceAll("&amp;#x27;", "&#x27;")), sentence);
-    }
-  }
-  assert.equal((html.match(/aria-label="Show testimonial /g) ?? []).length, shared.items!.length);
-  assert.doesNotMatch(html, /PARTNER FEEDBACK/);
-  assert.equal(partners.sections.find(section => section.id === "Partner quote")!.type, "testimonials");
-  assert.ok(html.indexOf('id="Partner quote"') < html.indexOf('id="partner-conversation"'));
-  const ids = partners.sections.map(section => section.id);
-  assert.equal(ids[ids.indexOf("benefits") + 1], "partner-authority");
-  const authority = partners.sections.find(section => section.id === "partner-authority")!;
-  if (authority.hidden) assert.doesNotMatch(html, /AT A GLANCE/);
-  else assert.match(html, /2026 COMMUNITY SNAPSHOT/);
+  assert.doesNotMatch(html, /role="region" aria-label="Testimonials"|2026 COMMUNITY SNAPSHOT/);
+  assert.match(html, /href="\/community"[^>]*>Explore the community/);
+  assert.equal(partners.sections.find(section => section.id === "Partner quote")!.hidden, true);
 });
 
 test("CTA correction preserves action, destination and approved typography", () => {
@@ -48,7 +33,7 @@ test("CTA correction preserves action, destination and approved typography", () 
   assert.equal(cta.cta!.url, "https://calendly.com/mediacollective/call-with-chris");
   assert.doesNotMatch(html, /!text-\[25\.6px\]/);
   assert.match(html, /lg:text-\[44px\]/);
-  assert.match(html, /h-\[7\.8rem\] w-\[14\.3rem\]/);
+  assert.match(html, /from across|with leaders across/i);
   assert.match(html, /id="partner-community"[^>]*site-section-compact/);
 });
 

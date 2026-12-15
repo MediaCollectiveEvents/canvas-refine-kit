@@ -11,15 +11,15 @@ import faqData from "@/content/faq.json";
 
 import FaqPageRenderer from "@/components/sections/FaqPageRenderer";
 
-export default function FAQ() {
+export default function FAQ({ content = faqPageData }: { content?: typeof faqPageData } = {}) {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const { hero, sections } = faqPageData;
+  const { hero, sections } = content;
 
   return (
     <div className="min-h-screen bg-background">
       {/* FIXED HEADER */}
-      <Seo {...faqSeo(faqPageData)} />
+      <Seo {...faqSeo(content)} />
       <Header />
       <ContactForm open={isFormOpen} onOpenChange={setIsFormOpen} />
 

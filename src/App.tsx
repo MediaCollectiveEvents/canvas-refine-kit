@@ -1,5 +1,5 @@
 // src/App.tsx
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import settings from "@/content/settings.json";
 import { focusMainContent } from "@/lib/navigationFocus";
@@ -60,6 +60,12 @@ function RouteFocus() {
   return null;
 }
 
+function LegacyPublicRedirect({ to, preserveSlug = false }: { to: string; preserveSlug?: boolean }) {
+  const { slug } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: preserveSlug && slug ? `${to}/${encodeURIComponent(slug)}` : to, search, hash }} replace />;
+}
+
 const App = () => {
   // Inject CMS colour palette into CSS variables
   useEffect(() => {
@@ -104,7 +110,7 @@ const App = () => {
               {/* Events */}
               <Route path="/events" element={<Events />} />
               {/* Calendar is temporarily deferred; its page, data and downloads remain intact. */}
-              <Route path="/events/calendar" element={<Navigate to="/" replace />} />
+              <Route path="/events/calendar" element={<LegacyPublicRedirect to="/events" />} />
               <Route path="/events/:id" element={<EventDetails />} />
 
               {/* Insights and legacy article links */}
@@ -113,8 +119,8 @@ const App = () => {
               <Route path="/insights/design-comparison" element={import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events" ? <InsightsComparison /> : <NotFound />} />
               <Route path="/insights/submit" element={import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events" ? <InsightsSubmit /> : <NotFound />} />
               <Route path="/insights/:slug" element={<BlogPost />} />
-              <Route path="/blog" element={<Navigate to="/insights" replace />} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/blog" element={<LegacyPublicRedirect to="/insights" />} />
+              <Route path="/blog/:slug" element={<LegacyPublicRedirect to="/insights" preserveSlug />} />
 
               {/* Partners & Sponsors */}
               <Route path="/partners" element={<Partners />} />

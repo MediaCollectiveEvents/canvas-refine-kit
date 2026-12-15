@@ -253,10 +253,10 @@ collections:
                       name: logo
                       widget: string
   - name: aboutPage
-    label: About Page
+    label: Legacy About content
     files:
       - name: about
-        label: About Page Content
+        label: Legacy About content (Team uses Contributors & Speakers)
         file: "src/content/about.json"
         format: json
         fields:

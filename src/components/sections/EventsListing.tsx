@@ -12,6 +12,8 @@ import eventsPageContent from "@/content/eventsPage.json";
 
 import { getEventCapacity, getEventContent, getUpcomingEvents, getPastEvents, formatEventDate, isPastEvent, type EventItem } from "@/lib/events";
 
+import { formatEventTime } from "@/lib/eventTimeZone";
+import { isOffAir } from "@/lib/offAirEditorial";
 import { getEventImage } from "@/lib/eventImages";
 
 interface EventCardProps {
@@ -42,12 +44,12 @@ const EventCard: React.FC<EventCardProps> = ({ event, index }) => {
         {imageSrc && <img {...responsiveEventImage(imageSrc, eventImageSizes.listing)} alt="" loading="lazy" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
       </figure>
       <div className={`min-w-0 space-y-4 lg:row-start-2 ${textColumn}`}>
-        <p className="font-body text-base leading-relaxed text-white/75">{event.time && <span className="block">{event.time}</span>}{event.venue}{event.venue && event.location && " · "}{event.location}</p>
+        <p className="font-body text-base leading-relaxed text-white/75">{event.time && <span className="block">{formatEventTime(event)}</span>}{event.venue}{event.venue && event.location && " · "}{event.location}</p>
         {capacity !== undefined && <p className="font-body text-base leading-relaxed text-white/75">Capacity: {capacity}{event.capacity_label ? ` ${event.capacity_label.toLowerCase()}` : ""}</p>}
         {event.partnerEvent && event.attendanceStatement && <p className="font-body text-base leading-[1.6] text-white/65">{event.attendanceStatement}</p>}
         <EventTags event={event} />
         <p className="max-w-[75ch] font-body text-base leading-[1.7] text-muted-foreground">{event.summary || event.description || "Programme details will be announced."}</p>
-        <Link to={`/events/${event.id}`} className="site-secondary-action">{isPastEvent(event) ? "View event" : "Learn more"}</Link>
+        <Link to={`/events/${event.id}`} className="site-secondary-action">{isPastEvent(event) ? isOffAir(event) ? "Read the OFF AIR recap" : "View past event" : "View event details"}</Link>
       </div>
     </motion.article>
   );
@@ -105,20 +107,20 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
         {/* UPCOMING EVENTS */}
         {upcomingEvents.length > 0 && <section aria-label="Upcoming event listings" className={`site-section relative ${displayedIntro?.title ? "!pt-8 md:!pt-10" : ""}`}>
           <div className="site-container relative z-10">
-            {!displayedIntro?.title && <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Upcoming Events</h2>}
+            {!displayedIntro?.title?.toLowerCase().includes("upcoming events") && <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Upcoming events</h2>}
             <ChronologicalGroups events={upcomingEvents} />
           </div>
         </section>}
 
         {/* PAST EVENTS */}
         {pastEvents.length > 0 && <div className="site-container py-6">
-          <button type="button" aria-expanded={showPastEvents} aria-controls="past-events" onClick={() => setShowPastEvents(value => !value)} className="site-secondary-action min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{showPastEvents ? "Hide past events" : "View past events"}</button>
+          <button type="button" aria-expanded={showPastEvents} aria-controls="past-events" onClick={() => setShowPastEvents(value => !value)} className="site-secondary-action min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{showPastEvents ? "Hide completed events" : "Browse completed events"}</button>
         </div>}
 
         {pastEvents.length > 0 && (
           <section id="past-events" hidden={!showPastEvents} className="site-section border-b border-white/10">
             <div className="site-container">
-              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Past Events</h2>
+              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Completed events</h2>
               <ChronologicalGroups events={pastEvents} />
             </div>
           </section>

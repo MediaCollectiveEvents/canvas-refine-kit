@@ -25,13 +25,15 @@ test("Apache source matches the shared canonical inventory exactly", () => {
 
 test("Apache preserves compatibility routes, manage, files and directories", () => {
   const rules = generateApacheRouting(events);
-  const pattern = rules.match(/^RewriteRule (\S+) \/index.html/gm)?.[0].split(" ")[1];
-  assert.ok(pattern);
-  for (const path of ["about", "events/calendar", "blog", "blog/example", "manage", "manage/"]) {
-    assert.ok(new RegExp(pattern, "i").test(path), path);
+  const patterns = [...rules.matchAll(/^RewriteRule (\S+) \/index.html/gm)].map(([, pattern]) => new RegExp(pattern, "i"));
+  for (const path of ["about", "insights", "insights/example", "manage", "manage/"]) {
+    assert.ok(patterns.some(pattern => pattern.test(path)), path);
   }
+  assert.ok(rules.includes("RewriteRule ^blog/?$ /insights [R=301,END,NC]"));
+  assert.ok(rules.includes("RewriteRule ^blog/([A-Za-z0-9-]+)/?$ /insights/$1 [R=301,END,NC]"));
+  assert.ok(rules.includes("RewriteRule ^events/calendar/?$ /events [R=302,END,NC]"));
   assert.match(rules, /RewriteCond %{REQUEST_FILENAME} -f \[OR\]\nRewriteCond %{REQUEST_FILENAME} -d\nRewriteRule \^ - \[END\]/);
-  assert.doesNotMatch(rules, /\[.*QSD|Redirect\s/);
+  assert.doesNotMatch(rules, /\[.*QSD|^Redirect\s/m);
 });
 
 test("production www/HTTPS redirect precedes all route rewrites and excludes other hosts", () => {
@@ -47,7 +49,7 @@ test("production www/HTTPS redirect precedes all route rewrites and excludes oth
   assert.ok(rules.includes(redirect));
   assert.ok(rules.indexOf(redirect) < rules.indexOf("RewriteRule ^$"));
   assert.ok(rules.indexOf(redirect) < rules.indexOf("%{REQUEST_FILENAME}"));
-  assert.equal((rules.match(/R=301/g) || []).length, 1);
+  assert.equal(rules.split(redirect).length - 1, 1);
   const canonicalBlock = rules.slice(rules.indexOf("RewriteCond %{HTTP_HOST}"), rules.indexOf(redirect) + redirect.length);
   const admin = readFileSync("public/admin/.htaccess", "utf8").split("\n").map(line => line.trimStart()).join("\n");
   assert.ok(admin.includes(canonicalBlock), "The CMS child configuration must not bypass canonical redirects");

@@ -1,16 +1,16 @@
 {
   "hero": {
     "eyebrow": "OUR COMMUNITY",
-    "title": "WHERE FAMILIAR FACES MEET NEW ONES",
-    "description": "Thoughtfully curated gatherings where conversations flow naturally and connections endure."
+    "title": "The Media Collective community",
+    "description": "Meet the people and organisations represented at our media and technology events."
   },
   "sections": [
     {
       "id": "community-attendance",
       "type": "editorial",
       "eyebrow": "IN GOOD COMPANY",
-      "heading": "Where the Industry Connects",
-      "body": "Over the last six years, our free-to-attend, carefully curated events have brought together a community built on trust, relationships and a shared interest in the future of media and technology."
+      "heading": "Who takes part",
+      "body": "Our events bring together people working across broadcasting, streaming, studios, sport, publishing and media technology."
     },
     {
       "id": "community-organisations",
@@ -56,7 +56,7 @@
         "Warner Bros. Discovery",
         "YouView"
       ],
-      "body": "Representatives from some of the world's most influential media, technology and entertainment companies.",
+      "body": "A selection of organisations represented by guests across our events.",
       "heading": ""
     },
     {
@@ -64,7 +64,7 @@
       "type": "editorial",
       "eyebrow": "2026 COMMUNITY SNAPSHOT",
       "heading": "75 — C-suite guests\n321 — senior leaders*\n661 — unique guests across 6 events",
-      "body": "* Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
+      "body": "The 661 figure counts each guest once across the six events. Reporting total attendances would count repeat visits separately. * Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
     },
     {
       "id": "community-faq",
@@ -85,7 +85,7 @@
         },
         {
           "question": "How can my company partner with The Media Collective?",
-          "answer": "We work with partners in different ways, from supporting an event to contributing experience, ideas or practical help."
+          "answer": "Organisations can sponsor an event, contribute expertise or help deliver part of the programme."
         },
         {
           "question": "Do you organise events for companies?",

@@ -8,7 +8,7 @@ import { getAllEvents, normalizeEvents, isPastEvent } from "../src/lib/events";
 const render = (event: ReturnType<typeof getAllEvents>[number]) => renderToStaticMarkup(createElement(EventPageTemplate, { event, onRequest: () => {} }));
 
 test("confirmed practical information and editorial capacity appear before the first attendance action", () => {
-  for (const event of getAllEvents().filter(event => event.capacity_number !== undefined)) {
+  for (const event of getAllEvents().filter(event => !isPastEvent(event) && event.capacity_number !== undefined)) {
     const html = render(event);
     const beforeAction = html.slice(0, html.indexOf('<button') >= 0 ? html.indexOf('<button') : html.indexOf('</header>'));
     assert.match(beforeAction, new RegExp(`Capacity: ${event.capacity_number} ${event.capacity_label!.toLowerCase()}`));
@@ -33,7 +33,7 @@ test("all migrated events share the section hierarchy and retain artwork without
     for (const title of titles) { const position = html.indexOf('>'+title+'</h2>'); assert.ok(position > previous, title); previous = position; }
     assert.match(html, /object-contain/);
     assert.doesNotMatch(html, /days to go|Days Remaining|countdown/i);
-    if (!event.partnerEvent) assert.match(html, /Free to attend\. Places are limited and invitations are carefully curated\./);
+    if (!event.partnerEvent && !isPastEvent(event)) assert.match(html, /Free to attend\. Places are limited and invitations are carefully curated\./);
   }
 });
 

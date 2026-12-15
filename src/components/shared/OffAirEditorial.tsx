@@ -4,15 +4,15 @@ import { offAirHostProfiles } from "@/lib/offAirEditorial";
 import { headerLogoImage } from "@/lib/imageDelivery";
 
 /** OFF AIR's editorial layout, using existing event fields without a new schema. */
-export default function OffAirEditorial({ event }: { event: EventItem }) {
+export default function OffAirEditorial({ event, completed }: { event: EventItem; completed: boolean }) {
   const hosts = [{ name: "The Media Collective", logo: headerLogoImage.src, url: "" }, ...(event.partners || [])];
   return <>
-    <Section title="About OFF AIR"><Narrative text={event.description || ""} /></Section>
+    {!completed && <Section title="About OFF AIR"><Narrative text={event.description || ""} /></Section>}
     <Audience text={event.whoAttends || ""} />
-    <Programme title="The Programme" items={event.programme || []} />
-    {!!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
-    {event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
-    <Section title="Meet the Hosts" wide>
+    {!completed && <Programme title="The programme" items={event.programme || []} />}
+    {!completed && !!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
+    {!completed && event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
+    <Section title="Event producers" wide>
       <ul className="grid gap-8 lg:grid-cols-3 lg:gap-10">{hosts.map(host => {
         const profile = offAirHostProfiles[host.name];
         return <li key={host.name} className="min-w-0 border-t border-primary/30 pt-6">
@@ -25,5 +25,6 @@ export default function OffAirEditorial({ event }: { event: EventItem }) {
         </li>;
       })}</ul>
     </Section>
+    {completed && <Section title="Additional event supporters"><p>Ateme and Appear</p></Section>}
   </>;
 }

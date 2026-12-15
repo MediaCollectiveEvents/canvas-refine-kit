@@ -29,7 +29,7 @@
   },
   "sections": [
     {
-      "body": "Our events bring together people from more than 300 companies across media and technology.\n\nCarefully chosen settings and curated attendance create an atmosphere that's relaxed, welcoming and conversational.",
+      "body": "The Media Collective runs networking breakfasts, receptions and industry discussions for people working across broadcast, streaming and media technology.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",
@@ -101,7 +101,7 @@
       "backgroundStyle": "light",
       "styleTitle": {
         "eyebrow": "",
-        "sub": "300+ companies have been represented at Media Collective events, from global technology leaders and Hollywood studios to leading streaming platforms.",
+        "sub": "In 2026, more than 300 companies were represented at Media Collective events, from studios and streaming platforms to technology providers.",
         "align": "center",
         "tone": "default",
         "disableEmphasis": false
@@ -110,18 +110,18 @@
       "type": "whoAttends",
       "highlights": [
         {
-          "title": "THE 3",
-          "subtitle": "Top Tech Giants",
+          "title": "Technology",
+          "subtitle": "Technology providers",
           "icon": "globe"
         },
         {
-          "title": "THE 5",
-          "subtitle": "Major Hollywood Studios",
+          "title": "Production",
+          "subtitle": "Studios",
           "icon": "film"
         },
         {
-          "title": "THE 8",
-          "subtitle": "Leading Streamers",
+          "title": "Distribution",
+          "subtitle": "Streaming services",
           "icon": "play"
         }
       ],

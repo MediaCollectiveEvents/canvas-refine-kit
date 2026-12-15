@@ -55,7 +55,7 @@ function waitForCMSReady(timeout = 10000, poll = 50): Promise<CMSApi> {
 
 import HomepagePreview from "./previews/HomepagePreview";
 import CommunityPreview from "./previews/CommunityPreview";
-import { AboutPreview, FaqPreview, PartnersPreview } from "./previews/EditorialPagePreview";
+import { AboutPreview, FaqPreview, PartnersPreview, TeamPreview } from "./previews/EditorialPagePreview";
 import EventsPreview, { LegacyEventsPagePreview } from "./previews/EventsPreview";
 import previewCss from "../index.css?inline";
 import settings from "../content/settings.json";
@@ -85,6 +85,7 @@ async function boot() {
 
     // Editorial previews reuse the current page renderers.
     CMS.registerPreviewTemplate("about", adaptPreview(AboutPreview));
+    CMS.registerPreviewTemplate("contributors", adaptPreview(TeamPreview));
     CMS.registerPreviewTemplate("faqPage", adaptPreview(FaqPreview));
     CMS.registerPreviewTemplate("faqAnswers", adaptPreview(FaqAnswersPreview));
     CMS.registerPreviewTemplate("eventsPage", adaptPreview(LegacyEventsPagePreview));

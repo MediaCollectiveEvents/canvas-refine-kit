@@ -4,13 +4,14 @@ import aggregateContent from "@/content/events.json";
 export interface EventIdentity {
   readonly routeAliases: readonly string[];
   readonly registrationId: string;
+  readonly registrationTitle?: string;
 }
 
 // Only the existing caller/form mappings are confirmed. Named routes remain unassigned.
 export const EVENT_IDENTITIES: Readonly<Partial<Record<number, EventIdentity>>> = Object.freeze({
   1: { routeAliases: [], registrationId: "nab-review" },
-  2: { routeAliases: [], registrationId: "mpts-drinks" },
-  3: { routeAliases: [], registrationId: "networking-breakfast" },
+  2: { routeAliases: [], registrationId: "mpts-drinks", registrationTitle: "The Media Collective – MPTS 2026 – After Show Drinks Reception" },
+  3: { routeAliases: [], registrationId: "networking-breakfast", registrationTitle: "Join us at The Media Collective Networking Breakfast @ IBC 2026" },
 });
 
 export const PROTECTED_EVENT_IDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -417,7 +418,8 @@ export function getRegistrationOptions(source: unknown = aggregateContent): { id
   const options = getAllEvents(source).flatMap(event => {
     const id = getRegistrationId(event.id, source);
     if (!id) return [];
-    const label = `${event.title}${event.location ? ` - ${event.location}` : ""}${event.date ? ` (${formatEventDate(event.date)})` : ""}`;
+    const title = EVENT_IDENTITIES[event.id]?.registrationTitle ?? event.title;
+    const label = `${title}${event.location ? ` - ${event.location}` : ""}${event.date ? ` (${formatEventDate(event.date)})` : ""}`;
     return [{ id, label, displayLabel: REGISTRATION_DISPLAY_LABELS[id] ?? label }];
   });
   return [...options, { id: "all-events", label: "All Events", displayLabel: REGISTRATION_DISPLAY_LABELS["all-events"] }];

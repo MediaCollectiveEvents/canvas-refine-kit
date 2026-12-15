@@ -12,8 +12,6 @@ import { getPublicMediaPartners } from "@/lib/organisations";
 import { getContributors } from "@/lib/contributors";
 import type { Contributor } from "@/lib/contentMetadata";
 
-const tagline = "Inspire. Connect. Thrive.";
-
 function Profile({ person, compact = false, showBiography = true }: { person: Contributor; compact?: boolean; showBiography?: boolean }) {
   const kazPortrait = person.id === "kaz-pearman";
   const circularPortrait = person.id === "chris-parry" || kazPortrait;
@@ -59,7 +57,7 @@ function MediaPartners({ contributors }: { contributors: Contributor[] }) {
 
   return (
     <PageSection aria-labelledby="media-partners" className="site-section-compact">
-      <h2 id="media-partners" className="site-heading">Our Media Partners</h2>
+      <h2 id="media-partners" className="site-heading">Media partners</h2>
       <ul className="mt-7 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
         {partners.map(partner => {
           const representatives = (partner.representativeIds ?? []).flatMap(id => {
@@ -93,10 +91,10 @@ function MediaPartners({ contributors }: { contributors: Contributor[] }) {
   );
 }
 
-export default function Team() {
+export default function Team({ directory }: { directory?: unknown } = {}) {
   const [contactOpen, setContactOpen] = useState(false);
   const contactButton = useRef<HTMLButtonElement>(null);
-  const contributors = getContributors();
+  const contributors = getContributors(directory);
   const people = contributors
     .filter(person => person.teamGroup)
     .sort((a, b) => (a.teamOrder ?? 999) - (b.teamOrder ?? 999) || a.displayName.localeCompare(b.displayName, "en-GB"));
@@ -105,23 +103,22 @@ export default function Team() {
 
   return (
     <div className="min-h-screen bg-[#101d24] text-[#f7f3eb]">
-      <Seo title="The People Behind The Media Collective — Staging" noindex />
+      <Seo title="Team — The Media Collective" description="Meet the Media Collective team, collaborators and media partners." url="/about" noindex />
       <Header />
       <ContactForm open={contactOpen} onOpenChange={setContactOpen} fallbackFocusRef={contactButton} />
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
         <PageSection aria-labelledby="team-intro" className="site-section-compact">
           <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             <div>
-              <p className="site-eyebrow mb-4 text-[#8FC7C1]">THE PEOPLE BEHIND THE COLLECTIVE</p>
+
               <h1 id="team-intro" className="font-display text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.12] tracking-tight">
-                Different perspectives.<br />Shared purpose.
+                Team
               </h1>
             </div>
             <div className="max-w-[49ch]">
               <p className="text-lg leading-relaxed text-white/80">
-                Our team brings different skills, perspectives and ideas to The Media Collective, with a shared passion for creating experiences that connect and inspire people.
+                Meet the people who produce our events, alongside our media partners and collaborators.
               </p>
-              <p className="mt-4 font-display text-base font-medium text-primary">{tagline}</p>
             </div>
           </div>
           <img
@@ -146,7 +143,7 @@ export default function Team() {
           <div className="grid gap-5 md:grid-cols-[1fr_1.4fr] lg:gap-14">
             <div>
               <p className="site-eyebrow mb-3 text-[#8FC7C1]">OUR WIDER NETWORK</p>
-              <h2 id="collaborators" className="site-heading">Better together.</h2>
+              <h2 id="collaborators" className="site-heading">Collaborators</h2>
             </div>
             <p className="max-w-[62ch] text-base leading-relaxed text-white/80 md:self-end">
               The Media Collective extends beyond our core team. We work with a wider network of industry professionals, creative thinkers and organisations who contribute their time, expertise and perspectives to help shape what we do.
@@ -168,7 +165,6 @@ export default function Team() {
             <Button asChild variant="brand"><Link to="/community">Explore our community</Link></Button>
             <Button ref={contactButton} variant="outline" onClick={() => setContactOpen(true)}>Get involved</Button>
           </div>
-          <p className="mt-6 font-display text-base font-medium text-primary">{tagline}</p>
         </PageSection>
       </main>
       <Footer hideAttendanceCTA />

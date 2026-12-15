@@ -9,13 +9,11 @@ import homepage from "../src/content/homepage.json";
 const section = homepage.sections.find(item => item.type === "whoAttends")!;
 const home = renderToStaticMarkup(<WhoAttendsSection section={section} />);
 
-test("Home retains the deliberately different numeral sizes, baseline strut and THE prefixes", () => {
-  for (const sizes of ['text-[46px] md:text-[66px]', 'text-[56px] md:text-[74px]', 'text-[66px] md:text-[88px]']) assert.ok(home.includes(sizes));
-  assert.equal((home.match(/>THE<\/span>/g) || []).length, 3);
-  assert.equal((home.match(/data-audience-numeral/g) || []).length, 3);
-  assert.match(home, /h-20 items-end/);
-  assert.match(home, /w-0 text-\[76px\] leading-none md:text-\[104px\]/);
-  assert.match(home, /-translate-y-\[0\.62em\]/);
+test("Home shows the approved company count once and links to the audience snapshot", () => {
+  assert.match(home, /In 2026/);
+  assert.equal((home.match(/more than 300 companies/g) || []).length, 1);
+  assert.match(home, /href="\/community"/);
+  assert.doesNotMatch(home, /THE [358]|Top Tech Giants|unique guests across 6 events/);
 });
 
 test("Home uses equal-width desktop columns and compact mobile label rows without oversized captions", () => {
@@ -39,10 +37,10 @@ test("Community reduces its figures, matches label typography and keeps snapshot
   for (const value of ['75', '321', '661', 'C-suite guests', 'senior leaders*', 'unique guests across 6 events']) assert.ok(snapshot.includes(value));
 });
 
-test("Partners reuses the current Community snapshot and footnote before its commercial sections", async () => {
+test("Partners links to Community without republishing the audience snapshot", async () => {
   const { default: Partners } = await import('../src/pages/Partners');
   const html = renderToStaticMarkup(<PreviewProviders route="/partners"><Partners /></PreviewProviders>);
-  const proof = html.slice(html.indexOf('id="partner-authority"'), html.indexOf('id="partner-events"'));
-  for (const text of ['75', '321', '661', 'C-suite guests', 'senior leaders*', 'unique guests across 6 events', 'Founder, Executive, President, Director, Head of Function', 'Skydance']) assert.ok(proof.includes(text), text);
-  assert.match(proof, /unique guests across 6 events/);
+  assert.match(html, /id="partner-authority"/);
+  assert.match(html, /href="\/community"[^>]*>Explore the community/);
+  assert.doesNotMatch(html, /unique guests across 6 events|senior leaders\*/);
 });

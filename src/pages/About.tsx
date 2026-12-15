@@ -10,10 +10,10 @@ import AboutPageRenderer from "@/components/sections/AboutPageRenderer";
 
 import about from "@/content/about.json";
 
-const About = () => {
+const About = ({ content = about }: { content?: typeof about } = {}) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const { hero, sections } = about;
+  const { hero, sections } = content;
 
   const openRegister = () => setIsFormOpen(true);
 

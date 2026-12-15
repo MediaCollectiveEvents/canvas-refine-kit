@@ -20,8 +20,8 @@ function heroSeo(content: { hero: { title: string; description: string } }, cano
   };
 }
 export const eventsSeo = (content = getEventContent()): SeoProps => heroSeo(content, getEventContent(),
-  "Upcoming Media & Broadcast Events — The Media Collective",
-  "Browse upcoming discussions, breakfasts, receptions and social events, plus independent partner events. Find dates, locations and attendance details.");
+  "Events — The Media Collective",
+  "Browse upcoming Media Collective and partner events, or explore recaps and details from completed gatherings.");
 export const communitySeo = (content = community): SeoProps => heroSeo(content, community,
   "Media & Technology Community — The Media Collective",
   "See who attends Media Collective events, from broadcasters and studios to streaming and technology businesses, and how invitations work.");

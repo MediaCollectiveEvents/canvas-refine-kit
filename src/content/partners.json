@@ -131,7 +131,7 @@
     {
       "id": "Partner quote",
       "type": "testimonials",
-      "hidden": false
+      "hidden": true
     },
     {
       "id": "cta",
@@ -148,7 +148,7 @@
     {
       "id": "who-youll-meet",
       "type": "organisationsRepresented",
-      "hidden": false,
+      "hidden": true,
       "eyebrow": "WHO ATTENDS",
       "heading": "People from across the industry.",
       "body": "Representatives from these organisations have attended our events. They work across broadcasting, streaming, studios, sports and media technology.",

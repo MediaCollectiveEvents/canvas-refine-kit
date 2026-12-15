@@ -2,7 +2,6 @@ import { usePublishedInsights } from "@/lib/publishedInsights";
 import { getArticles } from "@/lib/articles";
 import Seo from "@/components/shared/Seo";
 // src/pages/Blog.tsx
-import React from "react";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -12,8 +11,8 @@ import BlogPageRenderer from "@/components/sections/BlogPageRenderer";
 import blogPage from "@/content/blogPage.json";
 
 
-const Blog: React.FC = () => {
-  const { hero, sections } = blogPage;
+const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
+  const { hero, sections } = content;
   const posts = [...usePublishedInsights().articles, ...getArticles()];
 
   return (

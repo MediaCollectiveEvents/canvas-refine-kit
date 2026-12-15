@@ -1,4 +1,4 @@
-import { AUDIENCE_SNAPSHOT_ID, parseAudienceSnapshot } from "@/lib/audienceSnapshot";
+import { isEventHubStaging } from "@/lib/event-hub-backend";
 import communityContent from "@/content/community.json";
 import ContextualText from "@/components/shared/ContextualText";
 import { COMMUNITY_CONTEXT_LINKS } from "@/lib/contextualLinks";
@@ -9,7 +9,6 @@ import { contentImage } from "@/lib/contentImages";
 import { useReducedMotion } from "framer-motion";
 import React, { useState } from "react";
 import OurEventsSection from "./OurEventsSection";
-import AuthorityStrip from "./AuthorityStrip";
 import TestimonialsSection from "./TestimonialsSection";
 import homepageContent from "@/content/homepage.json";
 
@@ -40,8 +39,7 @@ const currentSponsors = getOrganisations().filter(organisation =>
   !organisation.partnershipTypes?.includes("media-partner") &&
   !excludedFromPartners.has((organisation.id || organisation.name || "").trim().toLowerCase())
 );
-const audienceSnapshot = communityContent.sections.find(section => section.id === AUDIENCE_SNAPSHOT_ID);
-const audienceMetrics = parseAudienceSnapshot(audienceSnapshot?.heading).stats;
+
 
 // Keep each complete source logo inside its padded tile; transforms can clip wordmarks.
 
@@ -60,8 +58,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
   const [logosPaused, setLogosPaused] = useState(false);
   if (!Array.isArray(sections)) return null;
   const visible = sections.filter(section => !section.hidden);
-  const proof = (section: BaseSection) => ["authorityStrip", "organisationsRepresented"].includes(section.type);
-  const visibleSections = [...visible.filter(proof), ...visible.filter(section => !proof(section))];
+  const visibleSections = [...visible.filter(section => section.type === "partnersTiers"), ...visible.filter(section => section.type !== "partnersTiers")];
   return (
     <>
       {visibleSections.map(section => {
@@ -71,7 +68,10 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
               <TestimonialsSection section={homepageContent.sections.find(item => item.type === "testimonials")} />
             </div>;
           case "authorityStrip":
-            return <AuthorityStrip key={section.id ?? section.type} section={{ ...section, eyebrow: audienceSnapshot?.eyebrow, footnote: audienceSnapshot?.body, metrics: audienceMetrics }} />;
+            return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10">
+              <JourneyHeading title="The audience" description="See who takes part in our events and the organisations guests represent." className="mb-4" />
+              <a href="/community" className="site-secondary-action min-h-11">Explore the community</a>
+            </PageSection>;
           case "partnerProcess":
             return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10 bg-background">
               <JourneyHeading step={section.eyebrow} title={section.heading} />
@@ -159,10 +159,10 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
             return (
               <ClosingCTA key={section.id ?? section.type} id="partner-conversation" eyebrow={section.eyebrow} heading={section.heading}
                 action={
-                  typeof window !== "undefined" && window.location.hostname === "staging.mediacollective.events"
+                  isEventHubStaging || import.meta.env.DEV
                     ? <div className="flex flex-wrap gap-3">
                         {section.cta && <Button variant="brand" size="lg" asChild><a href={section.cta.url}>{section.cta.label}</a></Button>}
-                        <Button variant="outline" size="lg" onClick={onRegister}>Send a partnership enquiry</Button>
+                        <Button variant="outline" size="lg" onClick={onRegister}>Register partnership interest</Button>
                       </div>
                     : section.cta && <Button variant="brand" size="lg" asChild><a href={section.cta.url}>{section.cta.label}</a></Button>
                 } />

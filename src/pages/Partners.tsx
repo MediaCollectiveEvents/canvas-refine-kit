@@ -1,3 +1,4 @@
+import { isEventHubStaging } from "@/lib/event-hub-backend";
 import { partnersSeo } from "@/lib/pageSeo";
 import Seo from "@/components/shared/Seo";
 // src/pages/Partners.tsx
@@ -11,16 +12,16 @@ import PartnersPageRenderer from "@/components/sections/PartnersPageRenderer";
 
 import partnersContent from "@/content/partners.json";
 
-const Partners = () => {
+const Partners = ({ content = partnersContent }: { content?: typeof partnersContent } = {}) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const { hero, sections } = partnersContent;
+  const { hero, sections } = content;
 
   const openRegister = () => setIsFormOpen(true);
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo {...partnersSeo()} />
+      <Seo {...partnersSeo(content)} />
       <Header />
 
       <EventRegistrationForm open={isFormOpen} onOpenChange={setIsFormOpen} />
@@ -37,7 +38,7 @@ const Partners = () => {
           primaryCtaText={hero?.primaryCta?.label ?? hero?.cta?.label}
           primaryCtaHref={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? undefined : (hero?.primaryCta ?? hero?.cta)?.url}
           onPrimaryClick={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? openRegister : undefined}
-          secondaryCtaText={window.location.hostname === "staging.mediacollective.events" ? "Send a partnership enquiry" : undefined}
+          secondaryCtaText={(isEventHubStaging || import.meta.env.DEV) ? "Register partnership interest" : undefined}
           onSecondaryClick={openRegister}
           image={hero?.image}
         />

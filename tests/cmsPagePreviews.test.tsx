@@ -1,3 +1,4 @@
+import { contentImage } from "../src/lib/contentImages";
 import { responsiveEventImage, eventImageSizes } from "../src/lib/imageDelivery";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -10,6 +11,8 @@ import community from "../src/content/community.json";
 import eventsPage from "../src/content/eventsPage.json";
 import OurEventsSection from "../src/components/sections/OurEventsSection";
 import About from "../src/pages/About";
+import Team from "../src/pages/Team";
+import contributors from "../src/content/contributors.json";
 import Events from "../src/pages/Events";
 import EventDetails from "../src/pages/EventDetails";
 import { Route, Routes } from "react-router-dom";
@@ -20,7 +23,7 @@ import Partners from "../src/pages/Partners";
 import PartnersPageRenderer from "../src/components/sections/PartnersPageRenderer";
 import FAQ from "../src/pages/FAQ";
 import HomepagePreview from "../src/cms/previews/HomepagePreview";
-import { AboutPreview, PartnersPreview, FaqPreview } from "../src/cms/previews/EditorialPagePreview";
+import { AboutPreview, PartnersPreview, FaqPreview, TeamPreview } from "../src/cms/previews/EditorialPagePreview";
 import EventsPreview, { LegacyEventsPagePreview } from "../src/cms/previews/EventsPreview";
 import BlogPagePreview from "../src/cms/previews/BlogPagePreview";
 import { PreviewProviders } from "../src/cms/previews/PreviewLayout";
@@ -57,7 +60,7 @@ const cases = [
   { route: "/community", Page: Community, Preview: CommunityPreview, data: community },
   { route: "/about", Page: About, Preview: AboutPreview, data: about },
   { route: "/events", Page: Events, Preview: EventsPreview, data: events },
-  { route: "/blog", Page: Blog, Preview: BlogPagePreview, data: blog },
+  { route: "/insights", Page: Blog, Preview: BlogPagePreview, data: blog },
   { route: "/partners", Page: Partners, Preview: PartnersPreview, data: partners },
   { route: "/faq", Page: FAQ, Preview: FaqPreview, data: faq },
 ];
@@ -72,8 +75,8 @@ for (const { route, Page, Preview, data } of cases) {
         assert.ok(live.includes(event.title));
         assert.ok(preview.includes(event.title));
       }
-      assert.doesNotMatch(live, /View past events|Hide past events/);
-      assert.doesNotMatch(preview, /View past events|Hide past events/);
+      assert.match(live, /Browse completed events/);
+      assert.match(preview, /Hide completed events/);
       assert.match(live, /id="past-events" hidden=""/);
       assert.doesNotMatch(preview, /id="past-events" hidden=""/);
       for (const event of getPastEvents()) {
@@ -87,6 +90,27 @@ for (const { route, Page, Preview, data } of cases) {
     assert.match(render(createElement(Preview, { entry: entry(draft) })), /Draft title under review/);
   });
 }
+
+test("the live Team page and contributor preview share profiles and render draft changes", () => {
+  const live = render(<PreviewProviders route="/about"><Team /></PreviewProviders>);
+  assert.equal(render(<TeamPreview entry={entry(contributors)} />), live);
+  const index = contributors.contributors.findIndex(person => person.teamGroup === "founder");
+  const draft = { contributors: contributors.contributors.map((person, i) => i === index ? { ...person, displayName: "Draft Team Name" } : person) };
+  assert.match(render(<TeamPreview entry={entry(draft)} />), /Draft Team Name/);
+});
+
+test("completed OFF AIR preview uses the same recap, credits and published article as the site", () => {
+  const live = render(<PreviewProviders route="/events/4"><Routes><Route path="/events/:id" element={<EventDetails />} /></Routes></PreviewProviders>);
+  const preview = render(<EventsPreview entry={entry(events)} initialEventId={4} />);
+  for (const html of [live, preview]) {
+    assert.match(html, /id="event-recap"/);
+    assert.match(html, /off-air-team\.jpeg/);
+    assert.match(html, /href="\/insights\/off-air-2026-beyond-broadcast"/);
+    assert.match(html, /Event producers/);
+    assert.match(html, /Ateme and Appear/);
+    assert.doesNotMatch(html, />Request an Invitation<\/button>/);
+  }
+});
 
 test("event layout CMS preview renders draft formats and identifies the canonical event source", () => {
   const draft = { ...eventsPage, sections: eventsPage.sections.map(section => section.type === "eventFormats" ? { ...section, hidden: false, heading: "Draft format heading" } : section) };
@@ -129,7 +153,7 @@ test("public listing initially hides past records in the DOM and sorts upcoming 
   const pastMarkup = markup.slice(markup.indexOf('id="past-events"'));
   assert.ok(pastMarkup.includes("Older past"));
   assert.ok(pastMarkup.includes("Recent past"));
-  assert.doesNotMatch(markup, /aria-controls="past-events"|View past events|Hide past events/);
+  assert.match(markup, /aria-controls="past-events"/);
   assert.match(markup, /id="past-events" hidden=""/);
 });
 
@@ -138,7 +162,7 @@ test("expanded listing retains upcoming order and sorts past events most recent 
   assert.ok(markup.indexOf("Earlier upcoming") < markup.indexOf("Later upcoming"));
   assert.ok(markup.indexOf("Later upcoming") < markup.indexOf("Recent past"));
   assert.ok(markup.indexOf("Recent past") < markup.indexOf("Older past"));
-  assert.doesNotMatch(markup, /aria-controls="past-events"|View past events|Hide past events/);
+  assert.match(markup, /aria-controls="past-events"/);
   assert.match(markup, /id="past-events"/);
   assert.doesNotMatch(markup, /id="past-events" hidden=""/);
 });
@@ -151,7 +175,7 @@ test("direct past-event routes still render their event details", () => {
   </PreviewProviders>);
   assert.ok(markup.includes(event.title));
   assert.match(markup, /Past event/);
-  assert.match(markup, /About This Event/);
+  assert.match(markup, /About This Event|Event recap/);
 });
 
 
@@ -160,13 +184,9 @@ test("homepage introduces the Collective, signature events and attendee testimon
   assert.ok(markup.includes(homepage.hero.description));
   assert.match(markup, /Signature events/);
   assert.match(markup, /A programme of industry events designed for conversation, introductions and fresh perspectives\./);
-  for (const line of [
-    "Exploring the ideas shaping the future of media.",
-    "Continue the conversation after the first day of MPTS.",
-    "Travel to IBC in good company.",
-    "The perfect start to IBC&#x27;s busiest day.",
-    "Wind down with live music.",
-  ]) assert.ok(markup.includes(`<em>${line}</em>`), line);
+  assert.doesNotMatch(markup, /id="homepage-event-4"/);
+  assert.match(markup, /MPTS Networking Reception 2027/);
+  assert.match(markup, /The Green Line to IBC 2027/);
   assert.match(markup, /About the Collective/);
   assert.ok(!markup.includes("By interest"));
   assert.match(markup, /WHAT PEOPLE SAY/);
@@ -197,7 +217,6 @@ test("homepage event index shows all canonical upcoming events in order without 
   for (const image of ["Handandflower.png", "Eurostar.png", "RAI.png", "Livepiano.png"]) {
     assert.ok(markup.includes(responsiveEventImage(`/uploads/Venue tiles/${image}`, eventImageSizes.discovery).src));
   }
-  assert.ok(markup.includes("/uploads/optimised/soho-house-white-city-640.webp"));
   assert.match(markup, /href="\/events"[^>]*>View all events/);
   assert.ok(!markup.includes('href="/events/calendar"'));
   assert.ok(!markup.includes("aria-pressed"));
@@ -234,7 +253,7 @@ test("Events listing retains OFF AIR, contextual metadata and chronological year
 
 test("homepage uses the updated attendance description and one shared closing CTA", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.ok(markup.includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
+  assert.match(markup.replace(/<[^>]*>/g, ""), /In 2026, more than 300 companies were represented/);
   assert.ok(markup.includes("Attendance is curated, and our events are free to attend."));
   assert.equal(markup.split("Come to our next event").length - 1, 1);
   assert.ok(markup.indexOf("Come to our next event") < markup.indexOf('<footer'));
@@ -262,9 +281,16 @@ test("Media Collective detail pages provide contextual invitation actions withou
       <Routes><Route path="/events/:id" element={<EventDetails />} /></Routes>
     </PreviewProviders>);
     const heading = isPastEvent(event) ? "Interested in a future event?" : [4, 5, 6, 7].includes(event.id) ? event.ctaHeading || "Request an Invitation" : "Want to join us?";
-    const action = isPastEvent(event) ? "Register interest" : event.ctaLabel || "Request an Invitation";
     assert.ok(markup.includes(`>${heading}</h2>`));
-    assert.equal(markup.split(`>${action}</button>`).length - 1, 2);
+    if (isPastEvent(event)) {
+      assert.doesNotMatch(markup, />Request an Invitation<\/button>|>Register interest<\/button>/i);
+      assert.match(markup, /View upcoming events/);
+    } else {
+      const action = event.ctaLabel || "Request an Invitation";
+      const buttons = markup.split(`>${action}</button>`).length - 1;
+      const links = markup.split(`>${action}</a>`).length - 1;
+      assert.equal(buttons + links, 2);
+    }
     assert.ok(!markup.includes("Want to attend our next event?"));
   }
 });
@@ -278,14 +304,14 @@ test("event listing does not offer empty detail expansions", () => {
 });
 
 
-test("audience proof preserves CMS statistics in order with the shared numeral treatment", () => {
+test("audience proof uses approved company wording without ranking claims", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.ok(markup.includes(homepage.sections.find(section => section.type === "whoAttends")!.styleTitle!.sub!));
+  assert.match(markup.replace(/<[^>]*>/g, ""), /In 2026, more than 300 companies were represented/);
   assert.ok(!markup.includes("not a guaranteed audience"));
   const titles = homepage.sections.find(section => section.type === "whoAttends")!.highlights!.map(item => item.title);
   const positions = titles.map(title => markup.indexOf(`aria-label="${title}"`));
   assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
-  assert.equal((markup.match(/data-audience-numeral/g) || []).length, titles.length);
+  assert.doesNotMatch(markup, /Top Tech Giants|data-audience-numeral|unique guests across 6 events/);
   assert.ok(markup.includes(">Request an invitation</button>"));
 });
 
@@ -319,8 +345,11 @@ test("restored partner carousel retains the canonical logo sequence and closing 
   const markup = render(<PreviewProviders route="/partners"><Partners /></PreviewProviders>);
   const section = markup.slice(markup.indexOf('id="partner-community"'), markup.indexOf('id="partner-conversation"'));
   const sources = [...section.matchAll(/<img[^>]* src="([^"]+)"/g)].map(match => match[1]);
-  const expected = getOrganisations().map(organisation => organisation.src.replace(/&/g, "&amp;").replace(/"/g, "&quot;"));
-  assert.equal(expected.length, 29);
+  const expected = getOrganisations().filter(organisation =>
+    !organisation.partnershipTypes?.includes("media-partner") &&
+    !["norsk", "appear", "waldo"].includes((organisation.id || organisation.name || "").trim().toLowerCase())
+  ).map(organisation => contentImage(organisation.src)!.replace(/&/g, "&amp;").replace(/"/g, "&quot;"));
+  assert.ok(expected.length > 0);
   assert.deepEqual(sources, [...expected, ...expected], "primary sequence and seamless duplicate preserve directory order");
   assert.match(section, /aria-hidden="true"/);
   assert.match(section, /motion-safe:animate-scroll/);

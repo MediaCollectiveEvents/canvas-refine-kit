@@ -33,9 +33,9 @@ export function resolveHref(item: RawNavItem): string {
     events: "/events",
     partners: "/partners",
     community: "/community",
-    blog: "/blog",
+    blog: "/insights",
     faq: "/faq",
-    sponsors: "/sponsors",
+    sponsors: "/partners",
   };
 
   return map[item.type ?? "home"] ?? "/";
@@ -45,10 +45,9 @@ export function resolveHref(item: RawNavItem): string {
 
 const fallbackNavItems = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
   { label: "Events", href: "/events" },
   { label: "Partners", href: "/partners" },
-  { label: "Blog", href: "/blog" },
+  { label: "Insights", href: "/insights" },
   { label: "FAQ", href: "/faq" },
 ];
 
@@ -70,10 +69,8 @@ const Header = () => {
 
   const showTeam = import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events";
   const navItems = [
-    ...configuredNavItems.filter(item => !/^\/(?:eventhub|partner-portal)\/?$/.test(item.href)),
-    ...(showTeam && !configuredNavItems.some(item => /^\/about\/?$/.test(item.href))
-      ? [{ label: "Team", href: "/about" }]
-      : []),
+    ...configuredNavItems.filter(item => !/^\/(?:eventhub|partner-portal|about)\/?$/.test(item.href)),
+    ...(showTeam ? [{ label: "Team", href: "/about" }] : []),
     { label: "Event Hub", href: "/eventhub/" },
   ];
 
