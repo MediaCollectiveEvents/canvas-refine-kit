@@ -109,4 +109,24 @@ begin
    execute revised;
  end if;
 end $patch$;
+
+-- Rehearsal had no authenticated execute grant for this guarded routine.
+-- Leave ordinary accounts denied and enable only the exclusive fixture partner.
+do $phase$
+declare definition text; revised text;
+begin
+ definition:=pg_get_functiondef('public.portal_sponsor_state(text,uuid)'::regprocedure);
+ if position('is_phase1_fixture_partner' in definition)=0 then
+  if position('require_sponsor' in definition)=0 or has_function_privilege('authenticated','public.portal_sponsor_state(text,uuid)','execute') then
+   raise exception 'Unexpected sponsor state permissions';
+  end if;
+  revised:=regexp_replace(definition,E'\\nbegin\\n',E'\\nbegin\\n'||$check$ if auth.role()='authenticated' and not portal_private.is_phase1_fixture_partner() then
+  raise exception using errcode='42501',message='sponsor_access_required';
+ end if;
+$check$);
+  if revised=definition then raise exception 'Unexpected sponsor state definition'; end if;
+  execute revised;
+ end if;
+end $phase$;
+grant execute on function public.portal_sponsor_state(text,uuid) to authenticated;
 commit;

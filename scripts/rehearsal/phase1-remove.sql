@@ -20,7 +20,6 @@ delete from portal_private.meeting_guest_refs where id in ('4c000000-0000-4000-8
 delete from portal_private.event_access where sponsor_id='4c000000-0000-4000-8000-000000000001' and event_id='off-air';
 delete from portal_private.memberships where sponsor_id='4c000000-0000-4000-8000-000000000001'
   and user_id=(select id from auth.users where email='mc-phase1-partner@example.invalid');
-delete from portal_private.terms_acceptance where terms_version='off-air-2026-11-16-v2'
-  and user_id=(select id from auth.users where email='mc-phase1-partner@example.invalid');
+-- Keep the immutable fictional terms record with the dedicated account.
 delete from portal_private.sponsors where id='4c000000-0000-4000-8000-000000000001';
 commit;
