@@ -154,6 +154,34 @@ function evidenceValue(value?:string|null) {
   return value&&value.toLowerCase()!=='unknown'?value:'Unavailable';
 }
 
+type EmployerObservation={company:string|null|undefined;date:string;source:string};
+
+function latestRecordedEmployer(person:NativeGuest,rows:AttendanceRow[]){
+ const usable=(row:EmployerObservation)=>!!row.company?.trim()&&!['unknown','unavailable','n/a','-'].includes(row.company.trim().toLowerCase());
+ const snapshot=person.employment.filter(row=>row.kind==='linkedin_employment').map(row=>({
+   company:row.employer,date:row.observed_on??'',source:'LinkedIn employment snapshot'
+ })).filter(usable);
+ const eventEvidence=[
+   ...person.employment.filter(row=>row.kind==='historical_participation').map(row=>({
+     company:row.employer,date:row.observed_on||row.event_year||'',source:row.event||'Historical participation evidence'
+   })),
+   ...rows.map(row=>({
+     company:row.company,date:row.event_date||row.event_year||'',source:eventLabel(row)
+   })),
+ ].filter(usable);
+ const candidates=snapshot.length?snapshot:eventEvidence;
+ // A year-only observation does not establish which company was recorded
+ // later within that year. Keep competing observations visible rather than
+ // assigning a precise date or silently choosing an employer.
+ const latestYear=candidates.map(row=>row.date.slice(0,4)).sort().reverse()[0]??'';
+ const latestYearRows=candidates.filter(row=>row.date.slice(0,4)===latestYear);
+ const latestDate=latestYearRows.map(row=>row.date).sort().reverse()[0]??'';
+ const latest=latestYearRows.filter(row=>row.date===latestDate||row.date.length===4);
+ const employers=[...new Set(latest.map(row=>row.company!.trim()))];
+ const employerSource=latest.length?[...new Set(latest.map(row=>row.source+(row.date&&!row.source.includes(row.date)?' · '+row.date:'')))].join(' / '):'';
+ return {employers,employerSource};
+}
+
 function GuestDirectory({directory,data,attendance,ambiguous}:{directory:GuestDirectoryResponse;data?:AudienceResponse;attendance:AttendanceRow[];ambiguous:Set<string>}){
  const [query,setQuery]=useState('');
  const [limit,setLimit]=useState(50);
@@ -172,11 +200,10 @@ function GuestDirectory({directory,data,attendance,ambiguous}:{directory:GuestDi
    rows.push(row);recruitment.set(row.person_id,rows);
   }
   return directory.people.map(person=>{
-   const activities=profileParticipation(person,participation.get(person.id)??[]);
-   const current=person.employment.filter(row=>row.kind==='linkedin_employment');
-   const latest=current[0]?.observed_on;
-   const employers=[...new Set(current.filter(row=>row.observed_on===latest).flatMap(row=>row.employer?[row.employer]:[]))];
-   return {...person,displayName:person.names.join(' / ')||'Name unavailable',activities,employers,recruitment:recruitment.get(person.id)??[]};
+   const reportRows=participation.get(person.id)??[];
+   const activities=profileParticipation(person,reportRows);
+   const {employers,employerSource}=latestRecordedEmployer(person,reportRows);
+   return {...person,displayName:person.names.join(' / ')||'Name unavailable',activities,employers,employerSource,recruitment:recruitment.get(person.id)??[]};
   }).sort((a,b)=>a.displayName.localeCompare(b.displayName)||a.id.localeCompare(b.id));
  },[attendance,data?.recruitment,directory,ambiguous]);
  const search=query.toLowerCase().trim();
@@ -208,7 +235,8 @@ function GuestDirectory({directory,data,attendance,ambiguous}:{directory:GuestDi
    <p className="mt-2 text-sm text-white/65">Native person ID <span className="break-all">{chosen.id}</span></p>
    <h4 className="mt-6 font-semibold">Current and historical employment</h4>
    <p className="mt-2 text-sm"><strong>Latest recorded employer</strong> {chosen.employers.join(' / ')||'Unavailable'}</p>
-   <p className="mt-1 text-sm text-white/60">Current employment reflects the latest available LinkedIn snapshot. Historical roles reflect the dated source observation.</p>
+   {chosen.employerSource&&<p className="mt-1 text-sm text-white/65">Source: {chosen.employerSource}</p>}
+   <p className="mt-1 text-sm text-white/60">LinkedIn employment snapshots take priority where an employer is recorded. Otherwise the latest available verified event or historical company evidence is shown; it does not establish current employment.</p>
    {chosen.employment.length?<div className="mt-2 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Evidence','Employer and role','Observed','Source'].map(label=><th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead><tbody>{chosen.employment.map(row=><tr key={JSON.stringify([row.source_version,row.kind,row.ordinal])} className="border-t border-white/10"><td className="p-3">{row.kind==='linkedin_employment'?'Employment snapshot':row.event||'Historical observation'}</td><td className="p-3">{evidenceValue(row.employer)}<br/>{evidenceValue(row.title)}</td><td className="p-3">{row.observed_on||row.event_year||'Unavailable'}</td><td className="p-3">{[row.source,row.source_version,row.source_row&&'row '+row.source_row].filter(Boolean).join(' · ')}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-sm text-white/65">No linked employment observations.</p>}
    <h4 className="mt-6 font-semibold">Recorded organisation relationships</h4>
    {chosen.organisations.length?<ul className="mt-2 space-y-2 text-sm">{chosen.organisations.map(row=><li key={JSON.stringify([row.id,row.relationship])}>{row.name} · {row.relationship}<br/><span className="break-all text-white/65">Native commercial account ID {row.id}</span></li>)}</ul>:<p className="mt-2 text-sm text-white/65">No linked organisations in the native commercial register.</p>}
@@ -221,7 +249,7 @@ function GuestDirectory({directory,data,attendance,ambiguous}:{directory:GuestDi
    <h4 className="mt-6 font-semibold">Verified CRM mappings</h4>
    {chosen.crm_mappings.length?<ul className="mt-2 space-y-2 text-sm">{chosen.crm_mappings.map((row,index)=><li key={index}><strong>HubSpot contact {row.contact_id}</strong> · portal {row.portal_id}<br/><span className="text-white/65">{row.event_name||row.event_id} · {row.source_kind} row {row.source_row} · verified {row.verified_at.slice(0,10)}<br/>Report ID {row.report_id}</span></li>)}</ul>:<p className="mt-2 text-sm text-white/65">No verified CRM mappings recorded.</p>}
   </section>}
-  <div className="overflow-x-auto rounded-xl border border-white/15"><table className="w-full text-left text-sm"><thead><tr>{['Person','Latest recorded employer','Participation records','Recruitment records'].map(label=><th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead><tbody>{matches.slice(0,limit).map(person=><tr key={person.id} className="border-t border-white/10"><td className="p-3"><button type="button" className="min-h-11 text-left text-primary underline" aria-expanded={selectedId===person.id} onClick={()=>setSelectedId(previous=>previous===person.id?null:person.id)}>{person.displayName}</button></td><td className="p-3">{person.employers.join(' / ')||'Unavailable'}</td><td className="p-3">{data||person.activities.length?person.activities.length:'Unavailable'}</td><td className="p-3">{data?person.recruitment.length:'Unavailable'}</td></tr>)}</tbody></table>
+  <div className="overflow-x-auto rounded-xl border border-white/15"><table className="w-full text-left text-sm"><thead><tr>{['Person','Latest recorded employer','Participation records','Recruitment records'].map(label=><th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead><tbody>{matches.slice(0,limit).map(person=><tr key={person.id} className="border-t border-white/10"><td className="p-3"><button type="button" className="min-h-11 text-left text-primary underline" aria-expanded={selectedId===person.id} onClick={()=>setSelectedId(previous=>previous===person.id?null:person.id)}>{person.displayName}</button></td><td className="p-3">{person.employers.join(' / ')||'Unavailable'}{person.employerSource&&<p className="mt-1 text-xs text-white/65">{person.employerSource}</p>}</td><td className="p-3">{data||person.activities.length?person.activities.length:'Unavailable'}</td><td className="p-3">{data?person.recruitment.length:'Unavailable'}</td></tr>)}</tbody></table>
    {!matches.length&&<p className="p-4 text-sm text-white/65">No matching people in the native register.</p>}
    {matches.length>limit&&<Button variant="outline" className="m-3" onClick={()=>setLimit(value=>value+50)}>Show 50 more</Button>}
   </div>
