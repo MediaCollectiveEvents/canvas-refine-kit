@@ -120,7 +120,7 @@ export default function EventPageTemplate({ event, onRequest, context, participa
     </section>}
     {editorial ? party ? <DecompressionEditorial event={event} /> : mpts ? <MptsEditorial event={event} /> : breakfast ? <BreakfastEditorial event={event} /> : <OffAirEditorial event={event} completed={offAirRecap} /> : <>
     <CopySection title="About This Event"><Narrative text={event.description || event.summary || "Event details will be announced."} /></CopySection>
-    {event.whoAttends && <CopySection title="Who Attends"><Narrative text={event.whoAttends} /></CopySection>}
+    {event.whoAttends && <CopySection title={past ? "Who Attended" : "Who Attends"}><Narrative text={event.whoAttends} /></CopySection>}
     {!!event.whyAttend?.length && <CopySection title={past ? "Event focus" : "Why Attend"}><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map((item, i) => <li key={i}>{item}</li>)}</ul></CopySection>}
     {(!!event.whatToExpect?.length || event.details) && <CopySection title={past ? "Event format" : "What To Expect"}>
       {event.whatToExpect?.length ? <ul className="list-disc space-y-2 pl-5">{event.whatToExpect.map((item, i) => <li key={i}>{item}</li>)}</ul> : <Narrative text={event.details!} />}
