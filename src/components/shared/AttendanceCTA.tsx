@@ -15,7 +15,7 @@ export default function AttendanceCTA({ calendarContext = false }: { calendarCon
       <EventRegistrationForm attendanceOnly event={nextEvent} preselectedEvent={nextEvent ? undefined : "all-events"} open={open} onOpenChange={setOpen} />
       <ClosingCTA
         heading={isHomepage ? "Come to our next event" : nextEvent ? calendarContext ? "Want to attend a Media Collective event?" : "Want to attend our next event?" : "Interested in a future event?"}
-        support={<p>{isHomepage ? "Attendance is curated, and our events are free to attend." : "Request an invitation to a Media Collective event. Attendance is subject to event curation; our events are free to attend."}</p>}
+        support={<p>{isHomepage ? "Attendance is curated. Check the individual event page for attendance arrangements." : "Request an invitation to a Media Collective event. Attendance is curated; arrangements vary by event."}</p>}
         action={<Button variant="brand" size="lg" onClick={() => setOpen(true)}>Request an invitation</Button>}
       />
     </>
