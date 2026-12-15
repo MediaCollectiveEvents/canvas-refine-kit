@@ -112,7 +112,7 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
             <div>
 
               <h1 id="team-intro" className="font-display text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.12] tracking-tight">
-                Team
+                Different perspectives. Shared purpose.
               </h1>
             </div>
             <div className="max-w-[49ch]">
