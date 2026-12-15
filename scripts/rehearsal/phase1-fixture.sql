@@ -7,7 +7,7 @@ declare
   enriched_id constant uuid:='4c000000-0000-4000-8000-000000000002';
   raw_id constant uuid:='4c000000-0000-4000-8000-000000000003';
   partner uuid;
-  owner_id uuid;
+  fixture_owner uuid;
   enriched jsonb;
   raw jsonb;
   speaker jsonb:=jsonb_build_object(
@@ -18,7 +18,7 @@ declare
 begin
   if to_regprocedure('portal_private.is_phase1_fixture_partner()') is null
     or to_regprocedure('public.portal_owner_offair_final_report()') is not null
-    or not exists (select 1 from portal_private.report_versions where id='abe88d22-3b27-45c6-a934-76327381edf8'
+    or not exists (select 1 from portal_private.report_versions where id='da484d20-bba1-4d76-9d1f-692bffb7d8f8'
       and jsonb_array_length(records)=154 and records->0 ? 'First name') then
     raise exception 'Expected the isolated Rehearsal archive and Phase 1 release';
   end if;
@@ -35,8 +35,8 @@ begin
     or exists (select from portal_private.memberships where sponsor_id=fixture_sponsor and user_id<>partner) then
     raise exception 'The fixture requires an exclusive non-owner account';
   end if;
-  select user_id into owner_id from portal_private.owners where active order by created_at,user_id limit 1;
-  if owner_id is null then raise exception 'No Rehearsal owner is configured'; end if;
+  select user_id into fixture_owner from portal_private.owners where active order by created_at,user_id limit 1;
+  if fixture_owner is null then raise exception 'No Rehearsal owner is configured'; end if;
 
   insert into portal_private.sponsors(id,name) values(fixture_sponsor,'Phase 1 Rehearsal Partner')
     on conflict(id) do nothing;
@@ -68,7 +68,7 @@ begin
     into enriched,raw from source;
   insert into portal_private.report_versions(id,event_id,source_kind,label,report_date,records,sha256,created_by)
     select v.id,'off-air',v.kind,'Phase 1 Rehearsal fixture · '||v.kind,date '2026-11-24',
-      v.records,encode(sha256(convert_to(v.records::text,'UTF8')),'hex'),owner_id
+      v.records,encode(sha256(convert_to(v.records::text,'UTF8')),'hex'),fixture_owner
     from (values (enriched_id,'enriched',enriched),(raw_id,'eventbrite_raw',raw)) v(id,kind,records)
     on conflict(id) do nothing;
   insert into portal_private.report_current(event_id,source_kind,version_id)
@@ -90,7 +90,7 @@ begin
       values ('eb:mc-phase1-'||n),('email:mc-phase1-'||n||'@example.invalid')
     ) alias(identity) on conflict(event_id,identity) do nothing;
   insert into portal_private.offair_owner_attendance(guest_ref,event_id,status,updated_by)
-    select ('4c000000-0000-4000-8000-00000000001'||n)::uuid,'off-air',status,owner_id
+    select ('4c000000-0000-4000-8000-00000000001'||n)::uuid,'off-air',status,fixture_owner
     from (values (1,'attended'),(2,'no_show'),(3,'unable_to_attend')) v(n,status)
     on conflict(guest_ref) do nothing;
 
@@ -101,7 +101,7 @@ begin
   -- Upload the actual objects first. Re-run to publish their metadata.
   insert into portal_private.gallery_images(id,event_id,path,filename,caption,content_type,size_bytes,uploaded_by,published,kind)
     select v.id,'off-air',o.name,'rehearsal-'||v.kind||'.png','Synthetic Rehearsal '||v.kind,
-      'image/png',(o.metadata->>'size')::bigint,owner_id,true,v.kind
+      'image/png',(o.metadata->>'size')::bigint,fixture_owner,true,v.kind
     from (values ('4c000000-0000-4000-8000-000000000005'::uuid,'gallery'),
                  ('4c000000-0000-4000-8000-000000000006'::uuid,'marketing')) v(id,kind)
     join storage.objects o on o.bucket_id='event-gallery-private' and o.name='off-air/gallery/'||v.id||'.png'

@@ -4,7 +4,7 @@ do $guard$
 begin
  if to_regclass('portal_private.control_centre_tasks') is null
    or to_regprocedure('public.portal_owner_offair_final_report()') is not null
-   or not exists (select 1 from portal_private.report_versions where id='abe88d22-3b27-45c6-a934-76327381edf8'
+   or not exists (select 1 from portal_private.report_versions where id='da484d20-bba1-4d76-9d1f-692bffb7d8f8'
      and event_id='off-air' and jsonb_array_length(records)=154 and records->0 ? 'First name') then
    raise exception 'Expected the isolated Rehearsal archive and Control Centre';
  end if;
