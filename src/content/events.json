@@ -168,7 +168,7 @@
         "networking-social",
         "knowledge-discussion"
       ],
-      "summary": "Media leaders reviewed the shifts that shaped broadcast, streaming and media technology in 2026.",
+      "summary": "103 guests attended OFF AIR to review the shifts that shaped broadcast, streaming and media technology in 2026.",
       "conferenceAlignment": [],
       "partners": [
         {
@@ -187,7 +187,7 @@
       "capacity_number": 120,
       "date": "2026-11-24",
       "venue": "White City House",
-      "capacity_label": "Capacity",
+      "capacity_label": "Places",
       "formatTags": [
         "networking",
         "industry-forum",
@@ -206,7 +206,7 @@
       "id": 4,
       "image": "/uploads/off-air.png",
       "whoAttends": "Guests came from broadcasting, streaming, media technology, content and production, advertising, and video platforms.",
-      "description": "OFF AIR brought together media leaders at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
+      "description": "OFF AIR brought together 103 guests at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
       "seoDescription": "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026.",
       "subtitle": "The 2026 forum on broadcast, streaming and media technology.",
       "attendanceStatement": "Attendance by invitation",
@@ -237,6 +237,8 @@
         { "title": "Faultline Futures", "time": "15:50–16:30", "moderatorId": "tommy-flanagan", "speakerIds": ["dom-robinson", "ian-wagdin", "caroline-baines"] }
       ],
       "sponsorIds": [
+        "ateme",
+        "appear",
         "norsk",
         "waldo"
       ]
