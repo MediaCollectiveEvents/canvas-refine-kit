@@ -200,6 +200,14 @@ export class FrankfurtOwnerClient {
   async addMptsRegistrant(guest:Guest){
     await this.call('/rest/v1/rpc/portal_mpts_add_registrant',{p_guest:guest});
   }
+  async nominateMptsGuest(sponsor:string,linkedin:string):Promise<{received:boolean}>{
+    if(!isEventHubRehearsalReady)throw Error('Recruitment is not available.');
+    return await this.call('/rest/v1/rpc/portal_mpts_recruitment_nominate',{p_sponsor:sponsor,p_linkedin_url:linkedin}) as unknown as {received:boolean};
+  }
+  async mptsRecruitmentNominations():Promise<{report_available:boolean;nominations:{id:string;linkedin_url:string;submitted_at:string;sponsor:string;current_report_url_match:boolean|null;nominating_teams:number}[]}>{
+    if(!isEventHubRehearsalReady)throw Error('Recruitment is not available.');
+    return await this.call('/rest/v1/rpc/portal_owner_mpts_recruitment_nominations') as unknown as {report_available:boolean;nominations:{id:string;linkedin_url:string;submitted_at:string;sponsor:string;current_report_url_match:boolean|null;nominating_teams:number}[]};
+  }
   async mptsReport<T>(action:MptsReportAction,sponsor:string|null=null,data:object={}):Promise<T>{
     return await this.call('/rest/v1/rpc/portal_mpts_report',{p_action:action,p_sponsor:sponsor,p_data:data}) as unknown as T;
   }

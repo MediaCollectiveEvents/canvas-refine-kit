@@ -1,4 +1,6 @@
 import OwnerGenderRepresentation from './OwnerGenderRepresentation';
+import {OwnerMptsNominations} from './MptsRecruitment';
+import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import MarketingDownloads from './MarketingDownloads';
 import {GuestTable} from './SponsorReportDashboard';
 import {OwnerEventDetails,OwnerEventPreparation,OwnerPanel} from './OwnerWorkspace';
@@ -112,6 +114,7 @@ export default function MptsReportManagement({client,endsAt,onChanged,ownerWorks
      <Button variant="brand" disabled={busy||parsing||!team}>Approve MPTS access</Button>
     </form>
     {settings?.teams.filter(option=>option.approved).map(option=><div key={option.id} className="flex flex-wrap items-center justify-between gap-3"><span>{option.name}</span><Button variant="outline" disabled={busy||parsing} onClick={()=>void perform(async()=>{await client.mptsReport('revoke_team',null,{sponsor:option.id});return 'MPTS team access revoked.';})}>Revoke MPTS access</Button></div>)}
+    {isEventHubRehearsalReady&&<OwnerMptsNominations client={client}/>}
     <h3 className="font-semibold">Next-event suggestions</h3>
     {settings?.suggestions.length?<ul className="space-y-2 text-sm text-white/75">{settings.suggestions.map((entry,index)=><li key={index}>{entry.guest.firstName} {entry.guest.lastName} · {entry.team}</li>)}</ul>:<p className="text-sm text-white/65">No suggestions yet.</p>}
  </>;

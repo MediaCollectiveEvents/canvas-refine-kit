@@ -10,6 +10,7 @@ import PreEventReport from '@/components/shared/PreEventReport';
 import PartnerEmailSignIn from '@/components/shared/PartnerEmailSignIn';
 import OwnerMfaGate from '@/components/shared/OwnerMfaGate';
 import MptsReportManagement from '@/components/shared/MptsReportManagement';
+import {MptsGuestNomination} from '@/components/shared/MptsRecruitment';
 import type {GalleryAccess} from '@/components/shared/EventGallery';
 import {Button} from '@/components/ui/button';
 import {FrankfurtSponsorClient,type EventbriteReport} from '@/lib/sponsor-reports/supabase-connection';
@@ -156,6 +157,7 @@ export default function MptsReceptionReport(){
      <Button variant="brand" className="mt-5" disabled={!agreed||busy} onClick={()=>void accept()}>Continue to report</Button>
     </section>:<>
      {session.sponsor===null&&<MptsReportManagement client={client} endsAt={session.state.endsAt} onChanged={()=>setReportRefresh(value=>value+1)}/>}
+     {isEventHubRehearsalReady&&session.sponsor&&<MptsGuestNomination key={session.sponsor} client={client} sponsor={session.sponsor}/>}
      <SponsorReportDashboard key={reportRefresh} report={session.state}
       representation={isEventHubRehearsalReady?{client,eventId:'mpts-reception-2027',sponsor:session.sponsor}:undefined}
       event={{name:eventName,date:eventDate??'',venue,capacity,endsAt:session.state.endsAt,terms:mptsTerms,downloadFilename:'MPTS_Reception_2027_Registrants.csv'}}
