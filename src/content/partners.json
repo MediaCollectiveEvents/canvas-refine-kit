@@ -55,11 +55,11 @@
       "type": "partnersTiers",
       "hidden": false,
       "eyebrow": "PARTNERSHIP",
-      "body": "Partnerships are designed to create engagement before, during and after the event. Our programmes are designed to allow you to connect with our community.",
+      "body": "Connect with our community before, during and after the event. Partnership opportunities vary according to the event format.",
       "blocks": [
         {
           "title": "Before the event",
-          "description": "Branding and recognition across event communications\nInclusion in relevant event promotion\nOpportunities to help shape discussions and themes\nAssociation with the event and its audience\nRegistration reporting"
+          "description": "Branding across relevant event communications\nOpportunities to help shape discussions and themes\nAccess to registration reporting through the Partner Event Hub"
         },
         {
           "title": "During the event",
@@ -67,7 +67,7 @@
         },
         {
           "title": "After the event",
-          "description": "Inclusion in event-related content where appropriate\nContinued visibility through selected event coverage\nEvent attendance report\nOngoing association with The Media Collective community\nOngoing association with relevant Media Collective activity where appropriate"
+          "description": "Selected event coverage and editorial content\nEvent attendance reporting\nContinued association with The Media Collective community where appropriate"
         }
       ],
       "heading": "Visibility is only the start"
@@ -77,12 +77,12 @@
       "type": "partnersBenefits",
       "hidden": false,
       "eyebrow": "",
-      "heading": "Ways to take part.",
+      "heading": "Ways to take part",
       "body": "For discussion-led events, partners can contribute to the programme in a variety of ways.",
       "blocks": [
         {
           "title": "Share your vision",
-          "description": "Bring your perspective to the programme through a keynote, case study, fireside chat or thought leadership."
+          "description": "Bring your perspective to the programme through a keynote or fireside chat."
         },
         {
           "title": "Join the conversation",
