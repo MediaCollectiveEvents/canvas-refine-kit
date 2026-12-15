@@ -223,5 +223,89 @@
     "endDate": "2026-07-15",
     "city": "London",
     "country": "United Kingdom"
+  },
+  {
+    "id": "hamburg-open-2027",
+    "name": "Hamburg Open 2027",
+    "organiser": "Hamburg Open",
+    "startDate": "2027-01-20",
+    "endDate": "2027-01-21",
+    "city": "Hamburg",
+    "country": "Germany",
+    "sourceUrl": "https://www.hamburg-open.de/en/programme",
+    "status": "confirmed",
+    "category": "trade-show"
+  },
+  {
+    "id": "ott-question-time-live-2027",
+    "name": "OTT Question Time Live 2027",
+    "organiser": "VOD Professional",
+    "startDate": "2027-01-26",
+    "endDate": "2027-01-27",
+    "city": "London",
+    "country": "United Kingdom",
+    "sourceUrl": "https://www.vodprofessional.com/ottqtl-2027/",
+    "status": "confirmed",
+    "category": "industry-event"
+  },
+  {
+    "id": "connected-tv-world-summit-2027",
+    "name": "Connected TV World Summit 2027",
+    "organiser": "Adwanted Events",
+    "startDate": "2027-03-09",
+    "endDate": "2027-03-10",
+    "city": "London",
+    "country": "United Kingdom",
+    "sourceUrl": "https://www.adwantedevents.com/ctvws27",
+    "status": "confirmed",
+    "category": "industry-event"
+  },
+  {
+    "id": "dvb-world-2027",
+    "name": "DVB World 2027",
+    "organiser": "DVB",
+    "startDate": "2027-03-16",
+    "endDate": "2027-03-17",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "sourceUrl": "https://dvb.org/news/save-the-date-dvb-world-2027/",
+    "status": "confirmed",
+    "category": "industry-event"
+  },
+  {
+    "id": "streamtv-europe-2027",
+    "name": "StreamTV Europe 2027",
+    "organiser": "StreamTV Europe",
+    "startDate": "2027-04-20",
+    "endDate": "2027-04-22",
+    "city": "Estoril",
+    "country": "Portugal",
+    "sourceUrl": "https://europe.streamtvshow.com/",
+    "status": "confirmed",
+    "category": "industry-event"
+  },
+  {
+    "id": "anga-com-2027",
+    "name": "ANGA COM 2027",
+    "organiser": "ANGA COM",
+    "startDate": "2027-06-01",
+    "endDate": "2027-06-03",
+    "city": "Cologne",
+    "country": "Germany",
+    "sourceUrl": "https://angacom.de/en/press/press-releases/detail/anga-com-2026-ends-with-20000-participants-next-show-date-1-3-june-2027",
+    "status": "confirmed",
+    "category": "trade-show"
+  },
+  {
+    "id": "mipcom-2027",
+    "name": "MIPCOM Cannes 2027",
+    "organiser": "RX France",
+    "startDate": "2027-10-18",
+    "endDate": "2027-10-21",
+    "city": "Cannes",
+    "country": "France",
+    "sourceUrl": "https://www.mipcom.com/en-gb/practical-information/faq.html",
+    "status": "confirmed",
+    "category": "trade-show"
   }
 ]

@@ -22,9 +22,9 @@ test("industry context uses only reviewed IDs and official dataset URLs", () => 
   assert.equal(getEventIndustryContext(1)!.event.city, "Las Vegas");
 });
 
-test("verified external dataset validates and preserves all 20 records and ranges", () => {
+test("verified external dataset validates and preserves all 27 records and ranges", () => {
   assert.deepEqual(getIndustryEventIssues(), []);
-  assert.equal(external.length, 20);
+  assert.equal(external.length, 27);
   assert.deepEqual(external.filter(event => event.id.startsWith("nab")).map(event => [event.startDate, event.endDate]), [["2026-04-18", "2026-04-22"], ["2027-04-03", "2027-04-07"]]);
   assert.equal(external.some(event => event.id.includes("plugfest")), false);
 });
@@ -55,7 +55,7 @@ test("external ordering and year/month grouping remain stable", () => {
   assert.deepEqual(getIndustryEvents([...external].reverse()), external);
   assert.deepEqual(getIndustryPlannerYears(media, external), [2026, 2027]);
   assert.equal(getIndustryMonths(2026).flatMap(month => month.events).length, 16);
-  assert.deepEqual(getIndustryMonths(2027).filter(month => month.events.length).map(month => month.month), [2, 4, 5, 9]);
+  assert.deepEqual(getIndustryMonths(2027).filter(month => month.events.length).map(month => month.month), [1, 2, 3, 4, 5, 6, 9, 10]);
 });
 
 for (const [filter, expected] of [["all", 4], ["networking-social", 4], ["conference-aligned", 3], ["knowledge-discussion", 2]] as const) {
@@ -113,13 +113,13 @@ test("experience and city combine while external visibility is independent of ex
 
 test("location options are sorted, unique and derived from the selected year's records", () => {
   assert.deepEqual(getPlannerLocations(2026, media), ["Amsterdam", "Las Vegas", "London", "Los Angeles", "New York", "Paris"]);
-  assert.deepEqual(getPlannerLocations(2027, media), ["Amsterdam", "Barcelona", "Las Vegas", "London"]);
+  assert.deepEqual(getPlannerLocations(2027, media), ["Amsterdam", "Barcelona", "Cannes", "Cologne", "Estoril", "Hamburg", "Las Vegas", "London"]);
 });
 
 for (const [source, year, city, experience, expected] of [
   ["media-collective", 2026, "all", "all", 4],
   ["external", 2026, "all", "knowledge-discussion", 16],
-  ["external", 2027, "all", "networking-social", 4],
+  ["external", 2027, "all", "networking-social", 11],
   ["media-collective", 2027, "all", "all", 4],
   ["media-collective", 2026, "London", "knowledge-discussion", 2],
   ["external", 2026, "Amsterdam", "knowledge-discussion", 3],
@@ -159,10 +159,17 @@ test("2027 planner includes all four announcements using only confirmed show and
 test("2027 external calendar preserves confirmed dates without inventing pending editions", () => {
   assert.deepEqual(external.filter(event => event.startDate?.startsWith("2027-")).map(event =>
     [event.id, event.startDate, event.endDate, event.city]), [
+    ["hamburg-open-2027", "2027-01-20", "2027-01-21", "Hamburg"],
+    ["ott-question-time-live-2027", "2027-01-26", "2027-01-27", "London"],
     ["ise-2027", "2027-02-02", "2027-02-05", "Barcelona"],
+    ["connected-tv-world-summit-2027", "2027-03-09", "2027-03-10", "London"],
+    ["dvb-world-2027", "2027-03-16", "2027-03-17", "Amsterdam"],
     ["nab-show-2027", "2027-04-03", "2027-04-07", "Las Vegas"],
+    ["streamtv-europe-2027", "2027-04-20", "2027-04-22", "Estoril"],
     ["mpts-2027", "2027-05-12", "2027-05-13", "London"],
+    ["anga-com-2027", "2027-06-01", "2027-06-03", "Cologne"],
     ["ibc-2027", "2027-09-10", "2027-09-13", "Amsterdam"],
+    ["mipcom-2027", "2027-10-18", "2027-10-21", "Cannes"],
   ]);
 });
 
@@ -171,7 +178,7 @@ test("access labels use approved organiser rules and verified event IDs, leaving
   for (const event of external) {
     const expected = event.organiser.startsWith("DPP") ? "Members or paid"
       : event.id === "dtg-summer-drinks-2026" ? "Members only"
-      : "Registration required";
+      : ["hamburg-open-2027","ott-question-time-live-2027","connected-tv-world-summit-2027","dvb-world-2027","streamtv-europe-2027","anga-com-2027","mipcom-2027"].includes(event.id) ? undefined : "Registration required";
     assert.equal(getIndustryAccessLabel(event), expected);
   }
   assert.equal(getIndustryAccessLabel({...sample, id: "unknown-event", organiser: "Unknown"}), undefined);
@@ -187,11 +194,12 @@ test("London filter includes the reviewed 2027 MPTS reception", () => {
 test("Phase 1 calendar is a dated, confirmed major-event subset without deleting records", () => {
   const before = JSON.stringify(external);
   const major = getMajorIndustryEvents([...external].reverse());
-  assert.equal(major.length, 12);
+  assert.equal(major.length, 19);
   assert.deepEqual(major.filter(event => event.category === "trade-show"), external.filter(event => event.category === "trade-show"));
   assert.deepEqual(major.filter(event => event.category === "industry-event").map(event => event.id), [
     "dpp-european-broadcaster-summit-2026", "dtg-summit-2026", "dpp-media-supply-festival-2026",
     "dpp-espresso-summit-2026", "dpp-leaders-briefing-2026",
+    "ott-question-time-live-2027", "connected-tv-world-summit-2027", "dvb-world-2027", "streamtv-europe-2027",
   ]);
   assert.ok(major.every(event => event.startDate && event.status === "confirmed"));
   assert.equal(JSON.stringify(external), before);
@@ -215,7 +223,7 @@ test("public calendar excludes past start dates dynamically without removing can
   const before = JSON.stringify({ external, media });
   const entries = [2026, 2027].flatMap(year => getIndustryPlannerMonths(year, "all", media, getMajorIndustryEvents()).flatMap(month => month.entries));
   const visible = getUpcomingCalendarEntries(entries, new Date("2026-10-08T12:00:00Z"));
-  assert.deepEqual(visible.filter(entry => entry.kind === "external").map(entry => entry.event.id), ["dpp-leaders-briefing-2026", "ise-2027", "nab-show-2027", "mpts-2027", "ibc-2027"]);
+  assert.deepEqual(visible.filter(entry => entry.kind === "external").map(entry => entry.event.id), ["dpp-leaders-briefing-2026", "hamburg-open-2027", "ott-question-time-live-2027", "ise-2027", "connected-tv-world-summit-2027", "dvb-world-2027", "nab-show-2027", "streamtv-europe-2027", "mpts-2027", "anga-com-2027", "ibc-2027", "mipcom-2027"]);
   const datedShow = entries.find(entry => entry.kind === "external" && entry.event.id === "ibc-2027")!;
   assert.equal(getUpcomingCalendarEntries([datedShow], new Date("2027-09-10T12:00:00Z")).length, 1);
   assert.equal(getUpcomingCalendarEntries([datedShow], new Date("2027-09-11T12:00:00Z")).length, 0);

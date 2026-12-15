@@ -74,6 +74,11 @@ const majorIndustryDates = new Set([
   "dpp-european-broadcaster-summit-2026",
   "dpp-espresso-summit-2026",
   "dtg-summit-2026",
+  // 2027 dates independently verified against organiser announcements, 15 December 2026.
+  "ott-question-time-live-2027",
+  "connected-tv-world-summit-2027",
+  "dvb-world-2027",
+  "streamtv-europe-2027",
 ]);
 
 export function getMajorIndustryEvents(events = getIndustryEvents()): IndustryEvent[] {
