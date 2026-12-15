@@ -107,7 +107,10 @@ test("completed OFF AIR preview uses the same recap, credits and published artic
     assert.match(html, /off-air-team\.jpeg/);
     assert.match(html, /href="\/insights\/off-air-2026-beyond-broadcast"/);
     assert.match(html, /Event producers/);
-    assert.match(html, /Ateme and Appear/);
+    for (const name of ["Ateme", "Appear", "Norsk", "Waldo Consulting"]) assert.ok(html.includes(name), name);
+    assert.match(html, /OFF AIR: Is Normal Service Over\?/);
+    assert.match(html, /decodeTV Impact Awards/);
+    assert.match(html, /Venue capacity: 120 places/);
     assert.doesNotMatch(html, />Request an Invitation<\/button>/);
   }
 });
@@ -120,7 +123,7 @@ test("event layout CMS preview renders draft formats and identifies the canonica
 });
 
 test("event format references use canonical capacity and omit unresolved records", () => {
-  const html = render(createElement(OurEventsSection, { section: { heading: "Formats", items: [{ eventId: "4", title: "Referenced event" }, { eventId: 999, title: "Missing event" }] } }));
+  const html = render(createElement(OurEventsSection, { section: { heading: "Formats", items: [{ eventId: "5", title: "Referenced event" }, { eventId: 999, title: "Missing event" }] } }));
   assert.match(html, /Referenced event/);
   assert.match(html, />120</);
   assert.doesNotMatch(html, /Missing event/);
@@ -253,8 +256,8 @@ test("Events listing retains OFF AIR, contextual metadata and chronological year
 
 test("homepage uses the updated attendance description and one shared closing CTA", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.match(markup.replace(/<[^>]*>/g, ""), /In 2026, more than 300 companies were represented/);
-  assert.ok(markup.includes("Attendance is curated, and our events are free to attend."));
+  assert.match(markup.replace(/<[^>]*>/g, ""), /300\+ companies have been represented/);
+  assert.match(markup, /invitations are carefully curated/i);
   assert.equal(markup.split("Come to our next event").length - 1, 1);
   assert.ok(markup.indexOf("Come to our next event") < markup.indexOf('<footer'));
 });
@@ -304,14 +307,16 @@ test("event listing does not offer empty detail expansions", () => {
 });
 
 
-test("audience proof uses approved company wording without ranking claims", () => {
+test("audience proof retains the approved homepage figures", () => {
   const markup = render(<PreviewProviders route="/"><Home /></PreviewProviders>);
-  assert.match(markup.replace(/<[^>]*>/g, ""), /In 2026, more than 300 companies were represented/);
+  assert.match(markup.replace(/<[^>]*>/g, ""), /300\+ companies have been represented/);
   assert.ok(!markup.includes("not a guaranteed audience"));
   const titles = homepage.sections.find(section => section.type === "whoAttends")!.highlights!.map(item => item.title);
   const positions = titles.map(title => markup.indexOf(`aria-label="${title}"`));
   assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
-  assert.doesNotMatch(markup, /Top Tech Giants|data-audience-numeral|unique guests across 6 events/);
+  assert.match(markup, /Top Tech Giants/);
+  assert.match(markup, /data-audience-numeral/);
+  assert.doesNotMatch(markup, /unique guests across 6 events/);
   assert.ok(markup.includes(">Request an invitation</button>"));
 });
 
@@ -346,8 +351,7 @@ test("restored partner carousel retains the canonical logo sequence and closing 
   const section = markup.slice(markup.indexOf('id="partner-community"'), markup.indexOf('id="partner-conversation"'));
   const sources = [...section.matchAll(/<img[^>]* src="([^"]+)"/g)].map(match => match[1]);
   const expected = getOrganisations().filter(organisation =>
-    !organisation.partnershipTypes?.includes("media-partner") &&
-    !["norsk", "appear", "waldo"].includes((organisation.id || organisation.name || "").trim().toLowerCase())
+    !organisation.partnershipTypes?.includes("media-partner")
   ).map(organisation => contentImage(organisation.src)!.replace(/&/g, "&amp;").replace(/"/g, "&quot;"));
   assert.ok(expected.length > 0);
   assert.deepEqual(sources, [...expected, ...expected], "primary sequence and seamless duplicate preserve directory order");

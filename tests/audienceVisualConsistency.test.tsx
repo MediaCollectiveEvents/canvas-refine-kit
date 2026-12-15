@@ -9,11 +9,10 @@ import homepage from "../src/content/homepage.json";
 const section = homepage.sections.find(item => item.type === "whoAttends")!;
 const home = renderToStaticMarkup(<WhoAttendsSection section={section} />);
 
-test("Home shows the approved company count once and links to the audience snapshot", () => {
-  assert.match(home, /In 2026/);
-  assert.equal((home.match(/more than 300 companies/g) || []).length, 1);
-  assert.match(home, /href="\/community"/);
-  assert.doesNotMatch(home, /THE [358]|Top Tech Giants|unique guests across 6 events/);
+test("Home retains the approved In Good Company figures and labels", () => {
+  assert.match(home, /300\+/);
+  for (const value of ["THE 3", "THE 5", "THE 8", "Top Tech Giants", "Major Hollywood Studios", "Leading Streamers", "md:text-[66px]", "md:text-[74px]", "md:text-[88px]"]) assert.ok(home.includes(value), value);
+  assert.doesNotMatch(home, /href=|<svg|unique guests across 6 events/);
 });
 
 test("Home uses equal-width desktop columns and compact mobile label rows without oversized captions", () => {

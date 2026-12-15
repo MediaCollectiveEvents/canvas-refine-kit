@@ -1,5 +1,8 @@
 import { usePublishedInsights } from "@/lib/publishedInsights";
 import { getArticles } from "@/lib/articles";
+import { useState } from "react";
+import { ContactForm } from "@/components/shared/LazyEnquiryForms";
+import PageSection from "@/components/shared/PageSection";
 import Seo from "@/components/shared/Seo";
 // src/pages/Blog.tsx
 
@@ -13,6 +16,7 @@ import blogPage from "@/content/blogPage.json";
 
 const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
   const { hero, sections } = content;
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
   const posts = [...usePublishedInsights().articles, ...getArticles()];
 
   return (
@@ -33,6 +37,11 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
         />
 
         <BlogPageRenderer sections={sections} posts={posts} />
+        <PageSection className="border-t border-white/10 site-section-compact">
+          <h2 className="site-heading">Contribute to Insights</h2>
+          <button type="button" className="site-secondary-action mt-3 min-h-11" onClick={() => setEnquiryOpen(true)}>Ask about contributing</button>
+        </PageSection>
+        <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" />
       </main>
 
       <Footer />

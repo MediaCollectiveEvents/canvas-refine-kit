@@ -12,6 +12,9 @@ export default function OffAirEditorial({ event, completed }: { event: EventItem
     {!completed && <Programme title="The programme" items={event.programme || []} />}
     {!completed && !!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
     {!completed && event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
+    {completed && <Section title="decodeTV Impact Awards">
+      <p>The awards recognised work across broadcast, streaming and media technology, with support from Signal Shift.</p>
+    </Section>}
     <Section title="Event producers" wide>
       <ul className="grid gap-8 lg:grid-cols-3 lg:gap-10">{hosts.map(host => {
         const profile = offAirHostProfiles[host.name];

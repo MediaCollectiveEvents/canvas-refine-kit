@@ -141,7 +141,7 @@ test("OFF AIR is upcoming, routable and remains explicitly unmapped for registra
   assert.equal(event.title, "OFF AIR: The Unfiltered Future of Media");
   assert.deepEqual(event.experienceCategories, ["networking-social", "knowledge-discussion"]);
   assert.equal(event.startsAt, "2026-11-24T14:00:00+00:00");
-  assert.equal(event.endsAt, "2026-11-24T18:00:00+00:00");
+  assert.equal(event.endsAt, "2026-11-24T19:00:00+00:00");
   assert.equal(event.timeZone, "Europe/London");
   assert.equal(event.programme?.length, 5);
   assert.match(event.details!, /continue the discussion over food, drinks and networking/);
@@ -223,7 +223,7 @@ test("2027 announcements are upcoming, ordered, routable and leave unknown detai
   for (const event of events) {
     assert.equal(getEventById(String(event.id))?.id, event.id);
     assert.equal(event.venue, event.id === 5 ? "The Hand & Flower" : event.id === 6 ? "The Traveller" : event.id === 8 ? "Eurostar" : "Live Amsterdam Piano Bar");
-    assert.equal(event.location, event.id === 5 ? "Olympia, London" : event.id === 8 ? "St Pancras to Amsterdam Centraal" : event.id === 6 ? "a one-minute walk from the main entrance of the RAI Amsterdam" : "Amsterdam");
+    assert.equal(event.location, event.id === 5 ? "Olympia, London" : event.id === 8 ? "St Pancras to Amsterdam Centraal" : "Amsterdam");
     assert.equal(event.time, event.id === 7 ? "18:30–21:30" : event.id === 6 ? "08:00–10:00 CEST" : event.id === 8 ? "11:04–15:30" : "");
     assert.ok(event.description, "Migrated events have an introduction without inventing logistics");
     assert.equal(event.startsAt, undefined);

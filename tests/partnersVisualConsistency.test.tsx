@@ -38,8 +38,10 @@ test("CTA correction preserves action, destination and approved typography", () 
 });
 
 
-test("event-only sponsors are absent from Partners without deleting their directory records", () => {
+test("the partner carousel includes the four OFF AIR sponsors and explains Event Hub access", () => {
   const html = renderPartners();
   const community = html.slice(html.indexOf('id="partner-community"'), html.indexOf('</section>', html.indexOf('id="partner-community"')));
-  for (const name of ["Norsk", "Appear", "Waldo"]) assert.ok(!community.includes(name), name);
+  for (const name of ["Ateme", "Norsk", "Appear", "Waldo"]) assert.ok(community.includes(name), name);
+  assert.match(html, /Your partnership\. Your Event Hub\./);
+  assert.match(html, /aria-keyshortcuts="Space"/);
 });

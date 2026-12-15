@@ -55,7 +55,11 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
   const [logosPaused, setLogosPaused] = useState(false);
   if (!Array.isArray(sections)) return null;
   const visible = sections.filter(section => !section.hidden);
-  const visibleSections = [...visible.filter(section => section.type === "partnersTiers"), ...visible.filter(section => section.type !== "partnersTiers")];
+  const visibleSections = [
+    ...visible.filter(section => section.type === "partnersBenefits"),
+    ...visible.filter(section => section.type === "partnersTiers"),
+    ...visible.filter(section => !["partnersBenefits", "partnersTiers"].includes(section.type)),
+  ];
   return (
     <>
       {visibleSections.map(section => {
@@ -133,6 +137,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
                     </div>
                   ))}
                 </div>
+                <a href="/eventhub/" className="site-secondary-action mt-6 min-h-11">Open the Event Hub</a>
               </PageSection>
             );
           case "partnersTiers":

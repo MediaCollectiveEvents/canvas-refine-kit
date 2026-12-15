@@ -59,15 +59,15 @@
       "blocks": [
         {
           "title": "Before the event",
-          "description": "Branding across relevant event communications\nOpportunities to help shape discussions and themes\nAccess to registration reporting through the Partner Event Hub"
+          "description": "Branding across relevant event communications\nInput on themes where the format allows"
         },
         {
           "title": "During the event",
-          "description": "On-site branding and presence\nOpportunities to contribute to the programme\nParticipation in panels, discussions or case studies\nDirect engagement with attendees"
+          "description": "On-site branding and presence\nParticipation in panels, talks or case studies where agreed"
         },
         {
           "title": "After the event",
-          "description": "Selected event coverage and editorial content\nEvent attendance reporting\nContinued association with The Media Collective community where appropriate"
+          "description": "Selected coverage and editorial opportunities where agreed"
         }
       ],
       "heading": "Visibility is only the start"
@@ -77,28 +77,32 @@
       "type": "partnersBenefits",
       "hidden": false,
       "eyebrow": "",
-      "heading": "Ways to take part",
-      "body": "For discussion-led events, partners can contribute to the programme in a variety of ways.",
+      "heading": "Your partnership. Your Event Hub.",
+      "body": "Every event partnership includes access to a dedicated Event Hub, bringing together event information, registration progress, marketing resources and post-event reporting.",
       "blocks": [
         {
-          "title": "Share your vision",
-          "description": "Bring your perspective to the programme through a keynote or fireside chat."
+          "title": "Event information",
+          "description": "Find the programme, venue information and event resources."
         },
         {
-          "title": "Join the conversation",
-          "description": "Take part in panel discussions and contribute your expertise and vision to topics that matter to the industry."
+          "title": "Registration progress",
+          "description": "Follow registration totals and see how the guest list is developing."
         },
         {
-          "title": "Present a case study",
-          "description": "Share practical insights, experiences and lessons learned from real-world projects."
+          "title": "Permitted registrant information",
+          "description": "View guest information available under your event access permissions."
         },
         {
-          "title": "Host a session",
-          "description": "Create a focused discussion around a subject relevant to the audience."
+          "title": "Marketing materials",
+          "description": "Access available event graphics and images for your communications."
         },
         {
-          "title": "Help shape the programme",
-          "description": "Contribute ideas, themes and speakers that help inform the editorial direction of an event."
+          "title": "Post-event reporting",
+          "description": "Review the attendance report when it is available."
+        },
+        {
+          "title": "Published event content",
+          "description": "Revisit recordings, transcripts and other published content where available."
         }
       ]
     },

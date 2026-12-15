@@ -104,7 +104,7 @@
       "name": "Signal Shift",
       "src": "/src/assets/event-producers/signalshift.png",
       "alt": "Signal Shift",
-      "description": "Signal Shift is a new publication for under-30s by under-30s. We want to give a voice to the next generation of the media industry by creating a channel for younger people who want to get involved.",
+      "description": "Signal Shift is a publication for people under 30, written by people under 30. It features perspectives from the next generation of the media industry.",
       "website": "https://www.signalshift.online/",
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
@@ -140,9 +140,9 @@
       "alt": "NetActuate"
     },
     {
-      "name": "Norsk",
+      "name": "Norsk Video",
       "src": "/src/assets/sponsors/Norsk logo.png",
-      "alt": "Norsk",
+      "alt": "Norsk Video",
       "id": "norsk",
       "website": "https://norsk.video/",
       "description": "Norsk Video develops cloud-native live video production technology that enables broadcasters, content owners and media organisations to produce, process and distribute live video with greater flexibility, efficiency and scale. Norsk's innovative platform simplifies complex workflows while delivering broadcast-quality performance across modern IP infrastructures.",
@@ -196,7 +196,7 @@
       "relatedEventIds": [4]
     },
     {
-      "name": "Waldo",
+      "name": "Waldo Consulting",
       "src": "/uploads/waldo.png",
       "website": "https://www.waldo.consulting",
       "description": "Waldo is a London-based product, UX, and service design consultancy that helps organizations design complex software, digital products, and internal systems.",

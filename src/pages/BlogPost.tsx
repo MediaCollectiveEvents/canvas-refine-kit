@@ -4,7 +4,7 @@ import ContributorBiography from "@/components/shared/ContributorBiography";
 import ArticleContent from "@/components/shared/ArticleContent";
 import ArticleAttribution from "@/components/shared/ArticleAttribution";
 import { contentImage } from "@/lib/contentImages";
-import { formatArticleDate, getArticleBySlug, getArticles } from "@/lib/articles";
+import { articleReadingMinutes, formatArticleDate, getArticleBySlug, getArticles } from "@/lib/articles";
 import ArticleRelatedEvents from "@/components/shared/ArticleRelatedEvents";
 import Seo from "@/components/shared/Seo";
 // src/pages/BlogPost.tsx
@@ -53,6 +53,7 @@ const BlogPostPage: React.FC = () => {
     );
   }
 
+  const minutes = articleReadingMinutes(post);
   const related = [...feed.articles, ...getArticles()].filter(a => a.slug !== post.slug && ((post.series && a.series === post.series) || a.category === post.category || a.topics?.some(t => post.topics?.includes(t)) || a.relatedEventIds?.some(id => post.relatedEventIds?.includes(id)))).slice(0, 3);
 
   // -----------------------------------
@@ -85,7 +86,7 @@ const BlogPostPage: React.FC = () => {
             {post.excerpt && <p className="mt-6 text-base leading-[1.8] text-slate-200 md:text-lg">{post.excerpt}</p>}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-300">
               <span>
-                {formatArticleDate(post.date)}{post.readingMinutes && ` · ${post.readingMinutes} min read`}
+                {formatArticleDate(post.date)}{minutes && ` · ${minutes} min read`}
               </span>
               <Link to="/insights" className="font-display text-sm font-medium text-primary hover:underline">← Back to Insights</Link>
             </div>

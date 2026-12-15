@@ -87,13 +87,14 @@ export default function EventPageTemplate({ event, onRequest, context, participa
           <p><time dateTime={event.date}>{dateLabel}</time></p>
           <p>{time}</p>
           <p>{[event.venue, event.location].filter(Boolean).join(" · ") || "Location to be confirmed"}</p>
-          {!offAirRecap && capacityText && <p>Capacity: {capacityText}</p>}
+          {capacityText && <p>{offAirRecap ? "Venue capacity" : "Capacity"}: {capacityText}</p>}
         </div>
         {!past && <p className="mt-3 text-base text-foreground/80">{party ? "Attendance by invitation" : attendance}</p>}
         {!highlights && <EventTags event={event} />}
         {hasAction && <div className="mt-6 flex flex-wrap items-center gap-3">
           {!hasRecap && action()}
           {hasRecap && <a href="#event-recap" className="site-secondary-action min-h-11">Read the event recap</a>}
+          {mpts && !past && <a href="/partners" className="site-secondary-action min-h-11">Explore event partnerships</a>}
         </div>}
       </div>
       {image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
@@ -138,7 +139,12 @@ export default function EventPageTemplate({ event, onRequest, context, participa
       </dl>
     </CopySection>}
     {!editorial && !!event.programme?.length && <CopySection title="Programme"><ol className="space-y-4">{event.programme.map((item, i) => <li key={i} className="flex flex-wrap gap-x-4 gap-y-1">{item.time && <span className="font-medium text-primary">{item.time}</span>}<span>{item.description}</span></li>)}</ol></CopySection>}
-    <EventParticipants event={event} sources={participantSources} />
+    <EventParticipants event={offAirRecap ? {
+      ...event,
+      // The published opening-panel recap verifies this roster. The other panel
+      // rosters stay in the event record pending final event evidence.
+      panels: event.panels?.filter(panel => panel.title === "The Debrief").map(panel => ({ ...panel, time: undefined })),
+    } : event} sources={participantSources} />
     {partner && event.partnerEventCopy && <CopySection title="Partner Event"><Narrative text={event.partnerEventCopy} /></CopySection>}
     {!editorial && !!event.partners?.length && <CopySection title="In Association With"><ul className="flex flex-wrap gap-8">{event.partners.map((partner, i) => <li key={i}>
       {partner.logo && <img src={partner.logo} alt="" loading="lazy" className="mb-3 h-16 w-40 rounded-lg bg-white p-2 object-contain" />}

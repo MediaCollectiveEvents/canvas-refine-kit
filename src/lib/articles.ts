@@ -20,6 +20,12 @@ export function formatArticleDate(value: string): string {
   return date ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date) : "Publication date unavailable";
 }
 
+export function articleReadingMinutes(article: Article): number | undefined {
+  if (article.readingMinutes) return article.readingMinutes;
+  const words = article.body?.match(/\S+/g)?.length;
+  return words ? Math.max(1, Math.ceil(words / 220)) : undefined;
+}
+
 export function normalizeArticles(articles: readonly Article[] = blogPosts.posts): Article[] {
   return articles.map(article => {
     const { areas, topics, keywordIds, ...rest } = article;

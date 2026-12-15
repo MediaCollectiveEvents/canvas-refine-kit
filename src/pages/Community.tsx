@@ -9,8 +9,14 @@ import OrganisationsRepresentedSection from "@/components/shared/OrganisationsRe
 import FAQSection from "@/components/sections/FAQSection";
 import Seo from "@/components/shared/Seo";
 import { Button } from "@/components/ui/button";
+import homepageContent from "@/content/homepage.json";
 import communityContent from "@/content/community.json";
 import { AUDIENCE_SNAPSHOT_ID, parseAudienceSnapshot } from "@/lib/audienceSnapshot";
+
+import { communityTestimonialNames } from "@/lib/communityTestimonials";
+
+const attendeeTestimonials = homepageContent.sections.find(section => section.type === "testimonials")?.items
+  ?.filter(item => "quote" in item && !!item.name && communityTestimonialNames.includes(item.name)) ?? [];
 
 type CommunityContent = Omit<typeof communityContent, "sections"> & {
   sections: ((typeof communityContent.sections)[number] & { buttonLabel?: string })[];
@@ -50,9 +56,19 @@ export default function Community({ content = communityContent }: { content?: Co
             {[...(section.organisations ?? [])].sort((a, b) => a.localeCompare(b, "en-GB", { sensitivity: "base" })).map((name, index, names) => <li key={name} className="inline-block">{name}{index < names.length - 1 && <span aria-hidden="true" className="mx-2 text-[#8FC7C1]/60">·</span>}</li>)}
           </ul>
         </PageSection>;
-        if (section.type === "faq") return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
+        if (section.type === "faq") return <div key={section.id}>
+          {attendeeTestimonials.length > 0 && <PageSection id="attendee-perspectives" className="border-b border-white/10">
+            <h2 className="site-heading">Attendee perspectives</h2>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name}>
+                <blockquote className="text-foreground/85">{item.quote}</blockquote>
+                <figcaption className="mt-3 text-sm text-muted-foreground">{item.name} · {item.role}</figcaption>
+              </figure>)}
+            </div>
+          </PageSection>}
+          <PageSection id={section.id} className="border-b border-white/10">
           <FAQSection expandable compact presentation="editorial" title={section.eyebrow} faqs={section.faqs} />
-        </PageSection>;
+        </PageSection></div>;
         if (section.type === "cta") return <PageSection key={section.id} id={section.id}>
           <h2 className="site-heading text-[#f7f3eb]">{section.heading}</h2>
           <p className="mt-5 max-w-[65ch] font-body text-base leading-relaxed text-white/75 md:text-lg">{section.body}</p>

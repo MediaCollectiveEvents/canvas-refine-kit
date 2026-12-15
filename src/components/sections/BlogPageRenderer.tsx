@@ -1,4 +1,4 @@
-import { formatArticleDate, sortArticles } from "@/lib/articles";
+import { articleReadingMinutes, formatArticleDate, sortArticles } from "@/lib/articles";
 import ArticleAttribution from "@/components/shared/ArticleAttribution";
 import { contentImage } from "@/lib/contentImages";
 import type { Article } from "@/lib/contentMetadata";
@@ -21,12 +21,13 @@ function ArticleImage({ post, featured = false }: { post: Article; featured?: bo
 }
 
 function ArticleCard({ post, featured = false }: { post: Article; featured?: boolean }) {
+  const minutes = articleReadingMinutes(post);
   return <article className={featured ? "grid gap-7 border-y border-white/15 py-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12 md:py-10" : "min-w-0 border-t border-white/15 pt-5"}>
     <Link to={`/insights/${post.slug}`} aria-label={post.title} className="block"><ArticleImage key={post.image} post={post} featured={featured} /></Link>
     <div className="space-y-4">
       <p className="font-display text-xs uppercase tracking-[0.12em] text-[#9bd3c8]">{[post.series, post.category].filter(Boolean).join(" · ")}</p>
       <h3 className={featured ? "font-display text-3xl font-light leading-tight text-white md:text-4xl" : "font-display text-2xl font-light leading-snug text-white"}><Link to={`/insights/${post.slug}`} className="hover:text-primary">{post.title}</Link></h3>
-      <p className="text-sm text-slate-400">{formatArticleDate(post.date)}{post.readingMinutes && ` · ${post.readingMinutes} min read`}</p>
+      <p className="text-sm text-slate-400">{formatArticleDate(post.date)}{minutes && ` · ${minutes} min read`}</p>
       <ArticleAttribution article={post} />
       <p className="text-base leading-[1.8] text-slate-300">{post.excerpt}</p>
       <Link to={`/insights/${post.slug}`} className="font-display inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:underline">Read article <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -55,11 +56,11 @@ function EditorialLibrary({ posts, title, description }: { posts: Article[]; tit
     <section aria-label="Browse insights">
       <h2 className="font-display text-3xl font-light text-white md:text-4xl">{title}</h2>
       {description && <p className="mt-3 text-slate-300">{description}</p>}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      {sorted.length > 4 && <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <label className="space-y-2 text-sm text-slate-300"><span>Category</span><select className={selectClass} value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
         <label className="space-y-2 text-sm text-slate-300"><span>Topic</span><select className={selectClass} value={topic} onChange={e => setTopic(e.target.value)}><option value="">All topics</option>{topics.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
         <label className="space-y-2 text-sm text-slate-300"><span>Editorial series</span><select className={selectClass} value={series} onChange={e => setSeries(e.target.value)}><option value="">All series</option>{seriesOptions.map(s => <option key={s}>{s}</option>)}</select></label>
-      </div>
+      </div>}
       <div className="my-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-400"><span role="status">{filtered.length} {filtered.length === 1 ? "article" : "articles"}{featured ? " including the featured insight" : ""}</span>{active && <button type="button" className="min-h-11 text-primary hover:underline" onClick={() => { setCategory(""); setTopic(""); setSeries(""); }}>Clear filters</button>}</div>
       {rest.length ? <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">{rest.map(p => <ArticleCard key={p.slug} post={p} />)}</div> : <p className="text-slate-300">{filtered.length ? "The featured insight is shown above." : "No articles match these filters."}</p>}
     </section>
@@ -117,7 +118,7 @@ const BlogPageRenderer: React.FC<BlogPageRendererProps> = ({
                       {section.title ?? "Ready to"}{" "}{section.accentWord ?? "Join Us?"}
                     </h2>
                     <p className="mt-5 max-w-2xl text-base leading-[1.8] text-slate-300">
-                      {section.description ?? "Be part of the next generation of media industry connections. Our events are free, invite-only, and designed for high-value networking."}
+                      {section.description ?? "Be part of the next generation of media industry connections. Many of our gatherings are complimentary and invitation-led."}
                     </p>
                   </div>
                   <div className="lg:col-span-4 lg:justify-self-end">

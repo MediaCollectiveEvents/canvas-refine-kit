@@ -14,7 +14,7 @@ test("confirmed practical information and editorial capacity appear before the f
     assert.match(beforeAction, new RegExp(`Capacity: ${event.capacity_number} ${event.capacity_label!.toLowerCase()}`));
     assert.ok(beforeAction.includes(event.time || 'Time to be confirmed'));
     assert.ok(beforeAction.includes(event.venue.replace(/&/g, "&amp;")));
-    assert.match(beforeAction, event.partnerEvent ? /Paid tickets/ : [4, 7].includes(event.id) ? /Attendance by invitation/ : event.id === 5 ? /By invitation and advance registration only/ : /Free to attend/);
+    assert.match(beforeAction, event.partnerEvent ? /Paid tickets/ : [4, 7].includes(event.id) ? /Attendance by invitation/ : event.id === 5 ? /Complimentary attendance by invitation and advance registration/ : /Free to attend/);
   }
 });
 
@@ -28,7 +28,7 @@ test("capacity prefers the existing capacity field and does not invent absent va
 test("all migrated events share the section hierarchy and retain artwork without countdowns", () => {
   for (const event of getAllEvents().filter(event => ![4, 5, 6, 7].includes(event.id))) {
     const html = render(event);
-    const titles = ['About This Event', 'Who Attends', isPastEvent(event) ? 'Event focus' : 'Why Attend', isPastEvent(event) ? 'Event format' : 'What To Expect', 'Event Details'];
+    const titles = ['About This Event', isPastEvent(event) ? 'Who Attended' : 'Who Attends', isPastEvent(event) ? 'Event focus' : 'Why Attend', isPastEvent(event) ? 'Event format' : 'What To Expect', 'Event Details'];
     let previous = -1;
     for (const title of titles) { const position = html.indexOf('>'+title+'</h2>'); assert.ok(position > previous, title); previous = position; }
     assert.match(html, /object-contain/);

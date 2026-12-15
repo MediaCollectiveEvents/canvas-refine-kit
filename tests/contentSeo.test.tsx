@@ -12,14 +12,14 @@ import faq from "../src/content/faq.json";
 import community from "../src/content/community.json";
 
 const metadata: Record<string, { title?: string; description: string }> = {
-  "/": { title: "Media & Broadcast Events — The Media Collective", description: "Curated events for people working across broadcasting, streaming and media technology. Explore the programme and request an invitation." },
-  "/events": { title: "Upcoming Media & Broadcast Events — The Media Collective", description: "Browse upcoming discussions, breakfasts, receptions and social events, plus independent partner events. Find dates, locations and attendance details." },
+  "/": { title: "Media & Broadcast Events — The Media Collective", description: "Events and conversations for people working across broadcasting, streaming and media technology. Explore what’s on and how to get involved." },
+  "/events": { title: "Events — The Media Collective", description: "Browse upcoming Media Collective and partner events, or explore recaps and details from completed gatherings." },
   "/community": { title: "Media & Technology Community — The Media Collective", description: "See who attends Media Collective events, from broadcasters and studios to streaming and technology businesses, and how invitations work." },
   "/partners": { title: "Event Partnerships — The Media Collective", description: "Explore ways to support Media Collective events, build your presence and contribute to discussion-led programmes where the format allows." },
   "/faq": { title: "Event FAQs — The Media Collective", description: "Answers about invitations, attendance, event costs, partnerships and how guest contact details are used at The Media Collective." },
   "/events/1": { title: "Post-NAB Review Breakfast 2026 — The Media Collective", description: "A post-NAB breakfast at Soho House, London, on 6 May 2026, with Caretta Research market intelligence and discussion of strategy and operating challenges." },
   "/events/2": { description: "The Media Collective’s MPTS after-show reception at The Hand & Flower, London, on 13 May 2026, with drinks, canapés and refreshments." },
-  "/events/4": { description: "An invitation-only forum exploring media technology, business models and strategy at Soho House, London, on 24 November 2026." },
+  "/events/4": { description: "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026." },
   "/events/5": { description: "A reception for media and technology professionals attending MPTS in London on 12 May 2027. Attendance is curated and places are limited." },
   "/events/6": { description: "An informal IBC breakfast at The Traveller, a one-minute walk from the RAI Amsterdam entrance, on 11 September 2027. Attendance is curated." },
   "/events/7": { description: "An IBC social evening with live jazz, drinks and canapés at Live Amsterdam Piano Bar on 12 September 2027, featuring LDN2BTN and the IBC Allstars." },
@@ -45,7 +45,7 @@ test("Partners programme names link to their own events and audience wording lin
   for (const [id, title] of [[4, "OFF AIR"], [5, "MPTS Networking Reception"], [6, "IBC Networking Breakfast"], [7, "IBC Decompression Party"], [8, "The Green Line"]]) {
     assert.match(html, new RegExp(`<h3[^>]*><a href="/events/${id}"[^>]*>${title}</a></h3>`));
   }
-  assert.match(html, /<a href="\/community"[^>]*>(?:(?:our|the) )?community<\/a>/i);
+  assert.match(html, /<a href="\/community"[^>]*>Explore the community<\/a>/i);
 });
 
 test("FAQ and Community guidance expose contextual links without changing the answers", () => {
@@ -57,7 +57,7 @@ test("FAQ and Community guidance expose contextual links without changing the an
   const items = community.sections.find(section => section.type === "faq")!.faqs!;
   const communityHtml = renderToStaticMarkup(<FAQSection faqs={items} />);
   assert.match(communityHtml, /<a href="\/events"[^>]*>event page<\/a>/);
-  assert.match(communityHtml, /<a href="\/partners"[^>]*>partners<\/a>/);
+  assert.match(communityHtml, /Organisations can sponsor an event/);
   const plain = (value: string) => value.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
   for (const item of [...faq, ...items]) {
     const original = item.answer.split(/\n\s*\n/);
