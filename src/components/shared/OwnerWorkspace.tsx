@@ -68,15 +68,38 @@ export function OwnerWorkspaceNav(){
   </nav>
  </aside>;
 }
-export function OwnerOverview({count,draft}:{count:number|null;draft:boolean}){
+export type OwnerDashboardMetrics = {
+ registrations: number|null;
+ attendance: number|null;
+ attendanceStatus: string;
+ sponsors: number|null;
+ registrationReview: number|null;
+ invitations: number|null;
+ accessSetup: number|null;
+ refreshedAt: string|null;
+ loading: boolean;
+};
+export function OwnerOverview({count,draft,metrics,onRefresh}:{count:number|null;draft:boolean;metrics?:OwnerDashboardMetrics;onRefresh?:()=>void}){
  const state=useContext(Workspace)!;
  const available=availableTools(state);
- const actions=[{id:'new',label:'Registration review',hint:'Review new registrations and enrichment'},{id:'requests',label:'Invitation requests',hint:'Review requests from the website'},{id:'partners',label:'Partner access',hint:'Review logins and permissions'},{id:'reports',label:'Report publication',hint:draft?'Unpublished draft needs review':'Review saved reports and backups'}];
+ const value=(n:number|null|undefined)=>metrics?.loading?'Loading…':n??'Unavailable';
+ const actions=[
+  {id:'new',label:'Registration review',hint:'OFF AIR · Unenriched registration records',value:value(metrics?.registrationReview)},
+  {id:'requests',label:'Invitation requests',hint:'All events · Website requests awaiting review',value:value(metrics?.invitations)},
+  {id:'partners',label:'Partner access',hint:'Active partner accounts awaiting setup',value:value(metrics?.accessSetup)},
+  {id:'reports',label:'Report publication',hint:draft?'Unpublished draft needs review':'No unpublished report changes',value:draft?'Draft':count===null?'Unavailable':'Saved'}
+ ];
  return <OwnerPanel id="overview"><section className="owner-overview">
-  <h2>Overview</h2>
-  <div className="owner-overview-stats"><strong>{count??'Unavailable'}<span>Rows in current report</span></strong><strong>{draft?'Draft in progress':count===null?'No current report':'Report saved'}<span>{draft?'Review your changes before publishing':'No unpublished report changes'}</span></strong></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><h2>Overview</h2>{onRefresh&&<button type="button" className="min-h-11 underline text-sm" disabled={metrics?.loading} onClick={onRefresh}>Refresh dashboard</button>}</div>
+  {metrics&&<p role="status" className="text-sm text-white/60">{metrics.loading?'Loading owner metrics…':metrics.refreshedAt?'Last checked '+new Date(metrics.refreshedAt).toLocaleString('en-GB',{timeZone:'Europe/London'}):'Metrics not yet loaded'} · Current backend only</p>}
+  <div className="owner-overview-stats">{metrics?<>
+   <strong>{value(metrics.registrations)}<span>OFF AIR · Registration snapshot records</span></strong>
+   <strong>{value(metrics.attendance)}<span>OFF AIR · Attended ({metrics.attendanceStatus})</span></strong>
+   <strong>{value(metrics.sponsors)}<span>OFF AIR · Recorded sponsor organisations</span></strong>
+   <strong>{value(metrics.registrationReview)}<span>OFF AIR · Registration records awaiting review</span></strong>
+  </>:<><strong>{count??'Unavailable'}<span>Rows in current report</span></strong><strong>{draft?'Draft in progress':count===null?'No current report':'Report saved'}<span>Local report preview</span></strong></>}</div>
   <h3 className="owner-overview-subheading">Operational review</h3>
-  <div className="owner-review-list">{actions.filter(action=>available.some(t=>t.id===action.id)).map(action=><button type="button" key={action.id} onClick={()=>state.go(action.id)}><span><strong>{action.label}</strong><small>{action.hint}</small></span><span aria-hidden="true">→</span></button>)}</div>
+  <div className="owner-review-list">{actions.filter(action=>available.some(t=>t.id===action.id)).map(action=><button type="button" key={action.id} onClick={()=>state.go(action.id)}><span><strong>{action.label}</strong><small>{action.hint}</small></span><span className="flex items-center gap-3"><span className="text-sm text-[#9bd3c8]">{action.value}</span><span aria-hidden="true">→</span></span></button>)}</div>
   <h3 className="owner-overview-subheading">Quick actions</h3>
   <div className="owner-quick-actions">{['registrants','marketing'].flatMap(id=>available.filter(t=>t.id===id)).map(t=><button type="button" key={t.id} onClick={()=>state.go(t.id)}>{t.label} <span aria-hidden="true">→</span></button>)}</div>
  </section></OwnerPanel>;
