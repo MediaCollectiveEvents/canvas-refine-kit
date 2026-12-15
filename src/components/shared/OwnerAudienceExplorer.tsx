@@ -17,7 +17,7 @@ export interface AudienceResponse {
 }
 
 const labels={company:'Company',function_area:'Function',seniority:'Seniority',side:'Market side',category:'Company category'};
-const sections=['Audience','Reliability','Recruitment','Commercial'] as const;
+const sections=['Guest directory','Audience','Reliability','Recruitment','Commercial'] as const;
 function eventLabel(row: AttendanceRow) {
   if (row.event_id === 'off-air') return 'OFF AIR London 2026 · 24 November 2026';
   const name = row.event_name || row.event_id;
@@ -28,7 +28,7 @@ function eventLabel(row: AttendanceRow) {
 function options(rows:AttendanceRow[],field:keyof AudienceFilters){return [...new Set(rows.map(row=>String(row[field]??'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
 
 export default function OwnerAudienceExplorer({client}:{client:FrankfurtOwnerClient}){
- const [data,setData]=useState<AudienceResponse>(); const [section,setSection]=useState<typeof sections[number]>('Audience');
+ const [data,setData]=useState<AudienceResponse>(); const [section,setSection]=useState<typeof sections[number]>('Guest directory');
  const [filters,setFilters]=useState<AudienceFilters>({}); const [profileName,setProfileName]=useState('');
  const [nameSearch,setNameSearch]=useState('');
  const [recordLimit,setRecordLimit]=useState(50);
@@ -53,6 +53,7 @@ export default function OwnerAudienceExplorer({client}:{client:FrankfurtOwnerCli
   <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm uppercase tracking-[.18em] text-[#9bf8ed]">Audience intelligence</p><h2 id="audience-title" className="font-display text-3xl">Audience Explorer</h2><p className="mt-2 max-w-2xl text-white/70">Explore verified people, attendance reliability, recruitment targets and commercial relationships from the approved native records.</p></div><Button onClick={()=>void load()} disabled={busy}>{data?'Refresh evidence':'Load audience evidence'}</Button></div>
   {message&&<p role="status" className="rounded border border-[#f5c76b]/40 bg-[#f5c76b]/10 p-3">{message}</p>}
   {data&&<><nav aria-label="Audience Explorer views" className="flex flex-wrap gap-2 border-b border-white/15 pb-4">{sections.map(view=><Button key={view} variant={section===view?'brand':'outline'} aria-pressed={section===view} onClick={()=>setSection(view)}>{view}</Button>)}</nav>
+   {section==='Guest directory'&&<GuestDirectory data={data} attendance={attendance}/>}
    {(section==='Audience'||section==='Reliability')&&<><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Distinct attendee identities" value={attendance.length?smallCell(totals.uniqueAttendees):'Unavailable'}/><Metric label="Attendances" value={attendance.length?smallCell(totals.attendances):'Unavailable'}/><Metric label="Mapped report rows" value={data.coverage.reportRows?data.coverage.verifiedRows+'/'+data.coverage.reportRows:'Unavailable'}/><Metric label="Attendance rate" value={totals.attendanceRate===null?'Unavailable':totals.attendanceRate+'%'}/></div>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]"><div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><h3 className="font-display text-xl">Audience records</h3><p className="mt-1 text-sm text-white/60">Select one or more events. Historical functions use the existing title-derived classifications where available.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><label className="grid gap-1 text-sm">Events<select multiple value={selected('event_id')} onChange={event=>setMulti('event_id',[...event.currentTarget.selectedOptions].map(o=>o.value))} className="min-h-20 rounded border border-white/25 bg-[#10242e] p-2">{eventOptions.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>{(['company','function_area','seniority','side','category'] as const).map(field=><label key={field} className="grid gap-1 text-sm">{labels[field]}<select multiple value={selected(field)} onChange={event=>setMulti(field,[...event.currentTarget.selectedOptions].map(o=>o.value))} className="min-h-20 rounded border border-white/25 bg-[#10242e] p-2">{options(attendance,field).map(value=><option key={value} value={value}>{value}</option>)}</select></label>)}</div><label className="mt-3 block text-sm">Search audience<input type="search" value={nameSearch} onChange={event=>{setNameSearch(event.target.value);setRecordLimit(50);}} className="ml-2 rounded border border-white/25 bg-transparent p-2"/></label><div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" onClick={()=>{setFilters({});setNameSearch('');setRecordLimit(50);}}>Clear filters</Button><span className="self-center text-sm text-white/60">{matched.length} matching records</span></div></div>
      <div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><h3 className="font-display text-xl">Outcome breakdown</h3><div className="mt-3 space-y-3">{outcomes.map(status=><div key={status}><div className="flex justify-between text-sm"><span>{status}</span><strong>{smallCell(totals.byStatus[status])}</strong></div><div className="mt-1 h-2 rounded bg-white/10"><div className="h-2 rounded bg-[#35c6bd]" style={{width:(matched.length?Math.min(100,totals.byStatus[status]/matched.length*100):0)+'%'}}/></div></div>)}</div></div></div>
@@ -66,4 +67,76 @@ export default function OwnerAudienceExplorer({client}:{client:FrankfurtOwnerCli
   </>}
  </section>;
 }
+
+type GuestDirectoryEntry={
+ id:string; names:string[]; participation:AttendanceRow[]; recruitment:AudienceResponse['recruitment'];
+};
+
+function GuestDirectory({data,attendance}:{data:AudienceResponse;attendance:AttendanceRow[]}){
+ const [query,setQuery]=useState('');
+ const [limit,setLimit]=useState(50);
+ const [selectedId,setSelectedId]=useState<string|null>(null);
+ const people=useMemo(()=>{
+  const entries=new Map<string,GuestDirectoryEntry>();
+  function get(id:string){
+   let entry=entries.get(id);
+   if(!entry){entry={id,names:[],participation:[],recruitment:[]};entries.set(id,entry);}
+   return entry;
+  }
+  function name(entry:GuestDirectoryEntry,value?:string|null){
+   const clean=value?.trim();
+   if(clean&&!entry.names.includes(clean))entry.names.push(clean);
+  }
+  for(const row of attendance){
+   if(row.identity_verified!==true||!row.person_id||row.person_id.startsWith('source:'))continue;
+   const entry=get(row.person_id);
+   name(entry,row.display_name);
+   entry.participation.push(row);
+  }
+  for(const row of data.recruitment){
+   if(!row.person_id||row.person_id.startsWith('source:'))continue;
+   const entry=get(row.person_id);
+   name(entry,row.display_name||[row.first_name,row.last_name].filter(Boolean).join(' '));
+   entry.recruitment.push(row);
+  }
+  return [...entries.values()].map(entry=>({...entry,names:entry.names.sort((a,b)=>a.localeCompare(b))}))
+   .sort((a,b)=>(a.names[0]||'Name unavailable').localeCompare(b.names[0]||'Name unavailable')||a.id.localeCompare(b.id));
+ },[attendance,data.recruitment]);
+ const search=query.trim().toLowerCase();
+ const matches=people.filter(person=>!search||[
+  ...person.names,person.id,
+  ...person.participation.flatMap(row=>[row.company,row.title]),
+  ...person.recruitment.flatMap(row=>[row.source_company,row.source_title,row.current_employer,row.target_list])
+ ].some(value=>value?.toLowerCase().includes(search)));
+ const chosen=people.find(person=>person.id===selectedId);
+ function employers(person:GuestDirectoryEntry){
+  return [...new Set(person.recruitment.map(row=>row.current_employer?.trim()).filter(value=>value&&value.toLowerCase()!=='unknown'))].sort();
+ }
+ return <div className="space-y-5">
+  <div className="rounded-xl border border-white/15 bg-white/[.03] p-4">
+   <h3 className="font-display text-2xl">Guest directory</h3>
+   <p className="mt-2 text-sm text-white/70">One entry per verified native person linked to the available participation or recruitment evidence, across all events. Unmapped source identities remain in Audience and Recruitment for review; this is not the complete native person register.</p>
+   <label className="mt-4 block text-sm">Search by name, company, role or target list
+    <input type="search" value={query} onChange={event=>{setQuery(event.target.value);setLimit(50);setSelectedId(null);}} className="mt-2 w-full rounded border border-white/25 bg-transparent p-3"/>
+   </label>
+   <p className="mt-3 text-sm text-white/65" role="status">{matches.length} matching verified people in the available evidence</p>
+  </div>
+  {chosen&&<section className="rounded-xl border border-primary/40 p-4" aria-labelledby="guest-profile-heading">
+   <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="guest-profile-heading" className="font-display text-2xl">{chosen.names.join(' / ')||'Name unavailable'}</h3><Button variant="outline" onClick={()=>setSelectedId(null)}>Close profile</Button></div>
+   <p className="mt-2 text-sm text-white/65">Native person ID: <span className="break-all">{chosen.id}</span></p>
+   <p className="mt-3 text-sm"><strong>Employer in linked recruitment evidence:</strong> {employers(chosen).join(' / ')||'Unavailable'}</p>
+   <p className="mt-1 text-sm text-white/60">This is the employer reported by the existing recruitment projection, not a live verification or a complete employment history.</p>
+   <h4 className="mt-6 font-semibold">Event participation evidence</h4>
+   {chosen.participation.length?<div className="mt-2 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Event','Recorded company and role','Outcome'].map(label=><th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{[...chosen.participation].sort((a,b)=>(b.event_date||b.event_year||'').localeCompare(a.event_date||a.event_year||'')).map((row,index)=><tr key={row.event_id+':'+index} className="border-t border-white/10"><td className="p-3">{eventLabel(row)}</td><td className="p-3">{row.company}<br/>{row.title}</td><td className="p-3">{row.status}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-sm text-white/65">No linked participation evidence is available.</p>}
+   <h4 className="mt-6 font-semibold">Recruitment target evidence</h4>
+   <p className="mt-1 text-sm text-white/60">A target list entry is not a registration or an attendance record.</p>
+   {chosen.recruitment.length?<div className="mt-2 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Target list','Company and role on source list'].map(label=><th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{chosen.recruitment.map((row,index)=><tr key={index} className="border-t border-white/10"><td className="p-3">{row.target_list||'Unlabelled list'}</td><td className="p-3">{row.source_company||'Unavailable'}{row.source_title&&<><br/>{row.source_title}</>}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-sm text-white/65">No linked recruitment targets are available.</p>}
+  </section>}
+  <div className="overflow-x-auto rounded-xl border border-white/15"><table className="w-full text-left text-sm"><thead><tr>{['Person','Recorded employer (where available)','Participation records','Recruitment records'].map(label=><th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{matches.slice(0,limit).map(person=><tr key={person.id} className="border-t border-white/10"><td className="p-3"><button type="button" className="min-h-11 text-left text-primary underline" aria-expanded={selectedId===person.id} onClick={()=>setSelectedId(previous=>previous===person.id?null:person.id)}>{person.names.join(' / ')||'Name unavailable'}</button></td><td className="p-3">{employers(person).join(' / ')||'Unavailable'}</td><td className="p-3">{person.participation.length}</td><td className="p-3">{person.recruitment.length}</td></tr>)}</tbody></table>
+   {!matches.length&&<p className="p-4 text-sm text-white/65">No matching verified people in the available evidence.</p>}
+   {matches.length>limit&&<Button variant="outline" className="m-3" onClick={()=>setLimit(value=>value+50)}>Show 50 more</Button>}
+  </div>
+ </div>;
+}
+
 function Metric({label,value}:{label:string;value:string}){return <div className="rounded-xl border border-white/15 bg-white/[.03] p-4"><p className="text-sm text-white/60">{label}</p><p className="mt-1 text-3xl font-semibold text-[#9bf8ed]">{value}</p></div>}
