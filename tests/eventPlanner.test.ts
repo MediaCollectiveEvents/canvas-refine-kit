@@ -3,10 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { matchRoutes } from "react-router-dom";
 
-test("App temporarily redirects Calendar while event listings and details remain public", () => {
+test("App restores planner in staging while retaining the production redirect", () => {
   const app = readFileSync("src/App.tsx", "utf8");
   const paths = [...app.matchAll(/<Route path="([^"]+)"/g)].map(match => match[1]);
-  assert.ok(app.includes('<Route path="/events/calendar" element={<LegacyPublicRedirect to="/events" />} />'));
+  assert.ok(app.includes('<Route path="/events/calendar" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/events" />} />'));
   assert.ok(app.includes('<Route path="/events" element={<Events />} />'));
   const settings = JSON.parse(readFileSync("src/content/settings.json", "utf8"));
   assert.equal(settings.nav.find((item: { url?: string }) => item.url === "/events/calendar"), undefined);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getEventIndustryContext, getIndustryAccessLabel, getMajorIndustryEvents, getUpcomingCalendarEntries } from "../src/lib/industryEvents";
+import { filterPlannerEntriesByQuery, getEventIndustryContext, getIndustryAccessLabel, getMajorIndustryEvents, getUpcomingCalendarEntries } from "../src/lib/industryEvents";
 import { showsPlannerExperiences, getPlannerLocations, getIndustryEventIssues, getIndustryEvents, getIndustryMonths, getIndustryPlannerMonths, getIndustryPlannerYears, getPlannerEntryLink, getUndatedIndustryEvents } from "../src/lib/industryEvents";
 import { getAllEvents, getEventById } from "../src/lib/events";
 import { getYearCalendarSnapshot } from "../src/lib/eventCalendar";
@@ -231,4 +231,13 @@ test("public calendar excludes past start dates dynamically without removing can
   const dates = visible.map(entry => entry.kind === "media-collective" ? entry.event.date : entry.event.startDate!);
   assert.deepEqual(dates, [...dates].sort());
   assert.equal(JSON.stringify({ external, media }), before);
+});
+
+
+test("planner search combines terms and preserves source and date order", () => {
+  const entries = getIndustryPlannerMonths(2027, "all", media, external).flatMap(month => month.entries);
+  assert.deepEqual(filterPlannerEntriesByQuery(entries, "  DVB Amsterdam ").map(entry => entry.event.id), ["dvb-world-2027"]);
+  assert.deepEqual(filterPlannerEntriesByQuery(entries, "    "), entries);
+  assert.deepEqual(filterPlannerEntriesByQuery(entries, "unmatched-xyz"), []);
+  assert.ok(filterPlannerEntriesByQuery(entries, "MPTS London").some(entry => entry.kind === "media-collective" && entry.event.id === 5));
 });

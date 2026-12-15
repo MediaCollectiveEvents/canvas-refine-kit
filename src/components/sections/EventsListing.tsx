@@ -63,11 +63,12 @@ function ChronologicalGroups({ events }: { events: EventItem[] }) {
   </section>)}</div>;
 }
 
-export default function EventsListing({ content, layoutContent = eventsPageContent, showPastEventsInitially = false }: {
+export default function EventsListing({ content, layoutContent = eventsPageContent, showPastEventsInitially = false, showPlanner = false }: {
   content?: unknown;
   layoutContent?: typeof eventsPageContent;
   // Editors must still see historical records in the draft preview.
   showPastEventsInitially?: boolean;
+  showPlanner?: boolean;
 }) {
   const [showPastEvents, setShowPastEvents] = useState(showPastEventsInitially);
   const { hero, intro } = getEventContent(content);
@@ -103,6 +104,12 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
           </section>
         )}
 
+        {showPlanner && <section className="site-container py-6" aria-label="Industry year planner">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+            <div><h2 className="font-display text-xl text-white">Plan your industry year</h2><p className="mt-2 text-sm text-white/70">Browse Media Collective events and independently organised industry dates.</p></div>
+            <Link to="/events/calendar" className="site-secondary-action">Explore the Year Event Planner</Link>
+          </div>
+        </section>}
         <div id="event-results">
         {/* UPCOMING EVENTS */}
         {upcomingEvents.length > 0 && <section aria-label="Upcoming event listings" className={`site-section relative ${displayedIntro?.title ? "!pt-8 md:!pt-10" : ""}`}>

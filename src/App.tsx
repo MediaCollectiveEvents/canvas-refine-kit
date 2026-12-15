@@ -12,6 +12,7 @@ const InsightsSubmit = lazy(() => import("@/pages/InsightsSubmit"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Events = lazy(() => import("@/pages/Events"));
+const EventPlanner = lazy(() => import("@/pages/EventPlanner"));
 const EventDetails = lazy(() => import("@/pages/EventDetails"));
 const Partners = lazy(() => import("@/pages/Partners"));
 const Community = lazy(() => import("@/pages/Community"));
@@ -110,7 +111,7 @@ const App = () => {
               {/* Events */}
               <Route path="/events" element={<Events />} />
               {/* Calendar is temporarily deferred; its page, data and downloads remain intact. */}
-              <Route path="/events/calendar" element={<LegacyPublicRedirect to="/events" />} />
+              <Route path="/events/calendar" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/events" />} />
               <Route path="/events/:id" element={<EventDetails />} />
 
               {/* Insights and legacy article links */}

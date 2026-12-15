@@ -184,6 +184,17 @@ export function getPlannerLocations(year: number, mediaEvents: EventItem[], exte
     .sort((a, b) => a.localeCompare(b, "en-GB"));
 }
 
+export function filterPlannerEntriesByQuery(entries: PlannerEntry[], query: string): PlannerEntry[] {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter(entry => {
+    const fields = entry.kind === "media-collective"
+      ? [entry.event.title, entry.event.venue, entry.event.location, entry.event.summary, entry.event.description, entry.event.date, ...(entry.event.themeTags ?? []), ...(entry.event.topics ?? []), "Media Collective"]
+      : [entry.event.name, entry.event.organiser, entry.event.city, entry.event.country, entry.event.startDate, entry.event.endDate, entry.event.category, entry.event.category === "trade-show" ? "trade show exhibition" : "industry event"];
+    const haystack = fields.filter(Boolean).join(" ").toLowerCase();
+    return terms.every(term => haystack.includes(term));
+  });
+}
+
 export function getPlannerEntryLink(entry: PlannerEntry): string {
   return entry.kind === "media-collective" ? `/events/${entry.event.id}` : entry.event.sourceUrl;
 }
