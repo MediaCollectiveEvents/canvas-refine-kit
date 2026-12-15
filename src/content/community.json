@@ -1,16 +1,16 @@
 {
   "hero": {
     "eyebrow": "OUR COMMUNITY",
-    "title": "The Media Collective community",
-    "description": "Meet the people and organisations represented at our media and technology events."
+    "title": "A community across media and technology",
+    "description": "Bringing together the people shaping broadcasting, streaming and the future of media."
   },
   "sections": [
     {
       "id": "community-attendance",
       "type": "editorial",
       "eyebrow": "IN GOOD COMPANY",
-      "heading": "Who takes part",
-      "body": "Our events bring together people working across broadcasting, streaming, studios, sport, publishing and media technology."
+      "heading": "Different perspectives. Shared interests.",
+      "body": "Our community brings together people working across broadcasting, streaming, studios, sport, publishing and media technology. From C-suite executives and senior leaders to specialists working across technology, content and commercial functions, our events create space for conversations across the industry."
     },
     {
       "id": "community-organisations",
