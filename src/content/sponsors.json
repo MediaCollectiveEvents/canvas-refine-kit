@@ -104,7 +104,7 @@
       "name": "Signal Shift",
       "src": "/src/assets/event-producers/signalshift.png",
       "alt": "Signal Shift",
-      "description": "Signal Shift is a new publication for under 30's by under 30's. We want to give a voice to the next generation of the media industry by creating a channel for younger people who want to get involved.",
+      "description": "Signal Shift is a new publication for under-30s by under-30s. We want to give a voice to the next generation of the media industry by creating a channel for younger people who want to get involved.",
       "website": "https://www.signalshift.online/",
       "partnershipTypes": ["media-partner"],
       "mediaPartnerVisible": true
@@ -182,9 +182,18 @@
       "alt": "Zille"
     },
     {
+      "id": "appear",
       "src": "/uploads/appearlogo.png",
       "name": "Appear",
-      "website": "https://www.appear.net/"
+      "website": "https://www.appear.net/",
+      "relatedEventIds": [4]
+    },
+    {
+      "id": "ateme",
+      "src": "/uploads/ateme-off-air.svg",
+      "name": "Ateme",
+      "alt": "Ateme",
+      "relatedEventIds": [4]
     },
     {
       "name": "Waldo",
