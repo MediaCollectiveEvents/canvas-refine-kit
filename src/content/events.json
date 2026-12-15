@@ -147,7 +147,6 @@
       "description": "Media, broadcast and entertainment professionals met over breakfast at The Traveller during IBC 2026."
     },
     {
-      "historyLabel": "New for 2026",
       "whyAttend": [
         "Compare notes with senior industry peers.",
         "Hear perspectives from leading analysts and commentators.",
@@ -183,19 +182,19 @@
           "url": "https://decodetv.com"
         }
       ],
-      "endsAt": "2026-11-24T18:00:00+00:00",
-      "time": "14:00–18:00",
+      "endsAt": "2026-11-24T19:00:00+00:00",
+      "time": "14:00–19:00",
       "capacity_number": 120,
       "date": "2026-11-24",
       "venue": "White City House",
-      "capacity_label": "Attendees",
+      "capacity_label": "Capacity",
       "formatTags": [
         "networking",
         "industry-forum",
         "discussion"
       ],
       "location": "London",
-      "card_summary": "The 2026 forum on broadcast, streaming and media technology.",
+      "card_summary": "103 guests attended the 2026 forum on broadcast, streaming and media technology.",
       "whatToExpect": [
         "Debate with audience participation",
         "The provisional programme includes The Debrief, The Survival Guide, Unfiltered: Ask the Analysts, Faultline Futures and the decodeTV Impact Awards",
@@ -390,7 +389,7 @@
         "breakfast"
       ],
       "ctaHeading": "Start your IBC morning with us.",
-      "location": "a one-minute walk from the main entrance of the RAI Amsterdam",
+      "location": "Amsterdam",
       "card_summary": "Start your IBC day with conversation and introductions.",
       "subtitle": "Breakfast, coffee and good company before a busy day at IBC.",
       "whatToExpect": [
