@@ -1,3 +1,4 @@
+import {useOwnerEventBlock} from './owner-event-work';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { RepresentationCategory, RepresentationEvent } from '@/lib/sponsor-reports/gender-representation';
@@ -10,7 +11,7 @@ const fields = [
 const fieldClass = 'mt-1 block min-h-11 w-full rounded-lg border border-white/25 bg-[#102630] px-3';
 const emptyRow = (): RepresentationCategory => ({ label: '', panellists: 0, panellistsPercent: 0, combined: 0, combinedPercent: 0 });
 
-export default function OwnerGenderRepresentation({ client }: { client: FrankfurtOwnerClient }) {
+export default function OwnerGenderRepresentation({ client, scope }: { client: FrankfurtOwnerClient; scope?: string }) {
   const [events, setEvents] = useState<RepresentationEvent[]>([]);
   const [eventId, setEventId] = useState('off-air');
   const [attempt, setAttempt] = useState(0);
@@ -23,13 +24,14 @@ export default function OwnerGenderRepresentation({ client }: { client: Frankfur
     setError('');
     client.representationEvents().then(({ events }) => {
       if (!active) return;
-      setEvents(events);
-      setEventId(current => events.some(event => event.id === current) ? current : events[0]?.id ?? '');
+      const allowed = scope ? events.filter(event => event.id === scope) : events;
+      setEvents(allowed);
+      setEventId(current => allowed.some(event => event.id === current) ? current : allowed[0]?.id ?? '');
     }).catch(() => {
       if (active) setError('Gender representation settings could not be loaded.');
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [client, attempt]);
+  }, [client, attempt, scope]);
 
   const event = events.find(item => item.id === eventId);
   return <section aria-label="Gender Representation settings" className="my-6 rounded-xl border border-white/15 bg-[#122630] p-5">
@@ -39,9 +41,9 @@ export default function OwnerGenderRepresentation({ client }: { client: Frankfur
       <p role="alert" className="mt-3 text-amber-200">{error}</p>
       <Button type="button" variant="outline" className="mt-3" onClick={() => setAttempt(value => value + 1)}>Retry</Button>
     </> : event && <>
-      <label className="mt-4 block max-w-lg">Event<select className={fieldClass} value={eventId} onChange={e => setEventId(e.target.value)}>
+      {!scope&&<label className="mt-4 block max-w-lg">Event<select className={fieldClass} value={eventId} onChange={e => setEventId(e.target.value)}>
         {events.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
-      </select></label>
+      </select></label>}
       <RepresentationEditor key={event.id + ':' + attempt} client={client} event={event}
         onSaved={saved => setEvents(current => current.map(item => item.id === saved.id ? saved : item))}
         onReload={() => setAttempt(value => value + 1)} />
@@ -60,6 +62,8 @@ function RepresentationEditor({ client, event, onSaved, onReload }: {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const dirty=JSON.stringify(rows)!==JSON.stringify(event.draft??[emptyRow()]);
+  useOwnerEventBlock(pending||dirty);
   const update = (index: number, patch: Partial<RepresentationCategory>) => {
     setConfirmed(false);
     setRows(items => items.map((row, i) => i === index ? { ...row, ...patch } : row));
@@ -73,6 +77,7 @@ function RepresentationEditor({ client, event, onSaved, onReload }: {
     try {
       const saved = await client.saveRepresentation(event, action, rows.map(row => ({ ...row, label: row.label.trim() })));
       onSaved(saved);
+      setRows(saved.draft ?? [emptyRow()]);
       setConfirmed(false);
       setMessage(action === 'approve' ? 'Approved figures are available to authorised partners.' : action === 'unpublish' ? 'Figures are hidden from partner reports.' : 'Draft saved.');
     } catch (e) {

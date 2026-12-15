@@ -1,3 +1,4 @@
+import {useOwnerEventBlock} from './owner-event-work';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { attendanceLabels, type AttendanceReport, type AttendanceStatus } from '@/lib/sponsor-reports/attendance';
@@ -18,6 +19,7 @@ export default function OwnerOffAirAttendance({ client }: { client: FrankfurtOwn
   const matches = rows.filter(row => `${row.firstName} ${row.lastName} ${row.company}`
     .toLowerCase().includes(query.trim().toLowerCase()));
   const selected = matches.find(row => row.guestRef === guestRef);
+ useOwnerEventBlock(busy||!!selected&&status!==(report?.statuses[selected.guestRef]??'unconfirmed'));
   const controlClass = 'mt-1 min-h-11 w-full rounded-md border border-white/25 bg-[#102630] px-3';
 
   async function load() {

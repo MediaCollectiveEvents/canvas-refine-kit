@@ -1,3 +1,4 @@
+import {useOwnerEventBlock} from './owner-event-work';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { isEventHubStaging } from '@/lib/event-hub-backend';
@@ -38,6 +39,8 @@ export default function OwnerOffAirUpdate({ client }: { client: FrankfurtOwnerCl
   const tooLong = emailMessage.length > 10000;
   const canSend = !!subject.trim() && !!message.trim() && !tooLong && !busy && !isEventHubStaging;
 
+ const dirty=subject!==defaultSubject||message!==defaultMessage||signature!==defaultSignature||selected.length>0;
+ useOwnerEventBlock(busy||dirty);
   async function refreshRecipients() {
     setBusy(true);
     setError('');
@@ -75,6 +78,7 @@ export default function OwnerOffAirUpdate({ client }: { client: FrankfurtOwnerCl
       } else {
         setConfirmSend(false);
         setSelected([]);
+        setSubject(defaultSubject);setMessage(defaultMessage);setSignature(defaultSignature);
         setStatus(`Email accepted for delivery to ${accepted} ${accepted === 1 ? 'recipient' : 'recipients'}.`);
       }
     } catch (cause) {
@@ -127,6 +131,7 @@ export default function OwnerOffAirUpdate({ client }: { client: FrankfurtOwnerCl
     </fieldset>
     <Button type="button" variant="brand" disabled={!canSend || tested !== content || !confirmSend || !selected.length}
       onClick={() => void send('send')}>Send to selected recipients{selected.length ? ` (${selected.length})` : ''}</Button>
+    {dirty&&<Button type="button" variant="outline" disabled={busy} onClick={()=>{setSubject(defaultSubject);setMessage(defaultMessage);setSignature(defaultSignature);setSelected([]);setConfirmSend(false);setTested('');}}>Discard update changes</Button>}
     {error && <p role="alert" className="text-red-200">{error}</p>}
     {status && <p role="status" className="text-white/70">{status}</p>}
   </section>;

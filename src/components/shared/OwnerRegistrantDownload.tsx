@@ -1,3 +1,4 @@
+import {useOwnerEventBlock} from './owner-event-work';
 import {useState} from 'react';
 import {Download} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -6,6 +7,7 @@ import {currentReport} from '@/lib/sponsor-reports/report-versions';
 import {ownerRegistrantsCsv,withRegistrationDates} from '@/lib/sponsor-reports/owner-registrants-csv';
 export default function OwnerRegistrantDownload({client}:{client:FrankfurtOwnerClient}){
  const[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+ useOwnerEventBlock(busy);
  async function download(){setBusy(true);setError('');setMessage('');try{
   const[state,pending,preview]=await Promise.all([client.state(),client.unenriched(),client.sponsorPreview()]);
   const active=currentReport(state.versions,state.current);

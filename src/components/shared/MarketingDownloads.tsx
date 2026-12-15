@@ -1,3 +1,4 @@
+import {useOwnerEventBlock} from './owner-event-work';
 import EventGallery,{type GalleryAccess} from './EventGallery';
 import {useEffect,useState} from 'react';
 import {Button} from '@/components/ui/button';
@@ -9,6 +10,7 @@ export const marketingFiles:MarketingFile[]=[
 ];
 export default function MarketingDownloads({load,gallery,marketing,files=marketingFiles,eventName='OFF AIR'}:{files?:MarketingFile[];eventName?:string;load?:(file:MarketingFile)=>Promise<string>;gallery?:GalleryAccess;marketing?:GalleryAccess}){
  const [previews,setPreviews]=useState<Record<string,string|null>>({}),[busy,setBusy]=useState(''),[error,setError]=useState('');
+ useOwnerEventBlock(!!busy);
  useEffect(()=>{
   let active=true;
   if(load)for(const file of files){
