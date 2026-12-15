@@ -2,6 +2,7 @@ import {useEffect, useState, type FormEvent} from 'react';
 import {Button} from '@/components/ui/button';
 import {isEventHubStaging} from '@/lib/event-hub-backend';
 import OwnerCommercialIntelligence from './OwnerCommercialIntelligence';
+import type {GuestDirectoryResponse} from './OwnerAudienceExplorer';
 import type {FrankfurtOwnerClient} from '@/lib/sponsor-reports/supabase-connection';
 
 import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
@@ -17,6 +18,11 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
   const [accountQuery,setAccountQuery] = useState('');
   const [accountLimit,setAccountLimit] = useState(20);
   const [opportunityId,setOpportunity] = useState('');
+  const [guestDirectory,setGuestDirectory] = useState<GuestDirectoryResponse>();
+  const [guestQuery,setGuestQuery] = useState('');
+  const [guestId,setGuestId] = useState('');
+  const [guestLoading,setGuestLoading] = useState(false);
+  const [guestError,setGuestError] = useState('');
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
   const [error,setError] = useState('');
@@ -30,10 +36,35 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
   const opportunities = data?.opportunities.filter(row => row.account_id===account?.id) ?? [];
   const opportunity = opportunities.find(row => row.id===opportunityId) ?? opportunities[0];
 
+  const guests = [...(guestDirectory?.people??[])].sort((a,b)=>(a.names.join(' / ')||'').localeCompare(b.names.join(' / ')||'')||a.id.localeCompare(b.id));
+  const matchingGuests = guests.filter(person=>[person.id,...person.names,...person.employment.flatMap(row=>[row.employer??'',row.title??''])].some(value=>value.toLowerCase().includes(guestQuery.trim().toLowerCase())));
+  const guestName = (personId:string) => {
+    const person=guests.find(row=>row.id===personId);
+    return person?.names.filter(Boolean).join(' / ')||'Native person '+personId;
+  };
+  function clearGuestSelection(){setGuestId('');setGuestQuery('');}
+  async function loadGuestDirectory(){
+    if(guestLoading)return;
+    setGuestLoading(true);
+    setGuestError('');
+    try {
+      setGuestDirectory(await client.guestDirectory());
+      clearGuestSelection();
+    } catch {
+      setGuestError('Guest directory unavailable. Try loading it again.');
+    } finally {
+      setGuestLoading(false);
+    }
+  }
+
   function handler(action:CommercialAction, extra:Record<string,string> = {}) {
     return async (event:FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if(busy)return;
+      if(action==='link_person'&&isEventHubStaging&&!matchingGuests.some(row=>row.id===guestId)){
+        setError('Select an existing guest from the directory before linking.');
+        return;
+      }
       const form = event.currentTarget;
       const values = Object.fromEntries(Array.from(new FormData(form),([key,value]) => [key,String(value).trim()]));
       setBusy(true);
@@ -41,8 +72,9 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
       setMessage('');
       try {
         const saved = await client.commercialSave(action,{...values,...extra});
-        if(action==='create_account'){setAccount(saved.id);setAccountQuery('');setAccountLimit(20);setOpportunity('');}
+        if(action==='create_account'){setAccount(saved.id);setAccountQuery('');setAccountLimit(20);setOpportunity('');clearGuestSelection();}
         if(action==='create_opportunity')setOpportunity(saved.id);
+        if(action==='link_person')clearGuestSelection();
         form.reset();
         setMessage('Saved.');
         setData(await client.commercialList());
@@ -74,7 +106,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
           <table className="w-full text-left text-sm">
             <thead><tr>{['Account','Sponsorships','Opportunities','Linked people'].map(label=><th scope="col" key={label} className="p-3">{label}</th>)}</tr></thead>
             <tbody>{matchingAccounts.slice(0,accountLimit).map(row=><tr key={row.id} className={'border-t border-white/10'+(row.id===account?.id?' bg-primary/10':'')}>
-              <td className="p-3"><button type="button" disabled={busy} aria-pressed={row.id===account?.id} onClick={()=>{setAccount(row.id);setOpportunity('');}} className="min-h-11 text-left text-primary underline disabled:opacity-50">{row.name}{row.id===account?.id&&<span className="ml-2 text-xs text-white/65">(Selected)</span>}</button></td>
+              <td className="p-3"><button type="button" disabled={busy} aria-pressed={row.id===account?.id} onClick={()=>{setAccount(row.id);setOpportunity('');clearGuestSelection();}} className="min-h-11 text-left text-primary underline disabled:opacity-50">{row.name}{row.id===account?.id&&<span className="ml-2 text-xs text-white/65">(Selected)</span>}</button></td>
               <td className="p-3">{data.sponsorships.filter(item=>item.account_id===row.id).length}</td>
               <td className="p-3">{data.opportunities.filter(item=>item.account_id===row.id).length}</td>
               <td className="p-3">{new Set(data.relationships.filter(item=>item.account_id===row.id).map(item=>item.person_id)).size}</td>
@@ -99,10 +131,22 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
           </form>
           <form key={'relationship-'+account.id} className={card} onSubmit={handler('link_person',{account_id:account.id})}>
             <h3 className="font-semibold">Link an existing person</h3>
-            <label className="block">Native person ID<input name="person_id" className={field} required pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"/></label>
+            {isEventHubStaging?<div className="space-y-2">
+              {!guestDirectory&&<Button type="button" variant="outline" disabled={guestLoading||busy} onClick={()=>void loadGuestDirectory()}>{guestLoading?'Loading guest directory…':'Load guest directory'}</Button>}
+              {guestError&&<p role="alert" className="text-sm text-red-300">{guestError}</p>}
+              {guestDirectory&&<>
+                <label className="block">Search guests by name, employer, role or ID<input type="search" className={field} value={guestQuery} disabled={busy} onChange={event=>{setGuestQuery(event.target.value);setGuestId('');}}/></label>
+                <p className="text-sm text-white/65" role="status">{matchingGuests.length} matching guests</p>
+                <label className="block">Select an existing guest<select name="person_id" className={field} required value={guestId} disabled={busy} onChange={event=>setGuestId(event.target.value)}>
+                  <option value="">Choose a guest…</option>
+                  {matchingGuests.map(person=><option key={person.id} value={person.id}>{guestName(person.id)} · {person.id}</option>)}
+                </select></label>
+                {guestId&&<p className="text-sm text-white/65">Linking {guestName(guestId)} to {account.name}.</p>}
+              </>}
+            </div>:<label className="block">Native person ID<input name="person_id" className={field} required pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"/></label>}
             <label className="block">Relationship<input name="relationship" className={field} required maxLength={120}/></label>
-            <Button type="submit" disabled={busy}>Link person</Button>
-            {data.relationships.filter(row=>row.account_id===account.id).map(row=><p className="break-words text-sm" key={row.person_id+row.relationship}>{row.relationship} · {row.person_id}</p>)}
+            <Button type="submit" disabled={busy||(isEventHubStaging&&(!guestId||!matchingGuests.some(row=>row.id===guestId)))}>Link person</Button>
+            {data.relationships.filter(row=>row.account_id===account.id).map(row=><p className="break-words text-sm" key={row.person_id+row.relationship}>{guestDirectory?guestName(row.person_id):row.person_id} · {row.relationship}</p>)}
           </form>
         </div>
         <form key={'sponsorship-'+account.id} className={card} onSubmit={handler('record_sponsorship',{account_id:account.id})}>
