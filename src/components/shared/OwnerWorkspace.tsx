@@ -24,6 +24,51 @@ export function OwnerWorkspaceProvider({children,controlCentre=false,commercial=
  },[controlCentre,commercial]);
  return <Workspace.Provider value={{active,controlCentre,commercial,go:id=>{setActive(id);requestAnimationFrame(()=>{const title=document.getElementById('owner-workspace-title');title?.focus({preventScroll:true});title?.scrollIntoView({block:'start'});});}}}>{children}</Workspace.Provider>}
 export function OwnerPanel({id,children}:{id:string|string[];children:ReactNode}){const state=useContext(Workspace);const visible=!state||(Array.isArray(id)?id.includes(state.active):id===state.active);return <div className="owner-workspace-panel" hidden={!visible}>{children}</div>}
-export function OwnerWorkspaceNav(){const state=useContext(Workspace)!;const[query,setQuery]=useState('');const available=[...tools,...(state.controlCentre?[controlCentreTool]:[]),...(state.commercial?[commercialTool,audienceTool]:[])];const matched=available.filter(t=>`${t.label} ${t.hint} ${t.words}`.toLowerCase().includes(query.toLowerCase().trim()));return <aside className="owner-workspace-nav"><label className="owner-tool-search">Find a tool<input type="search" placeholder="Guests, passwords, photos…" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="owner-mobile-sections">Owner section<select value={state.active} onChange={e=>{state.go(e.target.value);setQuery('');}}>{available.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select></label><nav aria-label="Owner tools" className={query?'owner-tool-links is-searching':'owner-tool-links'}>{matched.map(t=><button key={t.id} type="button" aria-current={state.active===t.id?'page':undefined} onClick={()=>{state.go(t.id);setQuery('');}}><span>{t.label}</span><small>{t.hint}</small></button>)}{!matched.length&&<p role="status">No matching tools.</p>}</nav></aside>}
-export function OwnerOverview({count,draft}:{count:number|null;draft:boolean}){const state=useContext(Workspace)!;return <OwnerPanel id="overview"><section className="owner-overview"><h2>Everything for OFF AIR, in one place</h2><p>Choose a task below. Your guest list and all owner tools are available from the menu.</p><div className="owner-overview-stats"><strong>{count??'Unavailable'}<span>registrants in the current report</span></strong><strong>{draft?'Draft in progress':count===null?'No current report':'Report saved'}<span>{draft?'Review your changes before publishing':'No unpublished report changes'}</span></strong></div><div className="owner-task-grid">{tools.slice(1).map(t=><button type="button" key={t.id} onClick={()=>state.go(t.id)}><span>{t.label} <span aria-hidden="true">→</span></span><small>{t.hint}</small></button>)}</div></section></OwnerPanel>}
+const groups = [
+ {label:'Overview',ids:['overview']},
+ {label:'Events',ids:['registrants','new','walkins']},
+ {label:'Guests',ids:['audience','requests','connections']},
+ {label:'Commercial',ids:['commercial']},
+ {label:'Communications',ids:['marketing']},
+ {label:'Content',ids:['insights','speakers']},
+ {label:'Reporting',ids:['reports']},
+ {label:'Administration',ids:['partners','taxonomy','control-centre']},
+] as const;
+function availableTools(state:{controlCentre:boolean;commercial:boolean}){
+ return [...tools,...(state.controlCentre?[controlCentreTool]:[]),...(state.commercial?[commercialTool,audienceTool]:[])];
+}
+export function OwnerWorkspaceNav(){
+ const state=useContext(Workspace)!;
+ const [query,setQuery]=useState('');
+ const available=availableTools(state);
+ const search=query.toLowerCase().trim();
+ const grouped=groups.map(group=>({...group,items:group.ids.flatMap(id=>available.filter(t=>t.id===id && (!search || (group.label+' '+t.label+' '+t.hint+' '+t.words).toLowerCase().includes(search))))})).filter(group=>group.items.length);
+ const navigate=(id:string)=>{state.go(id);setQuery('');};
+ return <aside className="owner-workspace-nav">
+  <label className="owner-tool-search">Find a tool<input type="search" placeholder="Guests, reports, resources…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  <label className="owner-mobile-sections">Owner section<select value={state.active} onChange={e=>navigate(e.target.value)}>
+    {groups.map(group=>({label:group.label,items:group.ids.flatMap(id=>available.filter(t=>t.id===id))})).filter(group=>group.items.length).map(group=><optgroup key={group.label} label={group.label}>{group.items.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</optgroup>)}
+  </select></label>
+  <nav aria-label="Owner tools" className={search?'owner-tool-links is-searching':'owner-tool-links'}>
+   {grouped.map(group=><div key={group.label} className="owner-nav-group">
+    {group.label!=='Overview'&&<p className="owner-nav-heading">{group.label}</p>}
+    {group.items.map(t=><button key={t.id} type="button" aria-current={state.active===t.id?'page':undefined} onClick={()=>navigate(t.id)} title={t.hint}><span>{t.label}</span></button>)}
+   </div>)}
+   {!grouped.length&&<p role="status">No matching tools.</p>}
+  </nav>
+ </aside>;
+}
+export function OwnerOverview({count,draft}:{count:number|null;draft:boolean}){
+ const state=useContext(Workspace)!;
+ const available=availableTools(state);
+ return <OwnerPanel id="overview"><section className="owner-overview">
+  <h2>Overview</h2>
+  <p>Manage events, guests, partnerships and resources. Current event-specific tools are scoped to OFF AIR.</p>
+  <div className="owner-overview-stats"><strong>{count??'Unavailable'}<span>OFF AIR · Rows in current report</span></strong><strong>{draft?'Draft in progress':count===null?'No current report':'Report saved'}<span>{draft?'Review your changes before publishing':'No unpublished report changes'}</span></strong></div>
+  <h3 className="owner-overview-subheading">Quick actions</h3>
+  <div className="owner-task-grid">{['registrants','new','requests','reports'].flatMap(id=>available.filter(t=>t.id===id)).map(t=><button type="button" key={t.id} onClick={()=>state.go(t.id)}><span>{t.label} <span aria-hidden="true">→</span></span><small>{t.hint}</small></button>)}</div>
+  <h3 className="owner-overview-subheading">Management areas</h3>
+  <div className="owner-area-grid">{groups.filter(group=>group.label!=='Overview').map(group=>({...group,items:group.ids.flatMap(id=>available.filter(t=>t.id===id))})).filter(group=>group.items.length).map(group=><div key={group.label}><h4>{group.label}</h4>{group.items.map(t=><button key={t.id} type="button" onClick={()=>state.go(t.id)}>{t.label}<span aria-hidden="true"> →</span></button>)}</div>)}</div>
+ </section></OwnerPanel>;
+}
 export function OwnerDraftNotice(){const state=useContext(Workspace)!;return <div role="status" className="owner-draft-notice">You have unpublished report changes. Switching sections keeps your draft.<button type="button" onClick={()=>state.go('reports')}>Review and publish →</button></div>}
