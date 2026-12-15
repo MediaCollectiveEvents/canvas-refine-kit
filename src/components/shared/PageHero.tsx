@@ -129,6 +129,7 @@ export default function PageHero(props: PageHeroProps) {
           backgroundPosition: "center bottom",
           ...(fadeArtwork ? { maskImage: "linear-gradient(to right, black 80%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, black 80%, transparent 100%)" } : {}),
         }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block" style={{ background: "linear-gradient(90deg, #101d24 0%, rgba(16,29,36,0.97) 24%, rgba(16,29,36,0.86) 38%, rgba(16,29,36,0.34) 53%, transparent 70%)" }} />
         <MobileHeroArtwork path={props.mobileArtworkPath} />
       </>}
       {!identity && <div ref={mobileReference} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 site-gutter pt-8 pb-[60vw] sm:hidden">
@@ -140,9 +141,9 @@ export default function PageHero(props: PageHeroProps) {
       </div>}
       <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0 }} className="relative z-10 site-container py-4 text-left">
         {eyebrowText && <p className="mb-6 flex items-center gap-4 site-eyebrow text-[#9bd3c8]"><span aria-hidden="true" className="h-px w-10 shrink-0 bg-current" />{eyebrowText}</p>}
-        <h1 className={`site-page-h1 mb-5 max-w-2xl text-balance font-display font-light leading-[1.12] tracking-[-0.035em] text-[#f7f3eb] ${identity ? "text-[32px] sm:text-[40px] lg:text-5xl" : "text-[26px] sm:text-[32px] lg:text-4xl"} ${titleClassName}`}>{identity && title === homepageContent.hero.title ? <>{title.slice(0, title.lastIndexOf(" "))}{" "}<br />{title.slice(title.lastIndexOf(" ") + 1)}</> : title}</h1>
-        {description && <p className={`${identity ? "max-w-3xl text-[#9bd3c8]" : "max-w-xl text-[#f7f3eb]"} font-body text-base leading-relaxed ${descriptionClassName ?? ""}`}>{description.split("\n").map((line, index) => <span key={index} className={`block ${identity && (index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>}
-        {showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex flex-wrap items-center gap-3">
+        <h1 className={`site-page-h1 mb-5 max-w-[480px] sm:max-w-[min(480px,55vw)] text-balance font-display font-light leading-[1.12] tracking-[-0.035em] text-[#f7f3eb] ${identity ? "text-[32px] sm:text-[40px] lg:text-5xl" : "text-[26px] sm:text-[32px] lg:text-4xl"} ${titleClassName}`}>{identity && title === homepageContent.hero.title ? <>{title.slice(0, title.lastIndexOf(" "))}{" "}<br />{title.slice(title.lastIndexOf(" ") + 1)}</> : title}</h1>
+        {description && <p className={`${identity ? "max-w-[480px] sm:max-w-[min(480px,50vw)] text-[#9bd3c8]" : "max-w-[480px] sm:max-w-[min(480px,50vw)] text-[#f7f3eb]"} font-body text-base leading-relaxed ${descriptionClassName ?? ""}`}>{description.split("\n").map((line, index) => <span key={index} className={`block ${identity && (index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>}
+        {showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
           {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
             {primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}
           </Button>}
