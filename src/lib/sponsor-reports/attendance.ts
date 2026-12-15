@@ -8,5 +8,6 @@ export const attendanceLabels = {
 export type AttendanceStatus = keyof typeof attendanceLabels;
 export type AttendanceReport = {
   closesAt: string | null;
+  reportStatus?: 'provisional' | 'final' | 'unavailable';
   statuses: Record<string, AttendanceStatus>;
 };

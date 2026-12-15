@@ -14,6 +14,7 @@ export default function PartnerAttendanceReport({rows,report,onWhoAttended,event
  return <section id="attendance-report" className="mt-12 rounded-2xl border border-primary/25 bg-[#102630] p-6 sm:p-9">
   <h2 className="font-display text-2xl font-semibold sm:text-3xl">{eventName} attendance report</h2>
   <p className="mt-4 text-white/70">{eventName} took place on {eventDate}. Attendance statuses reflect Eventbrite check-ins and {eventName==='OFF AIR'?'corrections shared by approved sponsors':'any updates saved by your sponsor team'}.</p>
+  {(!rows||!report)&&<p className="mt-5 text-white/65">Attendance totals are unavailable.</p>}
   {rows&&report&&<dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
    {Object.entries(attendanceLabels).map(([key,label])=><div key={key} className="rounded-xl border border-white/10 p-4">
     <dt className="text-sm text-white/70">{label}</dt>

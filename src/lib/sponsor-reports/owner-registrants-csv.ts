@@ -8,6 +8,6 @@ export function withRegistrationDates(rows:Row[],registrations:{firstName:string
 }
 export function ownerRegistrantsCsv(rows:Row[]){
  const date=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(value)):'';
- const cell=(value:string)=>{const safe=/^[\s\u0000-\u001f]*[=+\-@]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
+ const cell=(value:string = '')=>{const safe=/^[\s\u0000-\u001f]*[=+\-@]/.test(value)?"'"+value:value;return '"'+safe.replace(/"/g,'""')+'"';};
  return '\uFEFF'+[['First name','Last name','Email','Company','Job title','LinkedIn URL','Registration date (London)'],...rows.map(r=>[r.firstName,r.lastName,r.email??'',r.company,r.jobTitle,r.linkedin??'',date(r.registeredAt)])].map(r=>r.map(cell).join(',')).join('\r\n');
 }

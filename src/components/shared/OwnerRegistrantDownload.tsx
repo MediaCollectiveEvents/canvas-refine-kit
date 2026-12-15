@@ -2,12 +2,15 @@ import {useState} from 'react';
 import {Download} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import type {FrankfurtOwnerClient} from '@/lib/sponsor-reports/supabase-connection';
+import {currentReport} from '@/lib/sponsor-reports/report-versions';
 import {ownerRegistrantsCsv,withRegistrationDates} from '@/lib/sponsor-reports/owner-registrants-csv';
 export default function OwnerRegistrantDownload({client}:{client:FrankfurtOwnerClient}){
  const[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  async function download(){setBusy(true);setError('');setMessage('');try{
   const[state,pending,preview]=await Promise.all([client.state(),client.unenriched(),client.sponsorPreview()]);
-  const rows=withRegistrationDates([...(state.versions[state.versions.length-1]?.rows??[]),...pending.rows.map(row=>({...row,email:row.email??''}))],preview.raw.rows);
+  const active=currentReport(state.versions,state.current);
+  if(!active&&!pending.syncedAt)throw Error('No current report or registration snapshot is available.');
+  const rows=withRegistrationDates([...(active?.rows??[]),...pending.rows.map(row=>({...row,email:row.email??''}))],preview.raw.rows);
   if(!rows.length)throw Error('There are no registrants to download.');
   const url=URL.createObjectURL(new Blob([ownerRegistrantsCsv(rows)],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=`OFF_AIR_Registrants_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

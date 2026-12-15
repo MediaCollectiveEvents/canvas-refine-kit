@@ -9,7 +9,7 @@ import {speakerError} from '@/lib/speakers/errors';
 import {validateGalleryImage,type GalleryImage} from './gallery';
 import type { Guest } from './enriched-review';
 import type { Version } from '@/pages/SponsorReportUploadPreview';
-import {isEventHubRehearsalReady,projectUrl,publishableKey} from '../event-hub-backend';
+import {isEventHubRehearsalReady,isEventHubStaging,projectUrl,publishableKey} from '../event-hub-backend';
 export {isEventHubRehearsalReady,projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
@@ -263,7 +263,7 @@ export class FrankfurtOwnerClient {
   async linkRegistration(registration:string,guest:{email:string;attendeeId:string},remove=false){await this.call('/rest/v1/rpc/portal_owner_link_registration',{p_registration:registration,p_email:guest.email,p_reference:guest.attendeeId,p_remove:remove});}
   async deleteRegistration(registration:string,deleted:boolean){await this.call('/rest/v1/rpc/portal_owner_registration_delete',{p_registration:registration,p_deleted:deleted});}
   async unenriched(){return await this.call('/rest/v1/rpc/portal_owner_unenriched') as unknown as {syncedAt:string|null;rawCount:number;enrichedCount:number;deletedRows?:(EventbriteReport['rows'][number]&{attendeeId:string;deletedAt:string})[];rows:(EventbriteReport['rows'][number]&{attendeeId:string})[]};}
-  async syncEventbrite(){return await this.call('/functions/v1/eventbrite-sync') as unknown as {count:number;revision:number;unchanged:boolean};}
+  async syncEventbrite(){if(isEventHubStaging)throw new Error('Live Eventbrite synchronisation is disabled in Rehearsal.');return await this.call('/functions/v1/eventbrite-sync') as unknown as {count:number;revision:number;unchanged:boolean};}
   async state(){return await this.call('/rest/v1/rpc/portal_owner_state',{p_event:'off-air'}) as unknown as OwnerState;}
   async publish(rows:Guest[],name:string,base:number){return await this.call('/rest/v1/rpc/portal_owner_publish',{p_event:'off-air',p_rows:rows,p_name:name,p_base:base,p_agreed:true}) as unknown as OwnerState;}
   async restore(version:number,base:number){return await this.call('/rest/v1/rpc/portal_owner_restore',{p_event:'off-air',p_revision:version,p_base:base}) as unknown as OwnerState;}
@@ -283,7 +283,7 @@ export class FrankfurtSponsorClient extends FrankfurtOwnerClient {
  async accept(sponsor:string,version:string,agreed:boolean){return await this.call('/rest/v1/rpc/portal_sponsor_accept',{p_event:'off-air',p_sponsor:sponsor,p_version:version,p_agreed:agreed}) as unknown as SponsorState;}
 }
 
-export type EventbriteReport={syncedAt:string|null;canViewEmail:boolean;rows:{firstName:string;lastName:string;company:string;jobTitle:string;ticketType:string;status:string;registeredAt:string;linkedin?:string;email?:string;guestRef?:string|null}[]};
+export type EventbriteReport={rehearsalFixture?:boolean;syncedAt:string|null;canViewEmail:boolean;rows:{firstName:string;lastName:string;company:string;jobTitle:string;ticketType:string;status:string;registeredAt:string;linkedin?:string;email?:string;guestRef?:string|null}[]};
 export type MeetingInterest={guestRef:string;guest:import('./guest-list').SponsorGuest;current:boolean;partner:string;requester:string;selectedAt:string};
 
 export type SponsorLogin={sponsorId:string;userId:string;company:string;email:string;active:boolean;confirmed:boolean;expiresAt:string;canViewEmail:boolean;deletedAt?:string|null;firstSignInAt?:string|null;lastSignInAt?:string|null;termsAcceptedAt?:string|null;termsVersion?:string};
