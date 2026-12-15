@@ -1,5 +1,5 @@
 .owner-workspace-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:28px}
-.owner-workspace-nav{position:sticky;top:110px;border:1px solid #ffffff20;background:#10242e;border-radius:14px;padding:12px;max-height:calc(100svh - 130px);overflow:auto}
+.owner-workspace-nav{position:static;border:1px solid #ffffff20;background:#10242e;border-radius:14px;padding:12px;max-height:none}
 .owner-tool-search{display:block;font-size:12px;color:#ffffffaa;padding:4px}
 .owner-tool-search input,.owner-mobile-sections select{width:100%;display:block;margin-top:8px;border:1px solid #ffffff35;border-radius:8px;background:#0a1b23;padding:10px;font-size:14px;color:white;min-height:44px}
 .owner-tool-links{display:grid;gap:4px;margin-top:12px}
@@ -8,7 +8,7 @@
 .owner-tool-links button small{font-size:11px;line-height:1.4;display:block;color:#ffffff88;margin-top:4px}
 .owner-tool-links button:hover,.owner-tool-links button[aria-current=page]{border-color:#35c6bd70;background:#35c6bd18;color:#35c6bd}
 .owner-workspace-content{min-width:0}
-.eventhub-owner-mobile main.site-header-clearance{padding-top:190px}
+.eventhub-owner-mobile main.site-header-clearance{padding-top:var(--site-header-height, 120px)}
 .owner-workspace-panel[hidden]{display:none!important}
 .owner-workspace-panel>section:first-child{margin-top:0}
 .owner-mobile-sections{display:none}
@@ -31,5 +31,18 @@
 @media(max-width:767px){.owner-workspace-grid{grid-template-columns:1fr;gap:18px;margin-top:20px}.owner-workspace-nav{position:static;max-height:none;padding:12px}.owner-mobile-sections{display:block;font-size:12px;color:#ffffffaa;margin-top:12px}.owner-tool-links:not(.is-searching){display:none}.owner-tool-links.is-searching{max-height:260px;overflow:auto}.owner-overview h2{font-size:23px}.owner-overview-stats{gap:10px}.owner-overview-stats>strong{font-size:21px;padding:15px}.owner-task-grid{gap:10px}.owner-task-grid>button{padding:14px}.owner-task-grid>button>span{font-size:14px}.owner-workspace-header h1{font-size:28px}}
 @media(max-width:767px){.eventhub-owner-mobile main.site-header-clearance{padding-top:112px}}
 
-#owner-workspace-title{scroll-margin-top:190px;outline:none}
+#owner-workspace-title{scroll-margin-top:140px;outline:none}
 @media(max-width:767px){#owner-workspace-title{scroll-margin-top:115px}}
+
+/* Grouped owner navigation; one page scroll rather than a nested sidebar. */
+.owner-nav-group{display:grid;gap:3px;margin-top:10px}
+.owner-nav-group:first-child{margin-top:0}
+.owner-nav-heading{padding:8px 10px 3px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#9bd3c8;border-top:1px solid #ffffff18}
+.owner-tool-links button{width:100%;min-height:44px;padding:8px 10px}
+.owner-overview-subheading{font-size:18px;font-weight:600;margin:28px 0 12px}
+.owner-area-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.owner-area-grid>div{min-width:0;padding:16px;border:1px solid #ffffff20;border-radius:10px;background:#122630}
+.owner-area-grid h4{font-size:15px;font-weight:600;color:#9bd3c8;margin-bottom:8px}
+.owner-area-grid button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:44px;padding:8px 0;font-size:14px;border-top:1px solid #ffffff12}
+.owner-area-grid button:hover{color:#35c6bd}
+@media(max-width:480px){.owner-area-grid,.owner-task-grid,.owner-overview-stats{grid-template-columns:1fr}.owner-workspace-header{gap:14px}.owner-workspace-actions{gap:10px}}
