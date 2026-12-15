@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { articleDate, formatArticleDate, sortArticles, getArticleBySlug, getArticleEvents, getArticlesForEvent, getArticles } from "../src/lib/articles";
+import { articleDate, articleReadingMinutes, formatArticleDate, sortArticles, getArticleBySlug, getArticleEvents, getArticlesForEvent, getArticles } from "../src/lib/articles";
+import ArticlesPreview from "../src/cms/previews/ArticlesPreview";
 import ArticleRelatedEvents from "../src/components/shared/ArticleRelatedEvents";
 import type { Article } from "../src/lib/contentMetadata";
 const article = (slug: string, date: string, ids?: number[]): Article => ({ slug, date, title: slug, category: "Community", excerpt: "", relatedEventIds: ids });
@@ -52,4 +53,15 @@ test("article relationship UI is conditional and uses numeric detail routes", ()
   assert.match(markup, /href="\/events\/1"/);
   assert.match(markup, /href="\/events\/4"/);
   assert.doesNotMatch(markup, /calendar|Register/);
+});
+
+
+test("the published OFF AIR article and its CMS preview share the approved title and reading time", () => {
+  const post = getArticleBySlug("off-air-2026-beyond-broadcast")!;
+  const minutes = articleReadingMinutes(post);
+  assert.ok(minutes && minutes > 1);
+  assert.equal(post.title, "OFF AIR: Is Normal Service Over?");
+  const preview = renderToStaticMarkup(createElement(ArticlesPreview, { entry: { getIn: () => ({ posts: [post] }) } }));
+  assert.ok(preview.includes(post.title));
+  assert.ok(preview.includes(`${minutes} min read`));
 });
