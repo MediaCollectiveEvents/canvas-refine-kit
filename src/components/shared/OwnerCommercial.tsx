@@ -37,6 +37,16 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
   const opportunity = opportunities.find(row => row.id===opportunityId) ?? opportunities[0];
 
   const guests = [...(guestDirectory?.people??[])].sort((a,b)=>(a.names.join(' / ')||'').localeCompare(b.names.join(' / ')||'')||a.id.localeCompare(b.id));
+  // A name match is evidence for review, not an identity mapping or a
+  // commercial relationship. Do not match aliases or ambiguous account names.
+  const companyKey=(value:string|null|undefined)=>(value??'').trim().replace(/\s+/g,' ').toLowerCase();
+  const accountKey=companyKey(account?.name);
+  const uniqueAccountName=!!accountKey&&(data?.accounts.filter(row=>companyKey(row.name)===accountKey).length===1);
+  const matchingEmployment=uniqueAccountName?guests.flatMap(person=>{
+    const observations=person.employment.filter(row=>companyKey(row.employer)===accountKey)
+      .sort((a,b)=>(b.observed_on||b.event_year||'').localeCompare(a.observed_on||a.event_year||''));
+    return observations.length?[{person,observations}]:[];
+  }):[];
   const matchingGuests = guests.filter(person=>[person.id,...person.names,...person.employment.flatMap(row=>[row.employer??'',row.title??''])].some(value=>value.toLowerCase().includes(guestQuery.trim().toLowerCase())));
   const guestName = (personId:string) => {
     const person=guests.find(row=>row.id===personId);
@@ -123,6 +133,25 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
       </form>
       {account&&<>
         <div className="rounded-xl border border-primary/30 p-4"><p className="text-sm text-white/65">Selected commercial account</p><h3 className="mt-1 font-display text-2xl">{account.name}</h3><p className="mt-1 text-sm text-white/65">All forms and records below apply to this account.</p></div>
+        {isEventHubStaging&&<section className={card} aria-labelledby="commercial-employment-title">
+          <h3 id="commercial-employment-title" className="font-display text-xl">People with matching employment evidence</h3>
+          <p className="text-sm text-white/65">Read-only observations from the native guest directory where the recorded company name matches {account.name}. These may be historical and do not establish current employment or create commercial relationships.</p>
+          {!guestDirectory&&<Button type="button" variant="outline" disabled={guestLoading||busy} onClick={()=>void loadGuestDirectory()}>{guestLoading?'Loading guest directory…':'Load guest directory'}</Button>}
+          {guestError&&<p role="alert" className="text-sm text-red-300">{guestError}</p>}
+          {guestDirectory&&(!uniqueAccountName?<p className="text-sm text-white/65">Account name is not unique. Review company identity before matching evidence.</p>:<>
+            <p className="text-sm text-white/65" role="status">{matchingEmployment.length} people with matching recorded company evidence</p>
+            {matchingEmployment.length>0?<div className="overflow-x-auto rounded-lg border border-white/15"><table className="w-full text-left text-sm">
+              <thead><tr>{['Person','Recorded role and source','Commercial relationship'].map(label=><th key={label} scope="col" className="p-3">{label}</th>)}</tr></thead>
+              <tbody>{matchingEmployment.map(({person,observations})=><tr key={person.id} className="border-t border-white/10">
+                <td className="p-3 align-top">{guestName(person.id)}</td>
+                <td className="p-3"><ul className="space-y-2">{observations.map(row=><li key={JSON.stringify([row.source_version,row.kind,row.ordinal])}>
+                  {row.title||'Role unavailable'}<p className="text-xs text-white/65">{[row.kind==='linkedin_employment'?'LinkedIn employment snapshot':row.event||'Historical observation',row.observed_on||row.event_year||'Date unavailable',row.source,row.source_row&&'row '+row.source_row].filter(Boolean).join(' · ')}</p>
+                </li>)}</ul></td>
+                <td className="p-3 align-top">{data.relationships.filter(row=>row.account_id===account.id&&row.person_id===person.id).map(row=>row.relationship).join(' / ')||'Not explicitly linked'}</td>
+              </tr>)}</tbody>
+            </table></div>:<p className="text-sm text-white/65">No matching employment observations in the available native evidence. Other source records may still need review.</p>}
+          </>)}
+        </section>}
         <div className="grid gap-4 lg:grid-cols-2">
           <form key={'opportunity-'+account.id} className={card} onSubmit={handler('create_opportunity',{account_id:account.id})}>
             <h3 className="font-semibold">Add an opportunity</h3>
@@ -132,8 +161,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
           <form key={'relationship-'+account.id} className={card} onSubmit={handler('link_person',{account_id:account.id})}>
             <h3 className="font-semibold">Link an existing person</h3>
             {isEventHubStaging?<div className="space-y-2">
-              {!guestDirectory&&<Button type="button" variant="outline" disabled={guestLoading||busy} onClick={()=>void loadGuestDirectory()}>{guestLoading?'Loading guest directory…':'Load guest directory'}</Button>}
-              {guestError&&<p role="alert" className="text-sm text-red-300">{guestError}</p>}
+              {!guestDirectory&&<p className="text-sm text-white/65">Load the guest directory in the employment evidence section above to select a person.</p>}
               {guestDirectory&&<>
                 <label className="block">Search guests by name, employer, role or ID<input type="search" className={field} value={guestQuery} disabled={busy} onChange={event=>{setGuestQuery(event.target.value);setGuestId('');}}/></label>
                 <p className="text-sm text-white/65" role="status">{matchingGuests.length} matching guests</p>
