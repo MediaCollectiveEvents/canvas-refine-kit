@@ -110,7 +110,6 @@ export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionPro
               </div>;
             })}
           </div>
-          <a href="/community" className="site-secondary-action mt-6 min-h-11">Meet the community</a>
       </div>
     </SectionWrapper>
   );
