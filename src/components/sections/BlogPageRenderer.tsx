@@ -83,27 +83,32 @@ export interface BlogPageRendererProps {
     url?: string;
   }[];
   posts: BlogPost[];
+  beforeClosing?: React.ReactNode;
 }
 
 const BlogPageRenderer: React.FC<BlogPageRendererProps> = ({
   sections,
   posts,
+  beforeClosing,
 }) => {
   const visibleSections = sections.filter((s) => !s.hidden);
 
   return (
     <>
-      {visibleSections.map((section, index) => {
+      {[...visibleSections.filter(section => section.type !== "cta"), ...(beforeClosing ? [{type: "beforeClosing", id: "before-closing"} as BlogPageRendererProps["sections"][number]] : []), ...visibleSections.filter(section => section.type === "cta")].map((section, index) => {
         const key = section.id ?? `${section.type}-${index}`;
 
 
         switch (section.type) {
           case "postsGrid":
             return (
-              <PageSection key={key} className="site-surface-dark">
+              <PageSection key={key} id="browse-insights" className="site-surface-dark scroll-mt-28 lg:scroll-mt-48">
                 <EditorialLibrary posts={posts} title={section.title ?? "Latest insights"} description={section.description} />
               </PageSection>
             );
+
+          case "beforeClosing":
+            return <React.Fragment key={key}>{beforeClosing}</React.Fragment>;
 
           case "divider":
             // The closing section supplies one subtle boundary without a spacer.

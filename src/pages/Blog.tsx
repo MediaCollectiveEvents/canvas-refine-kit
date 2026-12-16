@@ -3,6 +3,7 @@ import { getArticles } from "@/lib/articles";
 import { useState } from "react";
 import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageSection from "@/components/shared/PageSection";
+import { Button } from "@/components/ui/button";
 import Seo from "@/components/shared/Seo";
 // src/pages/Blog.tsx
 
@@ -34,14 +35,20 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
           description={hero?.description}
           // Unified hero image & controls from CMS
           image={hero?.image}
+          primaryCtaText="Browse insights"
+          primaryCtaHref="#browse-insights"
+          secondaryCtaText="Contribute to Insights"
+          secondaryCtaHref="#contribute-to-insights"
         />
 
-        <BlogPageRenderer sections={sections} posts={posts} />
-        <PageSection className="border-t border-white/10 site-section-compact">
+        <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
+          <p className="site-eyebrow mb-4 text-[#8FC7C1]">SHARE YOUR PERSPECTIVE</p>
           <h2 className="site-heading">Contribute to Insights</h2>
-          <button type="button" className="site-secondary-action mt-3 min-h-11" onClick={() => setEnquiryOpen(true)}>Ask about contributing</button>
-        </PageSection>
-        <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" />
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Have an industry perspective, practical experience or an idea worth exploring? We welcome original analysis, informed opinions and lessons from across broadcasting, streaming and media technology.</p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Tell us about yourself and your proposed topic. If it fits our editorial programme, we can discuss the next steps and arrange contributor access. Articles are reviewed before publication.</p>
+          <Button variant="brand" size="lg" className="mt-6 rounded-full" onClick={() => setEnquiryOpen(true)}>Propose an article</Button>
+        </PageSection>} />
+        <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" enquirySubject="Insights article proposal" />
       </main>
 
       <Footer />
