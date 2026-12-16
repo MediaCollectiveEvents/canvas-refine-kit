@@ -60,7 +60,7 @@ export default function HomepageRenderer({ sections, onRegister }: HomepageRende
   }
   return (
     <>
-      {["upcomingEventsIntro", "aboutIntro", "whoAttends", "authorityStrip", "organisationsRepresented", "ourEvents", "partners", "eventDiscovery", "getInvolved", "testimonials"].flatMap(type => visible.filter(section => section.type === type).map(render))}
+      {["eventDiscovery", "upcomingEventsIntro", "aboutIntro", "whoAttends", "authorityStrip", "organisationsRepresented", "ourEvents", "partners", "getInvolved", "testimonials"].flatMap(type => visible.filter(section => section.type === type).map(render))}
       {visible.filter(section => !["eventDiscovery", "getInvolved", "aboutIntro", "upcomingEventsIntro", "whoAttends", "testimonials", "partners", "organisationsRepresented", "ourEvents", "authorityStrip", "joinCommunity"].includes(section.type)).map(render)}
       {visible.filter(section => section.type === "joinCommunity").map(render)}
     </>

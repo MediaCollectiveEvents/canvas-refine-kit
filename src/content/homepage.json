@@ -11,7 +11,7 @@
     "theme": "dark",
     "primaryCta": {
       "label": "Explore our events",
-      "url": "#next-event"
+      "url": "#events-for-you"
     },
     "imageOffset": 0,
     "overlayStrength": 0,
@@ -70,7 +70,7 @@
         "tone": "default",
         "disableEmphasis": false
       },
-      "hidden": false,
+      "hidden": true,
       "cta": {
         "label": "Learn More",
         "url": "/events"
@@ -152,7 +152,7 @@
           "label": "Industry shows & conferences"
         }
       ],
-      "hidden": true,
+      "hidden": false,
       "interestsLabel": "By interest",
       "resultsHeading": "Coming up for you",
       "intro": "Signature events",
