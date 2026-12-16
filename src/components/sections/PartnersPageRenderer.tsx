@@ -55,11 +55,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
   const [logosPaused, setLogosPaused] = useState(false);
   if (!Array.isArray(sections)) return null;
   const visible = sections.filter(section => !section.hidden);
-  const visibleSections = [
-    ...visible.filter(section => section.type === "partnersBenefits"),
-    ...visible.filter(section => section.type === "partnersTiers"),
-    ...visible.filter(section => !["partnersBenefits", "partnersTiers"].includes(section.type)),
-  ];
+  const visibleSections = visible;
   return (
     <>
       {visibleSections.map(section => {
@@ -140,9 +136,10 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
                 <a href="/eventhub/" className="site-secondary-action mt-6 min-h-11">Open the Event Hub</a>
               </PageSection>
             );
+          case "partnerOpportunities":
           case "partnersTiers":
             return (
-              <PageSection key={section.id ?? section.type} id="partner-formats" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
+              <PageSection key={section.id ?? section.type} id={section.type === "partnerOpportunities" ? "partner-opportunities" : "partner-formats"} className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
                 <JourneyHeading step={section.eyebrow} title={section.heading} description={section.body} className="mb-10 !max-w-[70ch]" />
                 <div className="grid gap-8 md:grid-cols-3">
                   {(section.blocks ?? []).map(block => (
@@ -164,7 +161,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
                   isEventHubStaging || import.meta.env.DEV
                     ? <div className="flex flex-wrap gap-3">
                         {section.cta && <Button variant="brand" size="lg" asChild><a href={section.cta.url}>{section.cta.label}</a></Button>}
-                        <Button variant="outline" size="lg" onClick={onRegister}>Register partnership interest</Button>
+                        <Button variant="outline" size="lg" className="rounded-full" onClick={onRegister}>Register partnership interest</Button>
                       </div>
                     : section.cta && <Button variant="brand" size="lg" asChild><a href={section.cta.url}>{section.cta.label}</a></Button>
                 } />

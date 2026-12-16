@@ -45,3 +45,12 @@ test("the partner carousel includes the four OFF AIR sponsors and explains Event
   assert.match(html, /Your partnership\. Your Event Hub\./);
   assert.match(html, /aria-keyshortcuts="Space"/);
 });
+
+
+test("partnership opportunities precede audience, event programme and Event Hub benefits", () => {
+  const html = renderPartners();
+  for (const heading of ["Event partnerships", "Programme collaboration", "Collaborative event development"]) assert.ok(html.includes(heading));
+  const positions = ['id="partner-opportunities"', 'id="partner-authority"', 'id="partner-formats"', 'id="partner-objectives"', 'id="partner-conversation"'].map(marker => html.indexOf(marker));
+  assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
+  assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Arrange a Call/);
+});

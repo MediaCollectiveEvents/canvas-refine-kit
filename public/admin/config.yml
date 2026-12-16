@@ -898,7 +898,8 @@ collections:
                   - { label: Authority Strip, value: authorityStrip }
                   - { label: Home Testimonials (shared), value: testimonials }
                   - { label: Partnership Process, value: partnerProcess }
-                  - { label: Partnership Opportunities, value: partnersBenefits }
+                  - { label: Event Hub Benefits, value: partnersBenefits }
+                  - { label: Partnership Opportunities, value: partnerOpportunities }
                   - { label: Organisations Represented, value: organisationsRepresented }
                   - { label: Ways We Can Work Together, value: partnersTiers }
                   - { label: Join Us CTA, value: joinUs }

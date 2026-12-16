@@ -147,7 +147,7 @@ export default function PageHero(props: PageHeroProps) {
           {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
             {primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}
           </Button>}
-          {secondaryCtaText && <Button size="lg" variant="outline" className="min-h-11" asChild={!!secondaryCtaHref && !onSecondaryClick} onClick={onSecondaryClick}>
+          {secondaryCtaText && <Button size="lg" variant="outline" className="min-h-11 rounded-full" asChild={!!secondaryCtaHref && !onSecondaryClick} onClick={onSecondaryClick}>
             {secondaryCtaHref && !onSecondaryClick ? <a href={secondaryCtaHref}>{secondaryCtaText}</a> : secondaryCtaText}
           </Button>}
         </div>}

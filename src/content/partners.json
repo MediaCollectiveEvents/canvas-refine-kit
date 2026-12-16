@@ -16,9 +16,51 @@
     "mobileCrop": "cover",
     "title": "Connect with the right audience",
     "image": "/uploads/website-hero-partners.png",
-    "description": "Build awareness, connect and form lasting relationships with a carefully curated audience."
+    "description": "Partner with our events, contribute to industry discussions or work with us to develop a gathering around your audience, topic or objective."
   },
   "sections": [
+    {
+      "id": "partner-opportunities",
+      "type": "partnerOpportunities",
+      "hidden": false,
+      "eyebrow": "WAYS TO WORK WITH US",
+      "heading": "Three ways to collaborate",
+      "body": "Choose the approach that fits your organisation and what you want to achieve.",
+      "blocks": [
+        {
+          "title": "Event partnerships",
+          "description": "Support an existing Media Collective event and connect with people working across broadcasting, streaming and media technology."
+        },
+        {
+          "title": "Programme collaboration",
+          "description": "Bring your expertise to industry discussions, panels, talks or editorial contributions where they fit the programme."
+        },
+        {
+          "title": "Collaborative event development",
+          "description": "Work with us to shape a gathering around a specific audience, topic or objective, from format and guest invitations to registration and delivery."
+        }
+      ]
+    },
+    {
+      "id": "partner-authority",
+      "type": "authorityStrip",
+      "hidden": false,
+      "eyebrow": "AT A GLANCE",
+      "metrics": [
+        {
+          "value": "300+",
+          "label": "Companies Represented"
+        },
+        {
+          "value": "5",
+          "label": "Event Formats"
+        }
+      ],
+      "locations": [
+        "London &",
+        "Amsterdam"
+      ]
+    },
     {
       "id": "partner-events",
       "type": "ourEvents",
@@ -107,26 +149,6 @@
       ]
     },
     {
-      "id": "partner-authority",
-      "type": "authorityStrip",
-      "hidden": false,
-      "eyebrow": "AT A GLANCE",
-      "metrics": [
-        {
-          "value": "300+",
-          "label": "Companies Represented"
-        },
-        {
-          "value": "5",
-          "label": "Event Formats"
-        }
-      ],
-      "locations": [
-        "London &",
-        "Amsterdam"
-      ]
-    },
-    {
       "id": "logos",
       "type": "partnersLogos",
       "hidden": false,
@@ -136,18 +158,6 @@
       "id": "Partner quote",
       "type": "testimonials",
       "hidden": true
-    },
-    {
-      "id": "cta",
-      "type": "joinUs",
-      "hidden": false,
-      "eyebrow": "PARTNER WITH US",
-      "heading": "Connect your brand with leaders across media and technology.",
-      "body": "Partnership opportunities are tailored to each event and partner.",
-      "cta": {
-        "label": "Arrange a Call",
-        "url": "https://calendly.com/mediacollective/call-with-chris"
-      }
     },
     {
       "id": "who-youll-meet",
@@ -177,6 +187,18 @@
         "Sony",
         "Warner Bros. Discovery"
       ]
+    },
+    {
+      "id": "cta",
+      "type": "joinUs",
+      "hidden": false,
+      "eyebrow": "PARTNER WITH US",
+      "heading": "Connect your brand with leaders across media and technology.",
+      "body": "Partnership opportunities are tailored to each event and partner.",
+      "cta": {
+        "label": "Arrange a Call",
+        "url": "https://calendly.com/mediacollective/call-with-chris"
+      }
     }
   ]
 }
