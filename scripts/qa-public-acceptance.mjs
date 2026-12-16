@@ -82,7 +82,7 @@ try {
         await page.getByRole('button',{name:'Contact us',exact:true}).click();
         const dialog=page.getByRole('dialog');
         await dialog.waitFor({state:'visible'});
-        assert(await dialog.getByRole('heading',{name:'Contact us'}).isVisible(),'Contact form missing');
+        await dialog.getByRole('heading',{name:'Contact us',exact:true}).waitFor({state:'visible',timeout:15000});
         const bounds=await dialog.boundingBox();
         assert(bounds&&bounds.x>=-1&&bounds.x+bounds.width<=width+1,'Contact dialog overflows');
         await page.screenshot({path:out+'/contact-'+width+'.png',animations:'disabled'});

@@ -21,6 +21,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
+      - name: Runtime dependency advisory review (read only)
+        run: |
+          mkdir -p qa-public-results
+          npm audit --omit=dev --json > qa-public-results/runtime-dependency-audit.json || true
+          node -e 'const a=require("./qa-public-results/runtime-dependency-audit.json"); console.log(JSON.stringify({metadata:a.metadata,error:a.error,vulnerabilities:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable}))},null,2))'
+        continue-on-error: true
       - name: Type checking
         id: typecheck
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
