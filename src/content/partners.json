@@ -67,27 +67,32 @@
       "hidden": false,
       "eyebrow": "OUR EVENTS",
       "heading": "",
-      "body": "Explore the different event formats and their scale to find the right setting for your organisation.",
+      "body": "Explore our event formats and find the right setting for your organisation.",
       "items": [
         {
           "eventId": 4,
-          "title": "OFF AIR"
+          "title": "OFF AIR",
+          "summary": "An independent forum exploring the issues shaping broadcast, streaming and media technology."
         },
         {
           "eventId": 6,
-          "title": "IBC Networking Breakfast"
+          "title": "IBC Networking Breakfast",
+          "summary": "A relaxed breakfast for conversation and introductions before the IBC exhibition opens."
         },
         {
           "eventId": 5,
-          "title": "MPTS Networking Reception"
+          "title": "MPTS Networking Reception",
+          "summary": "An informal reception after the first day of MPTS."
         },
         {
           "eventId": 7,
-          "title": "IBC Decompression Party"
+          "title": "IBC Decompression Party",
+          "summary": "An evening of live jazz, drinks and canapés to round off IBC."
         },
         {
           "eventId": 8,
-          "title": "The Green Line"
+          "title": "The Green Line",
+          "summary": "A shared rail journey from London to Amsterdam with fellow IBC attendees."
         }
       ],
       "showHistory": true

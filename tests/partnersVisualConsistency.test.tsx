@@ -70,3 +70,13 @@ test("partner hero offers three distinct lozenge-shaped enquiry actions", () => 
     assert.match(hero, new RegExp('class="[^"]*rounded-full[^"]*"[^>]*>' + label));
   }
 });
+
+test("partner event listings use consistent capacity wording and distinguish actual attendance", () => {
+ const html = renderPartners();
+ const events = html.slice(html.indexOf('id="partner-events"'), html.indexOf('</section>', html.indexOf('id="partner-events"')));
+ assert.ok(events.includes("103 guests attended in 2026"));
+ assert.ok(events.includes("Capacity: 120 guests"));
+ assert.ok(events.includes("Capacity: 200 guests"));
+ assert.ok(events.includes("Capacity: 80 seats"));
+ assert.doesNotMatch(events, /Attendees capacity|Seats capacity/);
+});
