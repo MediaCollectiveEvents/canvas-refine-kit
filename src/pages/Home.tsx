@@ -54,7 +54,7 @@ const Home = ({ content = homepageContent }: { content?: typeof homepageContent 
 
         {featuredInsight && <PageSection aria-labelledby="home-insights" className="site-section-compact border-t border-white/10">
           <h2 id="home-insights" className="site-heading">Industry perspectives</h2>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Read the latest perspectives from industry experts and explore the ideas shaping the future of media.</p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Read the latest expert analysis, opinions and ideas shaping the future of media.</p>
           <article className="mt-8 grid items-start gap-6 border-t border-white/15 pt-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
             {featuredInsight.image && <Link to={`/insights/${featuredInsight.slug}`} aria-label={featuredInsight.title} className="block max-w-[340px]"><img src={contentImage(featuredInsight.image)} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-contain bg-[#08111f]" /></Link>}
             <div className="min-w-0">
