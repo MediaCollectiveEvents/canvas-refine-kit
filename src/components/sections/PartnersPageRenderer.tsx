@@ -66,7 +66,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
             return <PageSection key={section.id ?? section.type} id="partner-perspectives" className="site-section-compact border-b border-white/10">
               <JourneyHeading title="Partner perspectives" />
               <div className="grid gap-8 md:grid-cols-2">
-                {items.map(item => "quote" in item && <figure key={item.name + item.quote} className="min-w-0">
+                {items.map(item => "quote" in item && <figure key={item.name + item.quote} className="min-w-0 border-t border-white/10 pt-4">
                   <blockquote className="text-base leading-relaxed text-foreground/85">{item.quote}</blockquote>
                   <figcaption className="mt-3 text-sm text-muted-foreground">{[item.name, item.role, item.company].filter(Boolean).join(" · ")}</figcaption>
                 </figure>)}

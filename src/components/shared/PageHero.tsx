@@ -122,7 +122,7 @@ export default function PageHero(props: PageHeroProps) {
   if (presentation === "public") {
     const identity = props.identity ?? false;
     const fadeArtwork = props.fadeArtwork ?? true;
-    return <header style={!identity ? { "--home-artwork-width": "max(100%, calc(clamp(480px, calc(100svh - 270px), 660px) * 16 / 9))", ...(mobileReferenceHeight ? { "--hero-mobile-artwork-height": `${mobileReferenceHeight * 0.75}px` } : {}) } as React.CSSProperties : undefined} className={`site-gutter relative flex w-full items-start justify-center overflow-hidden bg-[#101d24] pt-8 ${props.publicPhoto ? "pb-8" : "pb-[60vw] sm:pb-8"} sm:min-h-[440px] ${identity ? "lg:min-h-[clamp(480px,calc(100svh-270px),660px)]" : "lg:min-h-[clamp(480px,calc(100svh-270px),560px)]"} [&_picture_img]:absolute [&_picture_img]:bottom-0 [&_picture_img]:!h-[var(--hero-mobile-artwork-height,75%)] max-sm:[&_picture_img]:!object-left-bottom max-sm:[&_picture_img]:!object-cover ${className}`}>
+    return <header style={!identity ? { "--home-artwork-width": "max(100%, calc(clamp(480px, calc(100svh - 270px), 660px) * 16 / 9))", ...(mobileReferenceHeight ? { "--hero-mobile-artwork-height": `${mobileReferenceHeight * 0.75}px` } : {}) } as React.CSSProperties : undefined} className={`site-gutter relative flex w-full items-start justify-center overflow-hidden bg-[#101d24] pt-8 ${props.publicPhoto ? "pb-8" : "pb-[60vw] sm:pb-8"} ${props.publicPhoto ? "sm:py-8" : `sm:min-h-[440px] ${identity ? "lg:min-h-[clamp(480px,calc(100svh-270px),660px)]" : "lg:min-h-[clamp(480px,calc(100svh-270px),560px)]"}`} [&_picture_img]:absolute [&_picture_img]:bottom-0 [&_picture_img]:!h-[var(--hero-mobile-artwork-height,75%)] max-sm:[&_picture_img]:!object-left-bottom max-sm:[&_picture_img]:!object-cover ${className}`}>
       {resolvedBackgroundImage && !props.publicPhoto && <>
         <div aria-hidden="true" className={`absolute inset-0 hidden bg-cover bg-no-repeat sm:block ${identity ? "" : "lg:bg-[length:var(--home-artwork-width)_auto]"}`} style={{
           backgroundImage: heroBackground(resolvedBackgroundImage),
@@ -141,23 +141,23 @@ export default function PageHero(props: PageHeroProps) {
           <p className="max-w-3xl font-body text-base leading-relaxed text-[#9bd3c8]">{homepageContent.hero.description.split("\n").map((line, index) => <span key={index} className={`block ${(index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>
         </div>
       </div>}
-      <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0 }} className={`relative z-10 site-container min-w-0 py-4 text-left ${props.publicPhoto ? "grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center" : ""}`}>
+      <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0 }} className={`relative z-10 site-container min-w-0 py-4 text-left ${props.publicPhoto ? "grid gap-6 sm:gap-8" : ""}`}>
         <div className={props.publicPhoto ? "min-w-0" : "contents"}>
         {eyebrowText && <p className="mb-6 flex items-center gap-4 site-eyebrow text-[#9bd3c8]"><span aria-hidden="true" className="h-px w-10 shrink-0 bg-current" />{eyebrowText}</p>}
         <h1 className={`site-page-h1 mb-5 break-words max-w-[480px] sm:max-w-[min(480px,55vw)] text-balance font-display font-light leading-[1.12] tracking-[-0.035em] text-[#f7f3eb] ${titleClassName}`}>{identity && title === homepageContent.hero.title ? <>{title.slice(0, title.lastIndexOf(" "))}{" "}<br />{title.slice(title.lastIndexOf(" ") + 1)}</> : title}</h1>
         {description && <p className={`max-w-[480px] sm:max-w-[min(480px,50vw)] font-body text-base leading-relaxed text-[#9bd3c8] ${descriptionClassName ?? ""}`}>{description.split("\n").map((line, index) => <span key={index} className={`block ${identity && (index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>}
         {props.publicActions?.length ? <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
-          {props.publicActions.map((action, index) => <Button key={action.label} type="button" size="lg" variant={index === 0 ? "brand" : "outline"} className="min-h-11 h-auto whitespace-normal rounded-full px-6 py-2 text-left" onClick={action.onClick}>{action.label}</Button>)}
+          {props.publicActions.map((action, index) => <Button key={action.label} type="button" size="lg" variant={index === 0 ? "brand" : "outline"} className="min-h-11 h-auto max-w-full whitespace-normal rounded-full px-6 py-2 text-left" onClick={action.onClick}>{action.label}</Button>)}
         </div> : showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
-          {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
+          {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 h-auto max-w-full whitespace-normal rounded-full px-6 py-2 text-left font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
             {primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}
           </Button>}
-          {secondaryCtaText && <Button size="lg" variant="outline" className="min-h-11 rounded-full" asChild={!!secondaryCtaHref && !onSecondaryClick} onClick={onSecondaryClick}>
+          {secondaryCtaText && <Button size="lg" variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal rounded-full px-6 py-2 text-left" asChild={!!secondaryCtaHref && !onSecondaryClick} onClick={onSecondaryClick}>
             {secondaryCtaHref && !onSecondaryClick ? <a href={secondaryCtaHref}>{secondaryCtaText}</a> : secondaryCtaText}
           </Button>}
         </div>}
         </div>
-        {props.publicPhoto && <div className="relative min-w-0 overflow-hidden rounded-lg">
+        {props.publicPhoto && <div className="relative min-w-0 overflow-hidden rounded-lg w-full">
           <img src={props.publicPhoto.src} alt={props.publicPhoto.alt} width={props.publicPhoto.width} height={props.publicPhoto.height} className="block h-auto w-full object-contain" fetchPriority="high" />
         </div>}
       </motion.div>

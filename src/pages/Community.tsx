@@ -67,11 +67,11 @@ export default function Community({ content = communityContent }: { content?: Co
           </ul>
         </PageSection>;
         if (section.type === "faq") return <div key={section.id}>
-          {attendeeTestimonials.length > 0 && <PageSection id="attendee-perspectives" className="border-b border-white/10">
+          {attendeeTestimonials.length > 0 && <PageSection id="attendee-perspectives" className="site-section-compact border-b border-white/10">
             <h2 className="site-heading">Attendee perspectives</h2>
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name}>
-                <blockquote className="text-foreground/85">{item.quote}</blockquote>
+            <div className="mt-8 grid gap-8 md:grid-cols-2">
+              {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name} className="min-w-0 border-t border-white/10 pt-4">
+                <blockquote className="text-base leading-relaxed text-foreground/85">{item.quote}</blockquote>
                 <figcaption className="mt-3 text-sm text-muted-foreground">{[item.name, item.role, item.company].filter(Boolean).join(" · ")}</figcaption>
               </figure>)}
             </div>

@@ -33,9 +33,17 @@ test("public heroes share the responsive heading and description contract withou
 test("public photo hero preserves the whole source image without unrelated mobile artwork", () => {
   const html = renderToStaticMarkup(<PageHero presentation="public" eyebrow="OUR TEAM" title="Different perspectives. Shared purpose." description="Supporting copy" publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage", width: 2048, height: 512 }} />);
   assert.ok(html.includes("site-page-h1"));
-  assert.ok(html.includes("lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"));
+  assert.ok(html.includes("grid gap-6 sm:gap-8"));
+  assert.ok(!html.includes("sm:min-h-[440px]"));
   assert.match(html, /<img[^>]*src="\/uploads\/team\/off-air-team.jpeg"[^>]*alt="Four people on stage"/);
   assert.ok(html.includes("object-contain"));
   assert.ok(!html.includes("website-hero-mobile"));
   assert.ok(!html.includes("pb-[60vw]"));
+});
+
+test("public hero CTA links wrap without changing the lozenge design", () => {
+ const html = renderToStaticMarkup(<PageHero presentation="public" title="Insights" showCtas primaryCtaText="Browse insights" primaryCtaHref="#browse-insights" secondaryCtaText="Contribute to Insights" secondaryCtaHref="#contribute-to-insights" />);
+ assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Browse insights/);
+ assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Contribute to Insights/);
+ assert.ok(html.includes("whitespace-normal"));
 });

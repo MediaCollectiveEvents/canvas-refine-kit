@@ -35,6 +35,7 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
           description={hero?.description}
           // Unified hero image & controls from CMS
           image={hero?.image}
+          showCtas
           primaryCtaText="Browse insights"
           primaryCtaHref="#browse-insights"
           secondaryCtaText="Contribute to Insights"
