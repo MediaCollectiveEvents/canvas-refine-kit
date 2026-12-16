@@ -3,10 +3,14 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { matchRoutes } from "react-router-dom";
 
-test("App restores planner in staging while retaining the production redirect", () => {
+test("Planner navigation is confined to the staging Event Hub", () => {
   const app = readFileSync("src/App.tsx", "utf8");
   const paths = [...app.matchAll(/<Route path="([^"]+)"/g)].map(match => match[1]);
-  assert.ok(app.includes('<Route path="/events/calendar" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/events" />} />'));
+  assert.ok(app.includes('<Route path="/events/calendar" element={<LegacyPublicRedirect to={isEventHubStaging ? "/eventhub/" : "/events"} />} />'));
+  assert.ok(app.includes('<Route path="/eventhub/planner" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/eventhub/"} />} />'));
+  assert.ok(readFileSync("src/components/shared/EventHubLanding.tsx", "utf8").includes('to="/eventhub/planner"'));
+  assert.doesNotMatch(readFileSync("src/components/sections/EventsListing.tsx", "utf8"), /showPlanner|\/events\/calendar|\/eventhub\/planner/);
+  assert.doesNotMatch(readFileSync("src/content/events.json", "utf8"), /\/events\/calendar/);
   assert.ok(app.includes('<Route path="/events" element={<Events />} />'));
   const settings = JSON.parse(readFileSync("src/content/settings.json", "utf8"));
   assert.equal(settings.nav.find((item: { url?: string }) => item.url === "/events/calendar"), undefined);

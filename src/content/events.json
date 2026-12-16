@@ -5,8 +5,8 @@
     "eyebrow": "MEDIA COLLECTIVE EVENTS",
     "imageOffset": 0,
     "cta": {
-      "label": "Industry Calendar",
-      "url": "/events/calendar"
+      "label": "View upcoming events",
+      "url": "#event-results"
     },
     "overlayStrength": 0.1,
     "mobileCrop": "cover",

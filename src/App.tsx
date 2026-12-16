@@ -111,7 +111,8 @@ const App = () => {
               {/* Events */}
               <Route path="/events" element={<Events />} />
               {/* Calendar is temporarily deferred; its page, data and downloads remain intact. */}
-              <Route path="/events/calendar" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/events" />} />
+              <Route path="/events/calendar" element={<LegacyPublicRedirect to={isEventHubStaging ? "/eventhub/" : "/events"} />} />
+              <Route path="/eventhub/planner" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/eventhub/"} />} />
               <Route path="/events/:id" element={<EventDetails />} />
 
               {/* Insights and legacy article links */}

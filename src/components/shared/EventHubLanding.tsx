@@ -76,6 +76,16 @@ export default function EventHubLanding({ passwordMode, busy, onModeChange, chil
           </ul>
 
           {isEventHubStaging && (
+            <section aria-labelledby="hub-planner" className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 md:col-span-2">
+              <div>
+                <h2 id="hub-planner" className="font-display text-xl font-light">Industry event planner</h2>
+                <p className="mt-1 max-w-[65ch] text-sm text-white/75">Plan your year with Media Collective events and independently organised industry dates.</p>
+              </div>
+              <Button asChild variant="outline" className="rounded-full"><Link to="/eventhub/planner">Open the event planner</Link></Button>
+            </section>
+          )}
+
+          {isEventHubStaging && (
             <section aria-labelledby="hub-test-event" className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 md:col-span-2">
               <div>
                 <p className="site-eyebrow mb-1 text-white/65">STAGING TEST EVENT</p>

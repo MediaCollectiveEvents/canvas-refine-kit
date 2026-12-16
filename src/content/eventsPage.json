@@ -92,9 +92,9 @@
       "id": "eventsIntro",
       "type": "eventsIntro",
       "hidden": false,
-      "title": "Upcoming",
-      "accentWord": "Events",
-      "body": "From networking breakfasts and receptions alongside major industry shows to independent discussions, explore the programme and find an event that interests you."
+      "title": "Upcoming events",
+      "accentWord": "",
+      "body": "Explore our upcoming programme of industry discussions, networking breakfasts, receptions and social events."
     },
     {
       "id": "eventsList",

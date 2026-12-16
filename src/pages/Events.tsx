@@ -7,7 +7,6 @@ import Footer from "@/components/layout/Footer";
 import EventsListing from "@/components/sections/EventsListing";
 
 import { getEventContent } from "@/lib/events";
-import { isEventHubStaging } from "@/lib/event-hub-backend";
 
 const Events: React.FC = () => {
   const eventContent = getEventContent();
@@ -22,7 +21,7 @@ const Events: React.FC = () => {
     <div className="min-h-screen bg-background">
       <Seo {...eventsSeo(eventContent)} />
       <Header />
-      <EventsListing showPlanner={isEventHubStaging} />
+      <EventsListing />
       <Footer />
     </div>
   );

@@ -51,11 +51,11 @@ export default function EventPlanner(){
   const visibleCount=months.reduce((count,month)=>count+month.entries.length,0);
   function reset(){setSource("all");setCity("all");setExperience("all");setQuery("");setUpcomingOnly(false);}
   return <div className="min-h-screen site-surface-dark text-[#f7f3eb] font-body">
-    <Seo title={year+" Year Event Planner — The Media Collective"} description={description} url="/events/calendar"/>
+    <Seo title={year+" Year Event Planner — The Media Collective"} description={description} url="/eventhub/planner" noindex/>
     <Header/>
     <main id="main-content" tabIndex={-1} className="site-header-clearance">
       <PageSection className="border-b border-white/10">
-        <Link to="/events" className={linkClass}>Back to our events</Link>
+        <Link to="/eventhub/" className={linkClass}>Back to the Event Hub</Link>
         <h1 className="site-page-h1 mt-4 font-display font-light leading-[1.12] tracking-[-0.035em]">{year} Year Event Planner</h1>
         <p className="mt-4 max-w-[65ch] text-white/75">{description}</p>
       </PageSection>
