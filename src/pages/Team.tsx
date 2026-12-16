@@ -123,32 +123,24 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
 
         <MediaPartners contributors={contributors} />
 
-        <PageSection aria-labelledby="collaborators" className="site-section-compact">
-          <div className="grid gap-5 md:grid-cols-[1fr_1.4fr] lg:gap-14">
-            <div>
-              <p className="site-eyebrow mb-3 text-[#8FC7C1]">OUR WIDER NETWORK</p>
-              <h2 id="collaborators" className="site-heading">Collaborators</h2>
-            </div>
-            <p className="max-w-[62ch] text-base leading-relaxed text-white/80 md:self-end">
-              The Media Collective extends beyond our core team. We work with a wider network of industry professionals, creative thinkers and organisations who contribute their time, expertise and perspectives to help shape what we do.
-            </p>
+        <PageSection aria-labelledby="collaborators" className="site-section-compact !bg-[#172b31]">
+          <p className="site-eyebrow mb-3 text-[#8FC7C1]">OUR WIDER NETWORK</p>
+          <h2 id="collaborators" className="site-heading">Collaborate with us</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
+            The Media Collective extends beyond our core team. We work with industry professionals, creative thinkers and organisations who contribute their time, expertise and perspectives to help shape what we do.
+          </p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
+            Whether you have an idea, a perspective to share or would like to contribute to a future event, we'd love to hear from you.
+          </p>
+          <div id="team-community" className="mt-6 flex flex-wrap gap-3">
+            <Button ref={contactButton} variant="brand" className="min-h-11 rounded-full" onClick={() => setContactOpen(true)}>Get involved</Button>
+            <Button asChild variant="outline" className="min-h-11 rounded-full"><Link to="/community">Explore our community</Link></Button>
           </div>
           {collaborators.length > 0 && (
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {collaborators.map(person => <Profile key={person.id} person={person} compact />)}
             </div>
           )}
-        </PageSection>
-
-        <PageSection aria-labelledby="team-community" className="site-section-compact !bg-[#172b31]">
-          <h2 id="team-community" className="site-heading">Be part of what comes next.</h2>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
-            Whether you're looking to connect, contribute, collaborate or simply meet new people, there's a place for you in The Media Collective.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild variant="brand"><Link to="/community">Explore our community</Link></Button>
-            <Button ref={contactButton} variant="outline" className="rounded-full" onClick={() => setContactOpen(true)}>Get involved</Button>
-          </div>
         </PageSection>
       </main>
       <Footer hideAttendanceCTA />
