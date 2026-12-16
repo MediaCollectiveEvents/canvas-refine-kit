@@ -36,17 +36,17 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
           // Unified hero image & controls from CMS
           image={hero?.image}
           showCtas
-          primaryCtaText="Browse insights"
+          primaryCtaText="Explore insights"
           primaryCtaHref="#browse-insights"
-          secondaryCtaText="Contribute to Insights"
+          secondaryCtaText="Share your expertise"
           secondaryCtaHref="#contribute-to-insights"
         />
 
         <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
           <p className="site-eyebrow mb-4 text-[#8FC7C1]">SHARE YOUR PERSPECTIVE</p>
-          <h2 className="site-heading">Contribute to Insights</h2>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Have an industry perspective, practical experience or an idea worth exploring? We welcome original analysis, informed opinions and lessons from across broadcasting, streaming and media technology.</p>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Tell us about yourself and your proposed topic. If it fits our editorial programme, we can discuss the next steps and arrange contributor access. Articles are reviewed before publication.</p>
+          <h2 className="site-heading">Contribute to the conversation</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Share your expertise, challenge thinking and exchange ideas with industry peers.</p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Propose a topic to discuss with our editorial team. Articles are reviewed before publication.</p>
           <Button variant="brand" size="lg" className="mt-6 rounded-full" onClick={() => setEnquiryOpen(true)}>Propose an article</Button>
         </PageSection>} />
         <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" enquirySubject="Insights article proposal" />

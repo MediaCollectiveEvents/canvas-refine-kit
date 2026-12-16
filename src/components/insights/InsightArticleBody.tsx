@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { articleParagraphs, type Article, type InsightPicture } from '@/lib/contentMetadata';
-import { wordCount } from '@/lib/speakers/profiles';
+import { articleReadingMinutes, articleSummaryMinutes } from '@/lib/articles';
 import ArticleContent from '@/components/shared/ArticleContent';
 import SpeakerBioCard from '@/components/speakers/SpeakerBioCard';
 import { Button } from '@/components/ui/button';
-
-const time = (text: string) => Math.max(1, Math.ceil(wordCount(text) / 225));
 
 function Figure({ picture }: { picture: InsightPicture }) {
   return <figure className="my-6">
@@ -14,8 +12,10 @@ function Figure({ picture }: { picture: InsightPicture }) {
   </figure>;
 }
 
-export default function InsightArticleBody({ article }: { article: Article }) {
-  const [quick, setQuick] = useState(false);
+export default function InsightArticleBody({ article, summaryMode }: { article: Article; summaryMode?: boolean }) {
+  const [localQuick, setQuick] = useState(false);
+  const short = articleSummaryMinutes(article);
+  const quick = !!short && (summaryMode ?? localQuick);
   const cover = article.images?.find(image => image.placement === 'cover');
   const paragraphs = articleParagraphs(article.body);
   const split = Math.ceil(paragraphs.length / 2);
@@ -24,9 +24,9 @@ export default function InsightArticleBody({ article }: { article: Article }) {
 
   return <div className="space-y-6">
     {cover && <Figure picture={cover}/>}
-    {article.summary && <div className="flex flex-wrap gap-3">
-      <Button type="button" variant={quick ? 'brand' : 'outline'} onClick={() => setQuick(true)}>Quick Read · {time(article.summary)} min</Button>
-      <Button type="button" variant={quick ? 'outline' : 'brand'} onClick={() => setQuick(false)}>Full article · {time(article.body ?? '')} min</Button>
+    {short && summaryMode === undefined && <div className="flex flex-wrap gap-3">
+      <Button type="button" className="rounded-full" aria-pressed={quick} variant={quick ? 'brand' : 'outline'} onClick={() => setQuick(true)}>{short}-minute summary</Button>
+      <Button type="button" className="rounded-full" aria-pressed={!quick} variant={quick ? 'outline' : 'brand'} onClick={() => setQuick(false)}>Full article · {articleReadingMinutes(article)} min</Button>
     </div>}
     {quick && article.summary ? <ArticleContent body={article.summary}/> : <>
       <ArticleContent body={inline.length ? paragraphs.slice(0, split).join('\n\n') : article.body}/>

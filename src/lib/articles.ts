@@ -20,10 +20,21 @@ export function formatArticleDate(value: string): string {
   return date ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date) : "Publication date unavailable";
 }
 
+export const READING_WORDS_PER_MINUTE = 220;
+export function readingWordCount(text?: string): number {
+  return text?.replace(/^\s*(?:##|-)[ \t]+/gm, "").match(/\S+/g)?.length ?? 0;
+}
+export function readingMinutes(text?: string): number | undefined {
+  const words = readingWordCount(text);
+  return words ? Math.ceil(words / READING_WORDS_PER_MINUTE) : undefined;
+}
 export function articleReadingMinutes(article: Article): number | undefined {
-  if (article.readingMinutes) return article.readingMinutes;
-  const words = article.body?.match(/\S+/g)?.length;
-  return words ? Math.max(1, Math.ceil(words / 220)) : undefined;
+  return readingMinutes(article.body) ?? article.readingMinutes;
+}
+export function articleSummaryMinutes(article: Article): number | undefined {
+  const full = articleReadingMinutes(article);
+  const short = readingMinutes(article.summary);
+  return full && full > 2 && short && short <= 2 && readingWordCount(article.summary) < readingWordCount(article.body) ? short : undefined;
 }
 
 export function normalizeArticles(articles: readonly Article[] = blogPosts.posts): Article[] {

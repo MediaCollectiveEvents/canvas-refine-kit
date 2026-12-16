@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { articleDate, articleReadingMinutes, formatArticleDate, sortArticles, getArticleBySlug, getArticleEvents, getArticlesForEvent, getArticles } from "../src/lib/articles";
+import { articleDate, articleReadingMinutes, articleSummaryMinutes, readingWordCount, formatArticleDate, sortArticles, getArticleBySlug, getArticleEvents, getArticlesForEvent, getArticles } from "../src/lib/articles";
 import ArticlesPreview from "../src/cms/previews/ArticlesPreview";
 import ArticleRelatedEvents from "../src/components/shared/ArticleRelatedEvents";
 import type { Article } from "../src/lib/contentMetadata";
@@ -64,4 +64,14 @@ test("the published OFF AIR article and its CMS preview share the approved title
   const preview = renderToStaticMarkup(createElement(ArticlesPreview, { entry: { getIn: () => ({ posts: [post] }) } }));
   assert.ok(preview.includes(post.title));
   assert.ok(preview.includes(`${minutes} min read`));
+});
+
+test("OFF AIR has a two-minute summary alongside the original full article", () => {
+  const post = getArticleBySlug("off-air-2026-beyond-broadcast")!;
+  assert.equal(articleSummaryMinutes(post), 2);
+  assert.ok(readingWordCount(post.summary) <= 440);
+  assert.ok(articleReadingMinutes(post)! > 2);
+  assert.equal(articleSummaryMinutes(getArticleBySlug("authentic-relationships")!), undefined);
+  assert.equal(articleSummaryMinutes({...post, summary: "word ".repeat(441)}), undefined);
+  assert.equal(articleSummaryMinutes({...post, summary: ""}), undefined);
 });

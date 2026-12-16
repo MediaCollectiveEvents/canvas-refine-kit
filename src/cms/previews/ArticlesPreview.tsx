@@ -4,7 +4,7 @@ import { articleReadingMinutes, formatArticleDate, sortArticles } from "@/lib/ar
 import ArticleRelatedEvents from "@/components/shared/ArticleRelatedEvents";
 import type { PreviewEntry } from "./HomepagePreview";
 import type { Article } from "@/lib/contentMetadata";
-import ArticleContent from "@/components/shared/ArticleContent";
+import InsightArticleBody from "@/components/insights/InsightArticleBody";
 import ArticleAttribution from "@/components/shared/ArticleAttribution";
 import { contentImage } from "@/lib/contentImages";
 export default function ArticlesPreview({ entry }: { entry: PreviewEntry }) {
@@ -22,7 +22,7 @@ export default function ArticlesPreview({ entry }: { entry: PreviewEntry }) {
           {image && <img src={image} alt={post.title} className="my-4 max-h-64 object-contain" />}
           <p className="my-4">{post.excerpt}</p>
           <ArticleAttribution article={post} />
-          <ArticleContent body={post.body} />
+          <InsightArticleBody article={post} />
           <ContributorBiography article={post} />
           <ArticleRelatedEvents article={post} />
         </article>;

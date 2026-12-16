@@ -1145,6 +1145,7 @@ collections:
               - { label: Thumbnail Image, name: image, widget: image, required: false }
               - { label: "Hero Image Key (optional, for hero mapping)", name: imageKey, widget: string, required: false }
               - { label: Body, name: body, widget: text, required: false, hint: "Separate paragraphs with a blank line. Use ## for section headings and - for bullet lists; separate blocks with a blank line." }
+              - { label: Two-minute summary, name: summary, widget: text, required: false, hint: "Optional shortened article for full articles longer than two minutes. Up to 440 words. Retain the main arguments and conclusions." }
 
   - name: sponsors
     label: Sponsor Logos

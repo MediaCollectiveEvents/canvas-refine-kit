@@ -4,12 +4,13 @@ import ContributorBiography from "@/components/shared/ContributorBiography";
 import ArticleContent from "@/components/shared/ArticleContent";
 import ArticleAttribution from "@/components/shared/ArticleAttribution";
 import { contentImage } from "@/lib/contentImages";
-import { articleReadingMinutes, formatArticleDate, getArticleBySlug, getArticles } from "@/lib/articles";
+import { articleReadingMinutes, articleSummaryMinutes, formatArticleDate, getArticleBySlug, getArticles } from "@/lib/articles";
 import ArticleRelatedEvents from "@/components/shared/ArticleRelatedEvents";
 import Seo from "@/components/shared/Seo";
 // src/pages/BlogPost.tsx
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -18,6 +19,7 @@ import Footer from "@/components/layout/Footer";
 
 const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [params] = useSearchParams();
 
   const published = usePublishedInsights(slug);
   const feed = usePublishedInsights();
@@ -54,6 +56,9 @@ const BlogPostPage: React.FC = () => {
   }
 
   const minutes = articleReadingMinutes(post);
+  const short = articleSummaryMinutes(post);
+  const summaryMode = !!short && params.get("view") === "summary";
+  const currentMinutes = summaryMode ? short : minutes;
   const related = [...feed.articles, ...getArticles()].filter(a => a.slug !== post.slug && ((post.series && a.series === post.series) || a.category === post.category || a.topics?.some(t => post.topics?.includes(t)) || a.relatedEventIds?.some(id => post.relatedEventIds?.includes(id)))).slice(0, 3);
 
   // -----------------------------------
@@ -86,7 +91,7 @@ const BlogPostPage: React.FC = () => {
             {post.excerpt && <p className="mt-6 text-base leading-[1.8] text-slate-200 md:text-lg">{post.excerpt}</p>}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-300">
               <span>
-                {formatArticleDate(post.date)}{minutes && ` · ${minutes} min read`}
+                {formatArticleDate(post.date)}{currentMinutes && <> · <span className="font-medium text-[#9bd3c8]">{currentMinutes} min read</span></>}
               </span>
               <Link to="/insights" className="font-display text-sm font-medium text-primary hover:underline">← Back to Insights</Link>
             </div>
@@ -96,8 +101,12 @@ const BlogPostPage: React.FC = () => {
 
         <section className="px-6 pb-16 pt-8 md:pb-20 md:pt-10">
           <div className="container mx-auto max-w-3xl [&_.prose]:text-slate-200">
-            {/* Post Body */}
-            {post.profile ? <InsightArticleBody article={post}/> : post.body ? (
+            {short && <nav aria-label="Reading options" className="mb-8 flex flex-wrap gap-3">
+              <Button asChild variant={summaryMode ? "brand" : "outline"} className="min-h-11 rounded-full"><Link aria-current={summaryMode ? "page" : undefined} to={`/insights/${post.slug}?view=summary`}>{short}-minute summary</Link></Button>
+              <Button asChild variant={summaryMode ? "outline" : "brand"} className="min-h-11 rounded-full"><Link aria-current={!summaryMode ? "page" : undefined} to={`/insights/${post.slug}`}>Full article · {minutes} min</Link></Button>
+            </nav>}
+            {summaryMode && <h2 className="mb-6 font-display text-2xl text-[#9bd3c8]">{short}-minute summary</h2>}
+            {post.profile ? <InsightArticleBody article={post} summaryMode={summaryMode}/> : summaryMode ? <ArticleContent body={post.summary}/> : post.body ? (
               <ArticleContent body={post.body} />
             ) : (
               <p className="text-muted-foreground">
