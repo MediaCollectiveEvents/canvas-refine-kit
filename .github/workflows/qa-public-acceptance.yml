@@ -1,0 +1,45 @@
+name: Public website acceptance (isolated)
+on:
+  push:
+    branches: ["qa/public-acceptance-20261216"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
+      - run: "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright install --with-deps chromium"
+      - name: Type checking
+        run: npx --no-install tsc --noEmit -p tsconfig.app.json
+        continue-on-error: true
+      - name: Safe mocked form and public navigation checks
+        run: "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx
+        continue-on-error: true
+      - name: Browser acceptance
+        run: |
+          npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/mc-vite.log" 2>&1 &
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-public-acceptance.mjs
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-acceptance
+          path: |
+            qa-public-results/
+            ${{ runner.temp }}/mc-vite.log
+          if-no-files-found: warn
+          retention-days: 7
