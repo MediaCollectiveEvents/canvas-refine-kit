@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageSection from "@/components/shared/PageSection";
+import PageHero from "@/components/shared/PageHero";
 import Seo from "@/components/shared/Seo";
 import { Button } from "@/components/ui/button";
 import { contentImage } from "@/lib/contentImages";
@@ -107,28 +108,11 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
       <Header />
       <ContactForm open={contactOpen} onOpenChange={setContactOpen} fallbackFocusRef={contactButton} />
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
-        <PageSection aria-labelledby="team-intro" className="site-section-compact">
-          <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-            <div>
-
-              <h1 id="team-intro" className="site-page-h1 font-display font-light leading-[1.12] tracking-[-0.035em]">
-                Different perspectives. Shared purpose.
-              </h1>
-            </div>
-            <div className="max-w-[49ch]">
-              <p className="text-lg leading-relaxed text-white/80">
-                Meet the people who produce our events, alongside our media partners and collaborators.
-              </p>
-            </div>
-          </div>
-          <img
-            src="/uploads/team/off-air-team.jpeg"
-            alt="Four people on stage at OFF AIR beside the event’s title screen"
-            width={2048}
-            height={512}
-            className="mt-7 h-auto w-full rounded-lg sm:mt-9"
-          />
-        </PageSection>
+        <PageHero presentation="public" eyebrow="OUR TEAM"
+          title="Different perspectives. Shared purpose."
+          description="Meet the people behind our events, our media partners and the collaborators who help shape our programme."
+          publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage at OFF AIR beside the event’s title screen", width: 2048, height: 512 }}
+        />
 
         <PageSection aria-labelledby="our-team" className="site-section-compact !bg-[#13232b]">
           <h2 id="our-team" className="site-heading">Our Team</h2>
@@ -163,7 +147,7 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="brand"><Link to="/community">Explore our community</Link></Button>
-            <Button ref={contactButton} variant="outline" onClick={() => setContactOpen(true)}>Get involved</Button>
+            <Button ref={contactButton} variant="outline" className="rounded-full" onClick={() => setContactOpen(true)}>Get involved</Button>
           </div>
         </PageSection>
       </main>

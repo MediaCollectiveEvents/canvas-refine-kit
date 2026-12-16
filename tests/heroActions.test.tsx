@@ -28,3 +28,14 @@ test("public heroes share the responsive heading and description contract withou
   assert.ok(html.includes("lg:min-h-[clamp(480px,calc(100svh-270px),560px)]"));
   assert.ok(!html.includes("lg:h-[clamp"));
 });
+
+
+test("public photo hero preserves the whole source image without unrelated mobile artwork", () => {
+  const html = renderToStaticMarkup(<PageHero presentation="public" eyebrow="OUR TEAM" title="Different perspectives. Shared purpose." description="Supporting copy" publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage", width: 2048, height: 512 }} />);
+  assert.ok(html.includes("site-page-h1"));
+  assert.ok(html.includes("lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"));
+  assert.match(html, /<img[^>]*src="\/uploads\/team\/off-air-team.jpeg"[^>]*alt="Four people on stage"/);
+  assert.ok(html.includes("object-contain"));
+  assert.ok(!html.includes("website-hero-mobile"));
+  assert.ok(!html.includes("pb-[60vw]"));
+});
