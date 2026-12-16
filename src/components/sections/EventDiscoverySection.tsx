@@ -44,7 +44,7 @@ export default function EventDiscoverySection({ section }: { section: DiscoveryC
                     {image && <img {...responsiveEventImage(image, eventImageSizes.discovery)} alt="" loading="lazy" className="h-full w-full object-contain" />}
                   </div>
                   <h3 className="col-start-2 md:col-start-auto font-display text-xl font-medium leading-snug">{event.title}</h3>
-                  <p className="col-start-2 md:col-start-auto font-body text-base leading-[1.5] text-[#f7f3eb]/75"><em>{eventIntroductions[event.id]}</em></p>
+                  <p className="col-start-2 md:col-start-auto font-body text-base leading-[1.5] text-[#f7f3eb]/75"><em>{eventIntroductions[event.id] || event.card_summary || event.summary}</em></p>
                   <p className="col-start-2 md:col-start-auto font-display text-base font-medium text-[#35C5BB]">{formatEventDate(event.date)}</p>
                   <p className="col-start-2 md:col-start-auto font-body text-base leading-[1.5] text-[#f7f3eb]/75">{location}</p>
                 </Link>

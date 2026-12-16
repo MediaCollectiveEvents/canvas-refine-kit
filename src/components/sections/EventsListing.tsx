@@ -49,10 +49,10 @@ const EventCard: React.FC<EventCardProps> = ({ event, index }) => {
       <div className={`min-w-0 space-y-4 lg:row-start-2 ${textColumn}`}>
         <p className="font-body text-base leading-relaxed text-white/75">{event.time && <span className="block">{formatEventTime(event)}</span>}{event.venue}{event.venue && event.location && " · "}{event.location}</p>
         {capacity !== undefined && !(isPastEvent(event) && isOffAir(event)) && <p className="font-body text-base leading-relaxed text-white/75">Capacity: {capacity}{event.capacity_label ? ` ${event.capacity_label.toLowerCase()}` : ""}</p>}
-        {event.partnerEvent && event.attendanceStatement && <p className="font-body text-base leading-[1.6] text-white/65">{event.attendanceStatement}</p>}
+        {!isPastEvent(event) && event.attendanceStatement && <p className="font-body text-base leading-[1.6] text-white/65">{event.attendanceStatement}</p>}
         <EventTags event={event} />
-        <p className="max-w-[75ch] font-body text-base leading-[1.7] text-muted-foreground">{event.summary || event.description || "Programme details will be announced."}</p>
-        <Link to={`/events/${event.id}`} className="site-secondary-action">{isPastEvent(event) ? isOffAir(event) ? "Read the OFF AIR recap" : "View past event" : "View event details"}</Link>
+        <p className="max-w-[75ch] font-body text-base leading-[1.7] text-muted-foreground">{event.summary || event.card_summary || event.description || "Programme details will be announced."}</p>
+        <Link to={`/events/${event.id}`} className="site-secondary-action">{isPastEvent(event) ? isOffAir(event) ? "Read the OFF AIR recap" : "View past event" : event.partnerEvent ? "View travel and ticket details" : "View event details"}</Link>
       </div>
     </motion.article>
   );

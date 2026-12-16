@@ -227,12 +227,45 @@
           "description": "DECODETV IMPACT AWARDS\n\nRecognising the people, ideas and initiatives making an impact across broadcast, streaming and media technology."
         }
       ],
-      "mediaPartnerIds": ["signal-shift"],
-      "coHostIds": ["faultline", "decodetv"],
+      "mediaPartnerIds": [
+        "signal-shift"
+      ],
+      "coHostIds": [
+        "faultline",
+        "decodetv"
+      ],
       "panels": [
-        { "title": "The Debrief", "time": "14:10–14:50", "moderatorId": "stuart-thomson", "speakerIds": ["ian-nock", "gary-woolf", "xavier-leclerq", "tuncay-pervaz"] },
-        { "title": "AI Survival Guide", "time": "14:55–15:35", "moderatorId": "damon-neale", "speakerIds": ["nic-kemp", "lily-videnova", "maria-ingold"] },
-        { "title": "Faultline Futures", "time": "15:50–16:30", "moderatorId": "tommy-flanagan", "speakerIds": ["dom-robinson", "ian-wagdin", "caroline-baines"] }
+        {
+          "title": "The Debrief",
+          "time": "14:10–14:50",
+          "moderatorId": "stuart-thomson",
+          "speakerIds": [
+            "ian-nock",
+            "gary-woolf",
+            "xavier-leclerq",
+            "tuncay-pervaz"
+          ]
+        },
+        {
+          "title": "AI Survival Guide",
+          "time": "14:55–15:35",
+          "moderatorId": "damon-neale",
+          "speakerIds": [
+            "nic-kemp",
+            "lily-videnova",
+            "maria-ingold"
+          ]
+        },
+        {
+          "title": "Faultline Futures",
+          "time": "15:50–16:30",
+          "moderatorId": "tommy-flanagan",
+          "speakerIds": [
+            "dom-robinson",
+            "ian-wagdin",
+            "caroline-baines"
+          ]
+        }
       ],
       "sponsorIds": [
         "ateme",
@@ -300,7 +333,8 @@
       "attendanceStatement": "Complimentary attendance by invitation and advance registration. Places are limited.",
       "ctaHeading": "Join us after Day One of MPTS.",
       "ctaCopy": "Request an invitation in advance. Places are limited.",
-      "ctaLabel": "Request an Invitation"
+      "ctaLabel": "Request an Invitation",
+      "summary": "Continue the conversation after the first day of MPTS, over drinks and canapés in the private first-floor bar at The Hand & Flower."
     },
     {
       "historyLabel": "Partner Event",
@@ -357,7 +391,8 @@
       "image": "/uploads/Venue tiles/Eurostar.png",
       "whoAttends": "People travelling to IBC from broadcasting, streaming, media technology and entertainment.\n\nPassengers typically include executives, specialists, analysts, journalists and suppliers.",
       "description": "The Green Line offers a shared start to IBC, before the exhibition begins.\n\nThe dedicated Eurostar carriage gives participants time together on the way from London to Amsterdam.\n\nRail travel provides an alternative to short-haul flights for those heading to the show.",
-      "seoDescription": "Travel from London to Amsterdam for IBC in a dedicated Eurostar carriage with fellow attendees. An independent, paid-ticket event organised by Greenline."
+      "seoDescription": "Travel from London to Amsterdam for IBC in a dedicated Eurostar carriage with fellow attendees. An independent, paid-ticket event organised by Greenline.",
+      "summary": "Travel from London to Amsterdam in a dedicated Eurostar carriage with fellow IBC attendees, before the exhibition begins."
     },
     {
       "historyLabel": "Running Since 2023",
@@ -442,7 +477,7 @@
       "themeTags": [],
       "imageKey": "ibc-decompression-party-2027",
       "ctaCopy": "Attendance is limited and by invitation. Request a place to join us for live jazz, drinks, canapés and a relaxed evening with people from across the media industry.",
-      "attendanceStatement": "By invitation and advance registration only.\n\nPlaces are limited and registration is required in advance.",
+      "attendanceStatement": "By invitation and advance registration only. Places are limited.",
       "experienceCategories": [
         "networking-social"
       ],
@@ -499,7 +534,8 @@
           "description": "GREAT COMPANY\n\nCatch up with colleagues, make new introductions and spend time with people you may only have passed between meetings during the week."
         }
       ],
-      "details": "IBC is busy by design. The Decompression Party is the opposite.\n\nIt is a chance to put the meetings and schedules aside, spend time with the people behind the industry and enjoy the final evening of the show without another presentation to get to.\n\nCome for a drink. Stay for the band."
+      "details": "IBC is busy by design. The Decompression Party is the opposite.\n\nIt is a chance to put the meetings and schedules aside, spend time with the people behind the industry and enjoy the final evening of the show without another presentation to get to.\n\nCome for a drink. Stay for the band.",
+      "summary": "Round off IBC with live jazz from LDN2BTN featuring the IBC Allstars, drinks, canapés and good company at Live Amsterdam Piano Bar."
     }
   ]
 }
