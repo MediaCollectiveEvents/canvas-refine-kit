@@ -1,6 +1,7 @@
 import { homeSeo } from "@/lib/pageSeo";
 import { Link } from "react-router-dom";
-import { getArticles } from "@/lib/articles";
+import { getArticles, articleReadingMinutes, articleSummaryMinutes } from "@/lib/articles";
+import { Button } from "@/components/ui/button";
 import PageSection from "@/components/shared/PageSection";
 import { useState } from "react";
 import Seo from "@/components/shared/Seo";
@@ -21,6 +22,8 @@ const Home = ({ content = homepageContent }: { content?: typeof homepageContent 
   const hero: typeof homepageContent.hero & { eyebrow?: string } = content.hero;
 
   const featuredInsight = getArticles().find(article => article.featured);
+  const fullMinutes = featuredInsight && articleReadingMinutes(featuredInsight);
+  const summaryMinutes = featuredInsight && articleSummaryMinutes(featuredInsight);
 
   const handleOpenRegister = () => setIsFormOpen(true);
 
@@ -55,13 +58,26 @@ const Home = ({ content = homepageContent }: { content?: typeof homepageContent 
               <Link to={`/insights/${featuredInsight.slug}`} className="text-primary underline underline-offset-4">{featuredInsight.title}</Link>
             </h3>
             <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-white/80">{featuredInsight.excerpt}</p>
-            <Link to="/insights" className="site-secondary-action mt-3">Browse Insights</Link>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {summaryMinutes && <Button asChild variant="brand" className="min-h-11 rounded-full"><Link to={`/insights/${featuredInsight.slug}?view=summary`}>{summaryMinutes}-minute summary</Link></Button>}
+              <Button asChild variant={summaryMinutes ? "outline" : "brand"} className="min-h-11 rounded-full"><Link to={`/insights/${featuredInsight.slug}`}>Full article{fullMinutes ? ` · ${fullMinutes} min` : ""}</Link></Button>
+              <Link to="/insights" className="site-secondary-action">Explore insights</Link>
+            </div>
           </div>
         </PageSection>}
 
+        <PageSection id="get-involved" aria-labelledby="home-get-involved" className="site-section-compact !bg-[#172b31] border-t border-white/10">
+          <h2 id="home-get-involved" className="site-heading">Get involved</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Join the conversation, share your expertise or work with us to bring people together.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild variant="brand" size="lg" className="min-h-11 rounded-full"><Link to="/events">Attend an event</Link></Button>
+            <Button asChild variant="outline" size="lg" className="min-h-11 rounded-full"><Link to="/insights#contribute-to-insights">Share your expertise</Link></Button>
+            <Button asChild variant="outline" size="lg" className="min-h-11 rounded-full"><Link to="/partners">Collaborate with us</Link></Button>
+          </div>
+        </PageSection>
       </main>
 
-      <Footer />
+      <Footer hideAttendanceCTA />
     </div>
   );
 };

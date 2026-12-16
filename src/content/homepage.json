@@ -29,7 +29,7 @@
   },
   "sections": [
     {
-      "body": "The Media Collective creates opportunities for people working across the media industry to meet, exchange ideas and challenge conventional thinking.\n\nOur programme ranges from informal networking breakfasts and receptions to focused industry discussions addressing the challenges and opportunities shaping the sector.\n\nWe also collaborate with organisations, media partners and industry specialists to develop events and conversations around shared interests and objectives.\n\nWhat brings everything together is our focus on the people in the room, the quality of the conversations and the opportunities that emerge from them.",
+      "body": "The Media Collective creates opportunities for people across the media industry to meet, exchange ideas and challenge conventional thinking. From informal breakfasts and receptions to focused industry discussions, our events put people and conversations first.\n\nWe work with industry specialists, media partners and organisations to bring the right people together around shared interests and objectives, creating opportunities for new relationships and collaboration.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",
@@ -152,7 +152,7 @@
           "label": "Industry shows & conferences"
         }
       ],
-      "hidden": false,
+      "hidden": true,
       "interestsLabel": "By interest",
       "resultsHeading": "Coming up for you",
       "intro": "Signature events",

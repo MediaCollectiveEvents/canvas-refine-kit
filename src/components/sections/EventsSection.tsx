@@ -77,6 +77,7 @@ export default function EventsSection(_props: EventsSectionProps) {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button variant="brand" size="lg" className="h-12 px-8 font-semibold transition-[background-color,transform] motion-safe:hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none" onClick={() => setInvitationOpen(true)}>Request an Invitation</Button>
               <Button asChild variant="outline" size="lg" className="h-12 rounded-full border-[#35C5BB]/40 bg-transparent px-6 font-medium text-[#8FC7C1] transition-[background-color,transform] motion-safe:hover:-translate-y-0.5 hover:bg-[#35C5BB]/10 hover:text-[#f7f3eb] motion-reduce:transform-none motion-reduce:transition-none"><Link to={`/events/${event.id}`}>View event details</Link></Button>
+              <Link to="/events" className="site-secondary-action">View all events</Link>
             </div>
           </div>
         </article>
