@@ -1,5 +1,5 @@
 import React from "react";
-import { communityTestimonialNames } from "@/lib/communityTestimonials";
+import { communityTestimonialNames, partnerTestimonialNames } from "@/lib/communityTestimonials";
 import OurEventsSection from "./OurEventsSection";
 import AuthorityStrip from "./AuthorityStrip";
 import OrganisationsRepresentedSection from "../shared/OrganisationsRepresentedSection";
@@ -48,7 +48,7 @@ export default function HomepageRenderer({ sections, onRegister }: HomepageRende
       case "whoAttends": return <WhoAttendsSection key={key} section={section as React.ComponentProps<typeof WhoAttendsSection>["section"]} />;
       case "testimonials": {
         const testimonials = section as React.ComponentProps<typeof TestimonialsSection>["section"];
-        const items = testimonials?.items?.filter(item => typeof item === "string" || !item.name || !communityTestimonialNames.includes(item.name));
+        const items = testimonials?.items?.filter(item => typeof item === "string" || !item.name || (!communityTestimonialNames.includes(item.name) && !partnerTestimonialNames.includes(item.name)));
         return <TestimonialsSection key={key} section={{ ...testimonials, items }} />;
       }
       case "joinCommunity": return <JoinCommunitySection key={key} section={section as React.ComponentProps<typeof JoinCommunitySection>["section"]} onRegisterClick={onRegister} />;

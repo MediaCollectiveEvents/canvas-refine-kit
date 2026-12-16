@@ -157,7 +157,7 @@
     {
       "id": "Partner quote",
       "type": "testimonials",
-      "hidden": true
+      "hidden": false
     },
     {
       "id": "who-youll-meet",

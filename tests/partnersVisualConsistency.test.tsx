@@ -17,12 +17,17 @@ test("editorial event heading falls back to the label without empty headings", (
   assert.match(html, /max-w-\[65ch\]/);
 });
 
-test("Partners links to Community and leaves common testimonials on Home", () => {
+test("Partners links to Community and displays only partnership testimonials", () => {
   assert.equal(renderToStaticMarkup(<AuthorityStrip section={{ heading: " ", body: "\n" }} />), "");
   const html = renderPartners();
   assert.doesNotMatch(html, /role="region" aria-label="Testimonials"|2026 COMMUNITY SNAPSHOT/);
   assert.match(html, /href="\/community"[^>]*>Explore the community/);
-  assert.equal(partners.sections.find(section => section.id === "Partner quote")!.hidden, true);
+  assert.equal(partners.sections.find(section => section.id === "Partner quote")!.hidden, false);
+  assert.match(html, /id="partner-perspectives"/);
+  assert.ok(html.includes("Working with The Media Collective has been key to elevating our profile"));
+  assert.ok(html.includes("The IBC Decompression Party started as a simple idea"));
+  assert.ok(html.includes("Great event! Proud to be a sponsor!"));
+  assert.doesNotMatch(html, /I never hesitate to say yes|Great event and great connections/);
 });
 
 test("CTA correction preserves action, destination and approved typography", () => {
