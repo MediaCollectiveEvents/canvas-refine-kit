@@ -37,7 +37,8 @@ export default function Community({ content = communityContent }: { content?: Co
             ? parseAudienceSnapshot(communityContent.sections.find(item => item.id === AUDIENCE_SNAPSHOT_ID)?.heading).stats
             : parsed.stats;
           return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
-          <h2 className="site-eyebrow mb-8 text-[#8FC7C1]">{section.eyebrow}</h2>
+          <h2 className="site-heading">Our community in numbers</h2>
+          <p className="site-eyebrow mt-3 mb-8 text-[#8FC7C1]">{section.eyebrow}</p>
           <dl className="grid md:grid-cols-3 md:gap-x-8">
             {stats.map(({ value, label }) => {
               return <div key={label} className="grid min-w-0 grid-cols-[112px_minmax(0,1fr)] items-center gap-x-5 border-t border-white/10 py-5 first:border-t-0 md:flex md:flex-col md:items-start md:gap-3 md:border-0 md:py-0">
@@ -49,18 +50,18 @@ export default function Community({ content = communityContent }: { content?: Co
           <p className="mt-6 max-w-3xl font-body text-sm leading-[1.6] text-white/65">{section.body}</p>
         </PageSection>; }
         if (section.type === "editorial" && section.id === "community-participation") return <PageSection key={section.id} id={section.id} className="site-section-compact border-b border-white/10">
-          <p className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</p>
+          {section.eyebrow && <p className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</p>}
           <h2 className="site-heading">{section.heading}</h2>
           <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">{section.body}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="brand" size="lg" asChild><Link to="/events">Explore our events</Link></Button>
-            <Button variant="outline" size="lg" className="rounded-full" onClick={() => setContactOpen(true)}>Suggest a topic or contribute</Button>
+            <Button variant="outline" size="lg" className="rounded-full" onClick={() => setContactOpen(true)}>Share your ideas</Button>
           </div>
           <Link to="/events#attending" className="site-secondary-action mt-5">How invitations and attendance work</Link>
         </PageSection>;
         if (section.type === "editorial") return <OrganisationsRepresentedSection key={section.id} section={section} compact={section.id === "curated-attendance"} />;
         if (section.type === "organisations") return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
-          <h2 className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</h2>
+          <h2 className="site-heading mb-4">{section.heading || section.eyebrow}</h2>
           <p className="mb-6 font-body text-base leading-relaxed text-white/75">{section.body}</p>
           <ul className="w-full font-body text-base leading-8 text-[#f7f3eb]">
             {[...(section.organisations ?? [])].sort((a, b) => a.localeCompare(b, "en-GB", { sensitivity: "base" })).map((name, index, names) => <li key={name} className="inline-block">{name}{index < names.length - 1 && <span aria-hidden="true" className="mx-2 text-[#8FC7C1]/60">·</span>}</li>)}
@@ -68,7 +69,7 @@ export default function Community({ content = communityContent }: { content?: Co
         </PageSection>;
         if (section.type === "faq") return <div key={section.id}>
           {attendeeTestimonials.length > 0 && <PageSection id="attendee-perspectives" className="site-section-compact border-b border-white/10">
-            <h2 className="site-heading">Attendee perspectives</h2>
+            <h2 className="site-heading">In their own words</h2>
             <div className="mt-8 grid gap-8 md:grid-cols-2">
               {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name} className="min-w-0 border-t border-white/10 pt-4">
                 <blockquote className="text-base leading-relaxed text-foreground/85">{item.quote}</blockquote>
@@ -85,6 +86,6 @@ export default function Community({ content = communityContent }: { content?: Co
         return null;
       })}
     </main>
-    <Footer />
+    <Footer hideAttendanceCTA />
   </div>;
 }

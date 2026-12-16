@@ -2,20 +2,27 @@
   "hero": {
     "eyebrow": "OUR COMMUNITY",
     "title": "A connected community of industry peers",
-    "description": "Shaped by shared interests, professional relationships and friendships that extend beyond our events."
+    "description": "Professional connections, shared interests and friendships that extend beyond our events."
   },
   "sections": [
     {
       "id": "community-attendance",
       "type": "editorial",
-      "eyebrow": "IN GOOD COMPANY",
-      "heading": "A community that grows naturally",
-      "body": "Our community has grown naturally through the relationships people have formed at our events. Industry peers become friends, conversations develop into collaborations, and shared interests bring people together across organisations and disciplines.\n\nSome come to exchange ideas, others to reconnect with familiar faces or meet people outside their usual professional circles.\n\nThere is no formal membership. Our community is shaped by the people who take part, the interests they share and the relationships they build."
+      "eyebrow": "",
+      "heading": "More than a professional network",
+      "body": "Our invitation-only events bring together industry peers from different organisations, disciplines and backgrounds. Conversations develop into collaborations, friendships form and familiar faces return.\n\nThere is no formal membership. Our community grows organically through the people who take part."
+    },
+    {
+      "id": "community-audience-snapshot",
+      "type": "editorial",
+      "eyebrow": "2026 COMMUNITY SNAPSHOT",
+      "heading": "75 — C-suite guests\n321 — senior leaders*\n661 — unique guests across 6 events",
+      "body": "The 661 figure counts each guest once across the six events. Reporting total attendances would count repeat visits separately. * Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
     },
     {
       "id": "community-organisations",
       "type": "organisations",
-      "eyebrow": "ORGANISATIONS REPRESENTED",
+      "eyebrow": "",
       "organisations": [
         "A+E Networks",
         "All3Media",
@@ -56,15 +63,8 @@
         "Warner Bros. Discovery",
         "YouView"
       ],
-      "body": "A selection of organisations represented by guests across our events.",
-      "heading": ""
-    },
-    {
-      "id": "community-audience-snapshot",
-      "type": "editorial",
-      "eyebrow": "2026 COMMUNITY SNAPSHOT",
-      "heading": "75 — C-suite guests\n321 — senior leaders*\n661 — unique guests across 6 events",
-      "body": "The 661 figure counts each guest once across the six events. Reporting total attendances would count repeat visits separately. * Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
+      "body": "A selection of the organisations our guests come from.",
+      "heading": "Organisations represented"
     },
     {
       "id": "community-faq",
@@ -88,9 +88,9 @@
     {
       "id": "community-participation",
       "type": "editorial",
-      "eyebrow": "GET INVOLVED",
-      "heading": "Find your way to take part",
-      "body": "Attend an event, suggest a discussion topic or share your expertise with the community."
+      "eyebrow": "",
+      "heading": "Be part of the community",
+      "body": "Explore our upcoming events, request an invitation or suggest a topic for a future discussion."
     }
   ]
 }
