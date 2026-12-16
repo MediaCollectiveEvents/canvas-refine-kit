@@ -54,3 +54,13 @@ test("partnership opportunities precede audience, event programme and Event Hub 
   assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
   assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Arrange a Call/);
 });
+
+
+test("partner hero offers three distinct lozenge-shaped enquiry actions", () => {
+  const html = renderPartners();
+  const hero = html.slice(html.indexOf("<h1"), html.indexOf('id="partner-opportunities"'));
+  for (const label of ["Sponsor an event", "Contribute to the programme", "Develop an event with us"]) {
+    assert.ok(hero.includes(label));
+    assert.match(hero, new RegExp('class="[^"]*rounded-full[^"]*"[^>]*>' + label));
+  }
+});

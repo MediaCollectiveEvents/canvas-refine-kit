@@ -32,6 +32,7 @@ interface PageHeroProps {
   onSecondaryClick?: () => void;
   equalCtas?: boolean;
   showCtas?: boolean;
+  publicActions?: { label: string; onClick: () => void }[];
   editorialCoherence?: boolean;
   homepageTextAlignment?: boolean;
   compactMobile?: boolean;
@@ -143,7 +144,9 @@ export default function PageHero(props: PageHeroProps) {
         {eyebrowText && <p className="mb-6 flex items-center gap-4 site-eyebrow text-[#9bd3c8]"><span aria-hidden="true" className="h-px w-10 shrink-0 bg-current" />{eyebrowText}</p>}
         <h1 className={`site-page-h1 mb-5 break-words max-w-[480px] sm:max-w-[min(480px,55vw)] text-balance font-display font-light leading-[1.12] tracking-[-0.035em] text-[#f7f3eb] ${titleClassName}`}>{identity && title === homepageContent.hero.title ? <>{title.slice(0, title.lastIndexOf(" "))}{" "}<br />{title.slice(title.lastIndexOf(" ") + 1)}</> : title}</h1>
         {description && <p className={`max-w-[480px] sm:max-w-[min(480px,50vw)] font-body text-base leading-relaxed text-[#9bd3c8] ${descriptionClassName ?? ""}`}>{description.split("\n").map((line, index) => <span key={index} className={`block ${identity && (index > 0 || line === "INSIGHTS. CONVERSATIONS. CONNECTIONS.") ? "uppercase tracking-[0.08em]" : ""}`}>{line}</span>)}</p>}
-        {showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
+        {props.publicActions?.length ? <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
+          {props.publicActions.map((action, index) => <Button key={action.label} type="button" size="lg" variant={index === 0 ? "brand" : "outline"} className="min-h-11 h-auto whitespace-normal rounded-full px-6 py-2 text-left" onClick={action.onClick}>{action.label}</Button>)}
+        </div> : showCtas && (primaryCtaText || secondaryCtaText) && <div className="mt-6 flex max-w-[480px] flex-wrap items-center gap-3 sm:max-w-[min(480px,50vw)]">
           {primaryCtaText && <Button size="lg" variant="brand" className="min-h-11 font-semibold" asChild={!!primaryCtaHref && !onPrimaryClick} onClick={onPrimaryClick}>
             {primaryCtaHref && !onPrimaryClick ? <a href={primaryCtaHref}>{primaryCtaText}</a> : primaryCtaText}
           </Button>}

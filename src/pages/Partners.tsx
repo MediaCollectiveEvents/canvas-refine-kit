@@ -1,4 +1,3 @@
-import { isEventHubStaging } from "@/lib/event-hub-backend";
 import { partnersSeo } from "@/lib/pageSeo";
 import Seo from "@/components/shared/Seo";
 // src/pages/Partners.tsx
@@ -6,7 +5,7 @@ import { useState } from "react";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { EventRegistrationForm } from "@/components/shared/LazyEnquiryForms";
+import { ContactForm, EventRegistrationForm } from "@/components/shared/LazyEnquiryForms";
 import PageHero from "@/components/shared/PageHero";
 import PartnersPageRenderer from "@/components/sections/PartnersPageRenderer";
 
@@ -16,6 +15,8 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { hero, sections } = content;
+  const opportunities = ["Sponsor an event", "Contribute to the programme", "Develop an event with us"] as const;
+  const [activeOpportunity, setActiveOpportunity] = useState<string | null>(null);
 
   const openRegister = () => setIsFormOpen(true);
 
@@ -25,6 +26,7 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
       <Header />
 
       <EventRegistrationForm open={isFormOpen} onOpenChange={setIsFormOpen} />
+      {opportunities.map(label => <ContactForm key={label} open={activeOpportunity === label} onOpenChange={open => setActiveOpportunity(open ? label : null)} context={label + " — tell us what you have in mind."} enquirySubject={label} />)}
 
       {/* Match header clearance with other pages */}
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
@@ -33,12 +35,8 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
           eyebrow={hero?.eyebrow}
           title={hero?.title}
           description={hero?.description}
-          presentation="public" mobileArtworkPath="/partners" showCtas
-          primaryCtaText={hero?.primaryCta?.label ?? hero?.cta?.label}
-          primaryCtaHref={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? undefined : (hero?.primaryCta ?? hero?.cta)?.url}
-          onPrimaryClick={(hero?.primaryCta ?? hero?.cta)?.url === "/register" ? openRegister : undefined}
-          secondaryCtaText={(isEventHubStaging || import.meta.env.DEV) ? "Register partnership interest" : undefined}
-          onSecondaryClick={openRegister}
+          presentation="public" mobileArtworkPath="/partners"
+          publicActions={opportunities.map(label => ({ label, onClick: () => setActiveOpportunity(label) }))}
           image={hero?.image}
         />
 

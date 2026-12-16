@@ -22,7 +22,8 @@ function ContactControl(props: React.ComponentProps<typeof FormControl>) {
   return <FormControl aria-describedby={error ? formMessageId : undefined} {...props} />;
 }
 
-export default function ContactForm({ open, onOpenChange, context }: {
+export default function ContactForm({ open, onOpenChange, context, enquirySubject }: {
+  enquirySubject?: string;
   context?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -90,7 +91,8 @@ export default function ContactForm({ open, onOpenChange, context }: {
       cancelAttempt.current = null;
       if (!token) throw new Error("Verification unavailable");
       setSubmissionPhase("sending");
-      const saved = await sendContact(data, token, usesSupabaseEventEnquiries && agreed.length ?
+      const message = enquirySubject ? enquirySubject + "\n\n" + data.message : data.message;
+      const saved = await sendContact({ ...data, message }, token, usesSupabaseEventEnquiries && agreed.length ?
         { version: consentVersion, purposes: agreed, requestId: crypto.randomUUID() } : undefined);
       if (saved === false) toast({ description: "Your enquiry was sent, but your email preferences could not be saved." });
       setSubmitted(true);
@@ -145,7 +147,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
             <FormField control={form.control} name="message" render={({ field }) => (
               <FormItem>
                 <FormLabel>Message</FormLabel>
-                <ContactControl><Textarea rows={5} maxLength={5000} required disabled={isSubmitting} {...field} /></ContactControl>
+                <ContactControl><Textarea rows={5} maxLength={enquirySubject ? 4998 - enquirySubject.length : 5000} required disabled={isSubmitting} {...field} /></ContactControl>
                 <FormMessage />
               </FormItem>
             )} />
