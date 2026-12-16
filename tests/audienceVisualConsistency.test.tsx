@@ -51,8 +51,8 @@ test("Community explains participation without implying membership and points to
   assert.ok(html.includes("Shaped by shared interests, professional relationships and friendships that extend beyond our events."));
   assert.ok(html.includes("A community that grows naturally"));
   assert.ok(html.includes("There is no formal membership."));
-  assert.ok(html.includes("Membership is not required."));
-  assert.match(html, /href="\/faq"[^>]*>View all frequently asked questions/);
+  assert.ok(html.includes("There is no formal membership."));
+  assert.match(html, /href="\/events#attending"[^>]*>How invitations and attendance work/);
   assert.match(html, /href="\/events"[^>]*>Explore our events/);
   assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Suggest a topic or contribute/);
   assert.doesNotMatch(html, /Do you organise events for companies\?|How can my company partner with The Media Collective\?/);

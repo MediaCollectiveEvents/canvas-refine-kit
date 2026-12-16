@@ -9,6 +9,9 @@ import EventTags from "@/components/shared/EventTags";
 import OurEventsSection from "./OurEventsSection";
 import EventCategoriesSection from "./EventCategoriesSection";
 import eventsPageContent from "@/content/eventsPage.json";
+import attendanceContent from "@/content/eventAttendance.json";
+import PageSection from "@/components/shared/PageSection";
+import FAQSection from "./FAQSection";
 
 import { getEventCapacity, getEventContent, getUpcomingEvents, getPastEvents, formatEventDate, isPastEvent, type EventItem } from "@/lib/events";
 
@@ -133,6 +136,12 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
         )}
 
         </div>
+
+        {/* Practical guidance lives with the event listings rather than on a separate page. */}
+        <PageSection id="attending" tabIndex={-1} aria-label="Attending our events" className="scroll-mt-28 lg:scroll-mt-48 border-b border-white/10">
+          <FAQSection title="Attending our events" presentation="editorial" compact expandable faqs={attendanceContent} />
+          <p className="mt-5 text-base leading-relaxed text-white/75">For other questions, use Contact us at the top of the page. Read our <Link to="/privacy-policy" className="text-primary underline underline-offset-4">Privacy Policy</Link> for information about guest details.</p>
+        </PageSection>
 
         {/* OPTIONAL PROGRAMME REFERENCES FOLLOW THE DATED LISTINGS */}
         {layoutContent.sections.filter(section => section.type === "eventFormats" && !section.hidden).map(section => <OurEventsSection key={section.id} section={section} content={content} />)}

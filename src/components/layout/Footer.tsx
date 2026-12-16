@@ -33,7 +33,7 @@ export default function Footer({ hideAttendanceCTA = false }: { hideAttendanceCT
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1 xl:gap-x-8">
           {!isAdmin && <button ref={updatesTrigger} type="button" className={linkClassName} onClick={() => setUpdatesOpen(true)}>Be the first to hear about new events</button>}
           <Link to="/events" className={linkClassName}>Events</Link>
-          <Link to="/faq" className={linkClassName}>FAQ</Link>
+          {isEventHubStaging || import.meta.env.DEV ? <Link to="/events#attending" className={linkClassName}>Attending events</Link> : <Link to="/faq" className={linkClassName}>FAQ</Link>}
           {isEventHubStaging && <Link to="/communication-preferences" className={linkClassName}>Email preferences</Link>}
           <Link to="/privacy-policy" className={linkClassName}>Privacy Policy</Link>
           <Link to="/privacy-policy#cookies" className={linkClassName}>Cookie policy</Link>

@@ -57,7 +57,7 @@ test("FAQ and Community guidance expose contextual links without changing the an
   const items = community.sections.find(section => section.type === "faq")!.faqs!;
   const communityHtml = renderToStaticMarkup(<FAQSection faqs={items} />);
   assert.match(communityHtml, /<a href="\/events"[^>]*>event page<\/a>/);
-  assert.match(communityHtml, /Organisations can sponsor an event/);
+  assert.match(communityHtml, /Do I need to be a member\?/);
   const plain = (value: string) => value.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
   for (const item of [...faq, ...items]) {
     const original = item.answer.split(/\n\s*\n/);

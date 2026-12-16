@@ -157,6 +157,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
           case "joinUs":
             return (
               <ClosingCTA key={section.id ?? section.type} id="partner-conversation" eyebrow={section.eyebrow} heading={section.heading}
+                support={section.body && <p>{section.body}</p>}
                 action={
                   isEventHubStaging || import.meta.env.DEV
                     ? <div className="flex flex-wrap gap-3">

@@ -128,7 +128,7 @@ const App = () => {
               <Route path="/community" element={<Community />} />
 
               {/* FAQ & Policy */}
-              <Route path="/faq" element={<FAQ />} />
+              <Route path="/faq" element={isEventHubStaging || import.meta.env.DEV ? <Navigate to="/events#attending" replace /> : <FAQ />} />
               {isEventHubStaging && <Route path="/communication-preferences" element={<PublicCommunicationPreferences />} />}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 

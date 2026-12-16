@@ -7,7 +7,6 @@ import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageHero from "@/components/shared/PageHero";
 import PageSection from "@/components/shared/PageSection";
 import OrganisationsRepresentedSection from "@/components/shared/OrganisationsRepresentedSection";
-import FAQSection from "@/components/sections/FAQSection";
 import Seo from "@/components/shared/Seo";
 import { Button } from "@/components/ui/button";
 import homepageContent from "@/content/homepage.json";
@@ -57,6 +56,7 @@ export default function Community({ content = communityContent }: { content?: Co
             <Button variant="brand" size="lg" asChild><Link to="/events">Explore our events</Link></Button>
             <Button variant="outline" size="lg" className="rounded-full" onClick={() => setContactOpen(true)}>Suggest a topic or contribute</Button>
           </div>
+          <Link to="/events#attending" className="site-secondary-action mt-5">How invitations and attendance work</Link>
         </PageSection>;
         if (section.type === "editorial") return <OrganisationsRepresentedSection key={section.id} section={section} compact={section.id === "curated-attendance"} />;
         if (section.type === "organisations") return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
@@ -76,10 +76,7 @@ export default function Community({ content = communityContent }: { content?: Co
               </figure>)}
             </div>
           </PageSection>}
-          <PageSection id={section.id} className="border-b border-white/10">
-          <FAQSection expandable compact presentation="editorial" title={section.eyebrow} faqs={section.faqs} />
-            <Link to="/faq" className="site-secondary-action mt-5">View all frequently asked questions</Link>
-        </PageSection></div>;
+        </div>;
         if (section.type === "cta") return <PageSection key={section.id} id={section.id}>
           <h2 className="site-heading text-[#f7f3eb]">{section.heading}</h2>
           <p className="mt-5 max-w-[65ch] font-body text-base leading-relaxed text-white/75 md:text-lg">{section.body}</p>
