@@ -9,6 +9,7 @@ import { contentImage } from "@/lib/contentImages";
 import { useReducedMotion } from "framer-motion";
 import React, { useState } from "react";
 import OurEventsSection from "./OurEventsSection";
+import TestimonialsSection from "./TestimonialsSection";
 import { partnerTestimonialNames } from "@/lib/communityTestimonials";
 import homepageContent from "@/content/homepage.json";
 
@@ -70,15 +71,9 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
           case "testimonials": {
             const items = homepageContent.sections.find(item => item.type === "testimonials")?.items?.filter(item => "quote" in item && !!item.name && partnerTestimonialNames.includes(item.name)) ?? [];
             if (!items.length) return null;
-            return <PageSection key={section.id ?? section.type} id="partner-perspectives" className="site-section-compact border-b border-white/10">
-              <JourneyHeading title="Partner perspectives" />
-              <div className="grid gap-8 md:grid-cols-2">
-                {items.map(item => "quote" in item && <figure key={item.name + item.quote} className="min-w-0 border-t border-white/10 pt-4">
-                  <blockquote className="text-base leading-relaxed text-foreground/85">{item.quote}</blockquote>
-                  <figcaption className="mt-3 text-sm text-muted-foreground">{[item.name, item.role, item.company].filter(Boolean).join(" · ")}</figcaption>
-                </figure>)}
-              </div>
-            </PageSection>;
+            return <div key={section.id ?? section.type} id="partner-perspectives">
+              <TestimonialsSection section={{ heading: "Partner perspectives", styleTitle: { eyebrow: "WHAT OUR PARTNERS SAY" }, items }} />
+            </div>;
           }
           case "authorityStrip":
             return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10">

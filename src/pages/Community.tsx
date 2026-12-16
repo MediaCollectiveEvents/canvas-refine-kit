@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageHero from "@/components/shared/PageHero";
 import PageSection from "@/components/shared/PageSection";
+import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import OrganisationsRepresentedSection from "@/components/shared/OrganisationsRepresentedSection";
 import Seo from "@/components/shared/Seo";
 import { Button } from "@/components/ui/button";
@@ -68,15 +69,9 @@ export default function Community({ content = communityContent }: { content?: Co
           </ul>
         </PageSection>;
         if (section.type === "faq") return <div key={section.id}>
-          {attendeeTestimonials.length > 0 && <PageSection id="attendee-perspectives" className="site-section-compact border-b border-white/10">
-            <h2 className="site-heading">In their own words</h2>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
-              {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name} className="min-w-0 border-t border-white/10 pt-4">
-                <blockquote className="text-base leading-relaxed text-foreground/85">{item.quote}</blockquote>
-                <figcaption className="mt-3 text-sm text-muted-foreground">{[item.name, item.role, item.company].filter(Boolean).join(" · ")}</figcaption>
-              </figure>)}
-            </div>
-          </PageSection>}
+          {attendeeTestimonials.length > 0 && <div id="attendee-perspectives">
+            <TestimonialsSection section={{ heading: "In their own words", styleTitle: { eyebrow: "ATTENDEE PERSPECTIVES" }, items: attendeeTestimonials }} />
+          </div>}
         </div>;
         if (section.type === "cta") return <PageSection key={section.id} id={section.id}>
           <h2 className="site-heading text-[#f7f3eb]">{section.heading}</h2>

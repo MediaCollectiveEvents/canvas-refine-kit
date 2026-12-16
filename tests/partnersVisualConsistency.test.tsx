@@ -20,7 +20,9 @@ test("editorial event heading falls back to the label without empty headings", (
 test("Partners links to Community and displays only partnership testimonials", () => {
   assert.equal(renderToStaticMarkup(<AuthorityStrip section={{ heading: " ", body: "\n" }} />), "");
   const html = renderPartners();
-  assert.doesNotMatch(html, /role="region" aria-label="Testimonials"|2026 COMMUNITY SNAPSHOT/);
+  assert.doesNotMatch(html, /2026 COMMUNITY SNAPSHOT/);
+  assert.match(html, /role="region" aria-label="Testimonials"/);
+  assert.equal((html.match(/aria-label="Show testimonial \d+"/g) || []).length, 4);
   assert.match(html, /href="\/community"[^>]*>Explore the community/);
   assert.equal(partners.sections.find(section => section.id === "Partner quote")!.hidden, false);
   assert.match(html, /id="partner-perspectives"/);
@@ -47,6 +49,7 @@ test("the partner carousel includes the four OFF AIR sponsors and explains Event
   const html = renderPartners();
   const community = html.slice(html.indexOf('id="partner-community"'), html.indexOf('</section>', html.indexOf('id="partner-community"')));
   for (const name of ["Ateme", "Norsk", "Appear", "Waldo"]) assert.ok(community.includes(name), name);
+  assert.doesNotMatch(community, /Visit website|Norsk Video develops/);
   assert.match(html, /Your partnership\. Your Event Hub\./);
   assert.match(html, /aria-keyshortcuts="Space"/);
 });
