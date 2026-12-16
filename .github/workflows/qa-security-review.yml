@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,7 +36,7 @@ jobs:
           npm ci
           cp src/lib/plannerExport.ts "$RUNNER_TEMP/planner-candidate.ts"
           trap 'cp "$RUNNER_TEMP/planner-candidate.ts" src/lib/plannerExport.ts' EXIT
-          git show HEAD^:src/lib/plannerExport.ts > src/lib/plannerExport.ts
+          git show f8ea755d9d6f61c28411d881ac1dd41f77e22612:src/lib/plannerExport.ts > src/lib/plannerExport.ts
           node --input-type=module -e 'const m=await import("exceljs"); console.log("Baseline ExcelJS",typeof m.Workbook,typeof m.default?.Workbook)'
           set +e
           "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/plannerExport.test.ts | tee security-review/baseline-workbook-test.txt
