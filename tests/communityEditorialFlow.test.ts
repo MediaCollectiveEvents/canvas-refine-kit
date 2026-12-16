@@ -15,3 +15,12 @@ test("Community explains invitation-only events before audience evidence and par
   assert.ok(page.includes("Share your ideas"));
   assert.ok(page.includes("<Footer hideAttendanceCTA />"));
 });
+
+test("Community closes with a clear invitation to participate", () => {
+  const section = content.sections.find(section => section.id === "community-participation");
+  assert.equal(section.heading, "Be part of the conversation");
+  assert.match(section.body, /Our events are invitation-only/);
+  assert.ok(page.includes("Explore our events"));
+  assert.ok(page.includes("Share your ideas"));
+  assert.doesNotMatch(page, /How invitations and attendance work/);
+});

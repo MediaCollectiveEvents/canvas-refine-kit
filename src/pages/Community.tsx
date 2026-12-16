@@ -53,12 +53,11 @@ export default function Community({ content = communityContent }: { content?: Co
         if (section.type === "editorial" && section.id === "community-participation") return <PageSection key={section.id} id={section.id} className="site-section-compact border-b border-white/10">
           {section.eyebrow && <p className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</p>}
           <h2 className="site-heading">{section.heading}</h2>
-          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">{section.body}</p>
+          <div className="mt-4 max-w-[65ch] space-y-4 text-base leading-relaxed text-white/80">{section.body?.split(/\n\s*\n/).filter(Boolean).map((paragraph,index) => <p key={index}>{paragraph}</p>)}</div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="brand" size="lg" asChild><Link to="/events">Explore our events</Link></Button>
             <Button variant="outline" size="lg" className="rounded-full" onClick={() => setContactOpen(true)}>Share your ideas</Button>
           </div>
-          <Link to="/events#attending" className="site-secondary-action mt-5">How invitations and attendance work</Link>
         </PageSection>;
         if (section.type === "editorial") return <OrganisationsRepresentedSection key={section.id} section={section} compact={section.id === "curated-attendance"} />;
         if (section.type === "organisations") return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
