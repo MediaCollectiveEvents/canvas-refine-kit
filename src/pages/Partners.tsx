@@ -36,12 +36,13 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
           title={hero?.title}
           description={hero?.description}
           presentation="public" mobileArtworkPath="/partners"
-          equalCtas
-          publicActions={opportunities.map(label => ({ label, onClick: () => setActiveOpportunity(label) }))}
+          showCtas
+          primaryCtaText="Explore opportunities"
+          primaryCtaHref="#partner-opportunities"
           image={hero?.image}
         />
 
-        <PartnersPageRenderer sections={sections} onRegister={openRegister} />
+        <PartnersPageRenderer sections={sections} onRegister={openRegister} onOpportunity={setActiveOpportunity} />
       </main>
 
       <Footer />

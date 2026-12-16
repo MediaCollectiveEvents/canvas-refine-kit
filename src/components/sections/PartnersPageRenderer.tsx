@@ -24,14 +24,21 @@ interface BaseSection {
   eyebrow?: string;
   heading?: string;
   body?: string;
-  blocks?: { title: string; description?: string }[];
+  blocks?: { title: string; description?: string; opportunity?: string }[];
   cta?: { label: string; url: string };
 }
 
 interface PartnersPageRendererProps {
   sections?: BaseSection[];
   onRegister: () => void;
+  onOpportunity?: (subject: string) => void;
 }
+
+const opportunityActions: Record<string, { label: string; subject: string }> = {
+  sponsor: { label: "Sponsor an event", subject: "Sponsor an event" },
+  programme: { label: "Contribute", subject: "Contribute to the programme" },
+  develop: { label: "Develop an event", subject: "Develop an event with us" },
+};
 
 const currentSponsors = getOrganisations().filter(organisation =>
   !organisation.partnershipTypes?.includes("media-partner")
@@ -50,7 +57,7 @@ function JourneyHeading({ step, title, description, className = "mb-10" }: { ste
   );
 }
 
-export default function PartnersPageRenderer({ sections, onRegister }: PartnersPageRendererProps) {
+export default function PartnersPageRenderer({ sections, onRegister, onOpportunity }: PartnersPageRendererProps) {
   const reducedMotion = useReducedMotion();
   const [logosPaused, setLogosPaused] = useState(false);
   if (!Array.isArray(sections)) return null;
@@ -148,17 +155,20 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
           case "partnerOpportunities":
           case "partnersTiers":
             return (
-              <PageSection key={section.id ?? section.type} id={section.type === "partnerOpportunities" ? "partner-opportunities" : "partner-formats"} className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
+              <PageSection key={section.id ?? section.type} id={section.type === "partnerOpportunities" ? "partner-opportunities" : "partner-formats"} className="site-section-compact scroll-mt-28 lg:scroll-mt-48 border-b border-white/10 bg-background">
                 <JourneyHeading step={section.eyebrow} title={section.heading} description={section.body} className="mb-10 !max-w-[70ch]" />
                 <div className="grid gap-8 md:grid-cols-3">
-                  {(section.blocks ?? []).map(block => (
-                    <article key={block.title} className="min-w-0 border-t border-white/10 pt-6">
+                  {(section.blocks ?? []).map(block => {
+                    const action = section.type === "partnerOpportunities" && block.opportunity ? opportunityActions[block.opportunity] : undefined;
+                    return (
+                    <article key={block.title} className="flex h-full min-w-0 flex-col border-t border-white/10 pt-6">
                       <h3 className="font-display text-2xl font-light text-[#f7f3eb]">{block.title}</h3>
                       {block.description?.includes("\n") ? <ul className="mt-3 list-disc space-y-2 pl-4 text-base leading-relaxed text-slate-300 md:mt-4">
                         {block.description.split("\n").filter(Boolean).map(item => <li key={item}><ContextualText text={item} links={COMMUNITY_CONTEXT_LINKS} /></li>)}
                       </ul> : <p className="mt-3 text-base md:mt-4 leading-relaxed text-slate-300"><ContextualText text={block.description ?? ""} links={COMMUNITY_CONTEXT_LINKS} /></p>}
+                      {action && onOpportunity && <div className="mt-auto pt-6"><Button type="button" variant="outline" size="lg" className="h-12 w-full whitespace-normal rounded-full border-[#35C5BB]/40 bg-[#101d24] px-3 text-center text-[#9bd3c8] hover:bg-[#35C5BB]/15 hover:text-[#f7f3eb]" onClick={() => onOpportunity(action.subject)}>{action.label}</Button></div>}
                     </article>
-                  ))}
+                  );})}
                 </div>
 
               </PageSection>

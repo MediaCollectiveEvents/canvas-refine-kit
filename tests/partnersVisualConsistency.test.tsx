@@ -54,20 +54,23 @@ test("the partner carousel includes the four OFF AIR sponsors and explains Event
 
 test("partnership opportunities precede audience, event programme and Event Hub benefits", () => {
   const html = renderPartners();
-  for (const heading of ["Event partnerships", "Programme collaboration", "Collaborative event development"]) assert.ok(html.includes(heading));
+  for (const heading of ["Event sponsorship", "Programme contributions", "Event development"]) assert.ok(html.includes(heading));
   const positions = ['id="partner-opportunities"', 'id="partner-authority"', 'id="partner-formats"', 'id="partner-objectives"', 'id="partner-conversation"'].map(marker => html.indexOf(marker));
   assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
   assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Arrange a Call/);
 });
 
 
-test("partner hero offers three distinct lozenge-shaped enquiry actions", () => {
+test("partner hero links to horizontally aligned enquiry actions in the opportunities section", () => {
   const html = renderPartners();
   const hero = html.slice(html.indexOf("<h1"), html.indexOf('id="partner-opportunities"'));
-  assert.ok(hero.includes("grid w-full max-w-[320px] auto-rows-fr gap-3"));
-  for (const label of ["Sponsor an event", "Contribute to the programme", "Develop an event with us"]) {
-    assert.ok(hero.includes(label));
-    assert.match(hero, new RegExp('class="[^"]*rounded-full[^"]*"[^>]*>' + label));
+  assert.match(hero, /href="#partner-opportunities"[^>]*>Explore opportunities/);
+  assert.doesNotMatch(hero, /Sponsor an event<\/button>/);
+  const opportunities = html.slice(html.indexOf('id="partner-opportunities"'), html.indexOf('id="partner-authority"'));
+  assert.ok(opportunities.includes("md:grid-cols-3"));
+  assert.equal((opportunities.match(/mt-auto pt-6/g) || []).length, 3);
+  for (const label of ["Sponsor an event", "Contribute", "Develop an event"]) {
+    assert.match(opportunities, new RegExp('class="[^"]*rounded-full[^"]*"[^>]*>' + label + '</button>'));
   }
 });
 

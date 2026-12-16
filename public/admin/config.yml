@@ -925,6 +925,7 @@ collections:
                 fields:
                   - { label: Title, name: title, widget: string }
                   - { label: Description, name: description, widget: text, required: false }
+                  - { label: Enquiry action, name: opportunity, widget: select, required: false, options: [{label: Event sponsorship, value: sponsor}, {label: Programme contribution, value: programme}, {label: Event development, value: develop}] }
               - label: Programme Events
                 name: items
                 widget: list

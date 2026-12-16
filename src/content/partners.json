@@ -4,8 +4,8 @@
     "theme": "dark",
     "eyebrow": "PARTNERSHIP OPPORTUNITIES",
     "primaryCta": {
-      "label": "Arrange a Call",
-      "url": "https://calendly.com/mediacollective/call-with-chris"
+      "label": "Explore opportunities",
+      "url": "#partner-opportunities"
     },
     "imageOffset": 10,
     "cta": {
@@ -16,7 +16,7 @@
     "mobileCrop": "cover",
     "title": "Connect with the right audience",
     "image": "/uploads/website-hero-partners.png",
-    "description": "Partner with our events, contribute to industry discussions or work with us to develop a gathering around your audience, topic or objective."
+    "description": "Sponsor our events, share your expertise or collaborate with us to create an event tailored to your objectives."
   },
   "sections": [
     {
@@ -28,16 +28,19 @@
       "body": "Choose the approach that fits your organisation and what you want to achieve.",
       "blocks": [
         {
-          "title": "Event partnerships",
-          "description": "Support an existing Media Collective event and connect with people working across broadcasting, streaming and media technology."
+          "title": "Event sponsorship",
+          "description": "Connect your brand with industry peers by supporting an existing event.",
+          "opportunity": "sponsor"
         },
         {
-          "title": "Programme collaboration",
-          "description": "Bring your expertise to industry discussions, panels, talks or editorial contributions where they fit the programme."
+          "title": "Programme contributions",
+          "description": "Share your expertise through panels, presentations and industry discussions.",
+          "opportunity": "programme"
         },
         {
-          "title": "Collaborative event development",
-          "description": "Work with us to shape a gathering around a specific audience, topic or objective, from format and guest invitations to registration and delivery."
+          "title": "Event development",
+          "description": "Create an event with us around a specific audience, subject or objective.",
+          "opportunity": "develop"
         }
       ]
     },
