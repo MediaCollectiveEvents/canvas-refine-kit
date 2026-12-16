@@ -67,7 +67,7 @@
       "hidden": false,
       "eyebrow": "OUR EVENTS",
       "heading": "",
-      "body": "A curated programme of events bringing together executives, entrepreneurs, innovators and industry specialists across media and technology.\n",
+      "body": "Explore the different event formats and their scale to find the right setting for your organisation.",
       "items": [
         {
           "eventId": 4,
@@ -152,7 +152,7 @@
       "id": "logos",
       "type": "partnersLogos",
       "hidden": false,
-      "body": "Working with organisations across media and technology."
+      "body": "Organisations that have supported and helped deliver our events."
     },
     {
       "id": "Partner quote",

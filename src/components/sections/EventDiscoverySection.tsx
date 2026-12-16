@@ -29,7 +29,7 @@ export default function EventDiscoverySection({ section }: { section: DiscoveryC
       <SectionWrapper variant="transparent" padding="lux" animateOnScroll={false} className="site-surface-emphasis border-b border-white/10 text-[#f7f3eb] !pb-12 md:!pb-16">
         <div className="mb-10 space-y-4 md:mb-12">
           <h2 className="site-heading !font-medium">{section.intro}</h2>
-          <p className="font-body text-base leading-[1.5] text-[#f7f3eb]/75 md:text-lg">A programme of industry events designed for conversation, introductions and fresh perspectives.</p>
+          <p className="font-body text-base leading-[1.5] text-[#f7f3eb]/75 md:text-lg">Explore our upcoming receptions, networking breakfasts and other signature gatherings.</p>
         </div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 md:gap-y-3 xl:grid-cols-5">
           {events.map((event, index) => {

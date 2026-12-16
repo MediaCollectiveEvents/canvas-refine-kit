@@ -87,7 +87,7 @@ export default function PartnersPageRenderer({ sections, onRegister }: PartnersP
           case "partnersLogos":
             return (
               <PageSection key={section.id ?? section.type} id="partner-community" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
-                <JourneyHeading step="THE PARTNER COMMUNITY" title="In good company." description={section.body} />
+                <JourneyHeading step="THE PARTNER COMMUNITY" title="Our event partners" description={section.body} />
                 {!reducedMotion && <Button type="button" size="sm" variant="outline" className="mb-4 min-h-11" aria-controls="partner-logo-carousel" onClick={()=>setLogosPaused(value=>!value)}>
                   {logosPaused ? "Resume partner logos" : "Pause partner logos"}
                 </Button>}
