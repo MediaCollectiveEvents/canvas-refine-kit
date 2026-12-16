@@ -1,16 +1,16 @@
 {
   "hero": {
     "eyebrow": "OUR COMMUNITY",
-    "title": "Different perspectives. Shared interests.",
-    "description": "Our community brings together people from across broadcasting, streaming, content, sport and media technology, creating opportunities to exchange perspectives beyond their own organisations and areas of expertise."
+    "title": "A dynamic community of industry peers",
+    "description": "Grown organically through shared interests, professional relationships and friendships that extend beyond our events."
   },
   "sections": [
     {
       "id": "community-attendance",
       "type": "editorial",
       "eyebrow": "IN GOOD COMPANY",
-      "heading": "Who you’ll meet",
-      "body": "Our guests range from C-suite executives and senior leaders to specialists working in technology, content and commercial functions. We bring people with different roles and experiences into the same room, with a balance of perspectives suited to each event."
+      "heading": "A community that grows naturally",
+      "body": "Our community has grown naturally through the relationships people have formed at our events. Industry peers become friends, conversations develop into collaborations, and shared interests bring people together across organisations and disciplines.\n\nSome come to exchange ideas, others to reconnect with familiar faces or meet people outside their usual professional circles.\n\nThere is no formal membership. Our community is shaped by the people who take part, the interests they share and the relationships they build."
     },
     {
       "id": "community-organisations",

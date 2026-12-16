@@ -47,8 +47,10 @@ test("Partners links to Community without republishing the audience snapshot", a
 
 test("Community explains participation without implying membership and points to specific next steps", () => {
   const html = renderToStaticMarkup(<PreviewProviders route="/community"><Community /></PreviewProviders>);
-  assert.ok(html.includes("Different perspectives. Shared interests."));
-  assert.ok(html.includes("Who you’ll meet"));
+  assert.ok(html.includes("A dynamic community of industry peers"));
+  assert.ok(html.includes("Grown organically through shared interests, professional relationships and friendships that extend beyond our events."));
+  assert.ok(html.includes("A community that grows naturally"));
+  assert.ok(html.includes("There is no formal membership."));
   assert.ok(html.includes("Membership is not required."));
   assert.match(html, /href="\/faq"[^>]*>View all frequently asked questions/);
   assert.match(html, /href="\/events"[^>]*>Explore our events/);
