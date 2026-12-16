@@ -104,8 +104,8 @@
       "id": "tiers",
       "type": "partnersTiers",
       "hidden": false,
-      "eyebrow": "PARTNERSHIP",
-      "body": "Connect with our community before, during and after the event. Partnership opportunities vary according to the event format.",
+      "eyebrow": "",
+      "body": "Build your presence before, during and after the event.",
       "blocks": [
         {
           "title": "Before the event",
@@ -117,7 +117,7 @@
         },
         {
           "title": "After the event",
-          "description": "Selected coverage and editorial opportunities where agreed"
+          "description": "Post-event attendance reporting\nSelected coverage and editorial opportunities where agreed"
         }
       ],
       "heading": "Visibility is only the start"
@@ -128,7 +128,7 @@
       "hidden": false,
       "eyebrow": "",
       "heading": "Your partnership. Your Event Hub.",
-      "body": "Every event partnership includes access to a dedicated Event Hub, bringing together event information, registration progress, marketing resources and post-event reporting.",
+      "body": "Stay informed throughout your event partnership, from the first registrations to the final attendance report.",
       "blocks": [
         {
           "title": "Event information",

@@ -7,6 +7,7 @@ import { getOrganisations, getOrganisationById } from "@/lib/organisations";
 import { contentImage } from "@/lib/contentImages";
 // src/components/sections/PartnersPageRenderer.tsx
 import { useReducedMotion } from "framer-motion";
+import { Megaphone, MessagesSquare, ChartNoAxesCombined, CalendarDays, TrendingUp, UsersRound, FolderOpen, ClipboardList, PlayCircle, LockKeyhole } from "lucide-react";
 import React, { useState } from "react";
 import OurEventsSection from "./OurEventsSection";
 import TestimonialsSection from "./TestimonialsSection";
@@ -40,6 +41,47 @@ const opportunityActions: Record<string, { label: string; subject: string }> = {
   programme: { label: "Contribute", subject: "Contribute to the programme" },
   develop: { label: "Develop an event", subject: "Develop an event with us" },
 };
+
+const partnershipStageIcons = [Megaphone, MessagesSquare, ChartNoAxesCombined];
+const hubFeatureIcons = [CalendarDays, TrendingUp, UsersRound, FolderOpen, ClipboardList, PlayCircle];
+
+function EventHubIllustration() {
+  // A static, deliberately data-free illustration of the partner interface.
+  // Never fetch private registration data or mount the authenticated dashboard here.
+  return <figure className="min-w-0">
+    <div className="overflow-hidden rounded-2xl border border-[#8FC7C1]/25 bg-[#08111f] shadow-xl">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
+        <span className="font-display text-base font-medium text-[#f7f3eb]">Event Hub</span>
+        <span className="inline-flex items-center gap-1.5 text-xs text-[#9bd3c8]"><LockKeyhole size={13} aria-hidden="true" /> Partner access</span>
+      </div>
+      <div className="space-y-4 p-4 sm:p-5">
+        <div className="font-display text-xl text-[#f7f3eb]">Your event</div>
+        <div aria-hidden="true" className="grid grid-cols-3 gap-1 rounded-lg border border-white/10 bg-[#122630] p-1 text-center text-[10px] leading-snug sm:text-xs">
+          <span className="rounded-md bg-[#35C5BB] p-2 font-semibold text-[#08111f]">Registrants</span>
+          <span className="rounded-md border border-white/10 p-2 text-white/75">Event information</span>
+          <span className="rounded-md border border-white/10 p-2 text-white/75">Marketing &amp; gallery</span>
+        </div>
+        <div aria-hidden="true" className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 sm:gap-3">
+          <div className="rounded-xl border border-white/10 bg-[#122630] p-3 sm:p-4">
+            <p className="text-xs font-medium text-white/85 sm:text-sm">Registrations</p>
+            <p className="mt-2 font-display text-3xl leading-none text-[#35C5BB]">—</p>
+            <div className="mt-4 h-2 rounded-full border border-[#35C5BB]/30 bg-[#19333f]" />
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#122630] p-3 sm:p-4">
+            <p className="text-xs font-medium text-white/85 sm:text-sm">New in the last 3 days</p>
+            <p className="mt-2 font-display text-3xl leading-none text-[#35C5BB]">—</p>
+          </div>
+        </div>
+        <div aria-hidden="true" className="overflow-hidden rounded-xl border border-white/10">
+          <div className="bg-[#122630] px-3 py-3 font-display text-sm font-medium">Registrants</div>
+          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,.8fr)] gap-2 bg-[#19333f] px-3 py-2 text-[10px] text-white/75 sm:text-xs"><span>Name &amp; role</span><span>Organisation</span><span>Registered</span></div>
+          {[0,1,2].map(row => <div key={row} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,.8fr)] items-center gap-3 border-t border-white/10 px-3 py-4"><div className="space-y-2"><span className="block h-2 w-4/5 rounded-full bg-white/20" /><span className="block h-1.5 w-3/5 rounded-full bg-white/10" /></div><span className="h-2 w-4/5 rounded-full bg-white/15" /><span className="h-2 w-3/4 rounded-full bg-white/10" /></div>)}
+        </div>
+      </div>
+    </div>
+    <figcaption className="mt-3 text-center text-xs leading-relaxed text-white/65">Illustration of the partner interface · no live guest data shown.</figcaption>
+  </figure>;
+}
 
 const currentSponsors = getOrganisations().filter(organisation =>
   !organisation.partnershipTypes?.includes("media-partner")
@@ -125,23 +167,50 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
           case "partnersBenefits":
             return (
               <PageSection key={section.id ?? section.type} id="partner-objectives" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
-                <JourneyHeading step={section.eyebrow} title={section.heading} description={section.body} />
-                <div className="grid gap-x-10 gap-y-6 md:grid-cols-2 md:grid-flow-col md:grid-rows-3">
-                  {(section.blocks ?? []).map(benefit => (
-                    <div key={benefit.title} className="min-w-0 border-t border-white/10 pt-4">
-
-                      <h3 className="mb-3 text-lg font-medium text-primary">{benefit.title}</h3>
-                      {benefit.description && <p className="text-base leading-[1.6] text-slate-300">{benefit.description}</p>}
-                    </div>
-                  ))}
+                <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+                  <div className="min-w-0">
+                    <JourneyHeading step={section.eyebrow || "EXCLUSIVELY FOR EVENT PARTNERS"} title={section.heading} description={section.body} className="mb-6" />
+                    <ul className="space-y-3">
+                      {(section.blocks ?? []).map((benefit, index) => {
+                        const Icon = hubFeatureIcons[index] ?? CalendarDays;
+                        return <li key={benefit.title} className="flex items-start gap-3 text-base leading-relaxed text-white/85">
+                          <Icon size={20} strokeWidth={1.6} className="mt-1 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{benefit.title}</span>
+                        </li>;
+                      })}
+                    </ul>
+                    <p className="mt-4 max-w-[55ch] text-sm leading-relaxed text-white/65">Guest information is subject to event access permissions. Reports and published resources are available as released.</p>
+                    <Button asChild variant="brand" size="lg" className="mt-6 min-h-11 rounded-full"><a href="/eventhub/">Open the Event Hub</a></Button>
+                  </div>
+                  <EventHubIllustration />
                 </div>
-                <a href="/eventhub/" className="site-secondary-action mt-6 min-h-11">Open the Event Hub</a>
+              </PageSection>
+            );
+          case "partnersTiers":
+            return (
+              <PageSection key={section.id ?? section.type} id="partner-formats" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
+                <JourneyHeading title={section.heading} description={section.body} className="mb-8 !max-w-[70ch]" />
+                <ol className="grid gap-4 md:grid-cols-3 lg:gap-6">
+                  {(section.blocks ?? []).map((block,index) => {
+                    const Icon = partnershipStageIcons[index] ?? MessagesSquare;
+                    return <li key={block.title} className="flex min-w-0 flex-col rounded-2xl border border-[#8FC7C1]/20 bg-[#172b31] p-5 sm:p-6 lg:p-7">
+                      <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#8FC7C1]/20 pb-5">
+                        <span aria-hidden="true" className="font-display text-[44px] font-light leading-none tracking-tight text-[#35C5BB] lg:text-[54px]">{String(index+1).padStart(2,"0")}</span>
+                        <Icon size={32} strokeWidth={1.4} className="shrink-0 text-[#9bd3c8]" aria-hidden="true" />
+                      </div>
+                      <h3 className="font-display text-2xl font-light leading-tight text-[#f7f3eb]">{block.title}</h3>
+                      <ul className="mt-4 space-y-3 text-base leading-relaxed text-white/80">
+                        {(block.description ?? "").split("\n").filter(Boolean).map(item => <li key={item} className="flex items-baseline gap-2"><span aria-hidden="true" className="text-[#35C5BB]">·</span><span><ContextualText text={item} links={COMMUNITY_CONTEXT_LINKS} /></span></li>)}
+                      </ul>
+                    </li>;
+                  })}
+                </ol>
+                <p className="mt-5 text-sm leading-relaxed text-white/65">Opportunities vary according to the event format and agreed partnership.</p>
               </PageSection>
             );
           case "partnerOpportunities":
-          case "partnersTiers":
             return (
-              <PageSection key={section.id ?? section.type} id={section.type === "partnerOpportunities" ? "partner-opportunities" : "partner-formats"} className="site-section-compact scroll-mt-28 lg:scroll-mt-48 border-b border-white/10 bg-background">
+              <PageSection key={section.id ?? section.type} id="partner-opportunities" className="site-section-compact scroll-mt-28 lg:scroll-mt-48 border-b border-white/10 bg-background">
                 <JourneyHeading step={section.eyebrow} title={section.heading} description={section.body} className="mb-10 !max-w-[70ch]" />
                 <div className="grid gap-8 md:grid-cols-3">
                   {(section.blocks ?? []).map(block => {

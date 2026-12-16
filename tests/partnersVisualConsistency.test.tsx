@@ -86,3 +86,17 @@ test("partner event listings use consistent capacity wording and distinguish act
  assert.ok(events.includes("Capacity: 78 seats"));
  assert.doesNotMatch(events, /Attendees capacity|Seats capacity/);
 });
+
+test("partnership journey uses three distinct stages and the Hub illustration contains no guest data", () => {
+  const html = renderPartners();
+  const journey = html.slice(html.indexOf('id="partner-formats"'), html.indexOf('id="partner-objectives"'));
+  for (const label of ["Before the event", "During the event", "After the event", "Post-event attendance reporting"]) assert.ok(journey.includes(label), label);
+  assert.ok(journey.includes("md:grid-cols-3"));
+  assert.ok(journey.includes("agreed partnership"));
+  const hub = html.slice(html.indexOf('id="partner-objectives"'), html.indexOf('</section>', html.indexOf('id="partner-objectives"')));
+  for (const label of ["Event information", "Registration progress", "Permitted registrant information", "Marketing materials", "Post-event reporting", "Published event content"]) assert.ok(hub.includes(label), label);
+  assert.match(hub, /Illustration of the partner interface/);
+  assert.match(hub, /no live guest data shown/);
+  assert.match(hub, /href="\/eventhub\/"[^>]*>Open the Event Hub/);
+  assert.doesNotMatch(hub, /<input|<table|<button|<iframe/);
+});
