@@ -10,7 +10,7 @@
     "imagePosition": "top",
     "theme": "dark",
     "primaryCta": {
-      "label": "See what’s on",
+      "label": "Explore our events",
       "url": "#next-event"
     },
     "imageOffset": 0,
@@ -21,7 +21,7 @@
     "subtitle": "CURATED EVENTS & NETWORKING",
     "title": "THE MEDIA COLLECTIVE",
     "image": "/uploads/website-hero-home.png",
-    "description": "Events and conversations for people working across broadcasting, streaming and media technology.",
+    "description": "Bringing together the people shaping broadcasting, streaming and media technology through events, conversations and collaboration.",
     "secondaryCta": {
       "label": "Explore partnerships",
       "url": "/partners"
@@ -29,7 +29,7 @@
   },
   "sections": [
     {
-      "body": "The Media Collective runs networking breakfasts, receptions and industry discussions for people working across broadcast, streaming and media technology.",
+      "body": "The Media Collective creates opportunities for people working across the media industry to meet, exchange ideas and challenge conventional thinking.\n\nOur programme ranges from informal networking breakfasts and receptions to focused industry discussions addressing the challenges and opportunities shaping the sector.\n\nWe also collaborate with organisations, media partners and industry specialists to develop events and conversations around shared interests and objectives.\n\nWhat brings everything together is our focus on the people in the room, the quality of the conversations and the opportunities that emerge from them.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",
