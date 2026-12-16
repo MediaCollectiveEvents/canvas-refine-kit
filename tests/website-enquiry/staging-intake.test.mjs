@@ -7,7 +7,7 @@ const outputText = buildSync({ entryPoints: ["supabase/functions/website-enquiry
 const registration = { fullName: "QA", emailAddress: "QA@example.com", companyName: "QA", event: "MPTS", consent: "Y" };
 const contact = { formType: "contact", fullName: "QA", emailAddress: "QA@example.com", message: "Test enquiry" };
 
-function mount({ hostname = new URL(origin).hostname, verified = true, mail = false, save = true, mailStatus = 200, marketingSave = true } = {}) {
+function mount({ hostname = new URL(origin).hostname, verified = true, mail = false, save = true, mailStatus = 200, marketingSave = true, plannerEnabled = false } = {}) {
   const calls = [];
   let handler;
   const env = {
@@ -15,6 +15,7 @@ function mount({ hostname = new URL(origin).hostname, verified = true, mail = fa
     WEBSITE_INVITATION_WRITE_KEY: "fixture", WEBSITE_INVITATION_PUBLISHABLE_KEY: "fixture",
     ...(mail ? { STAGING_ENQUIRY_TEST_RECIPIENT: "qa@example.com", STAGING_ENQUIRY_RESEND_API_KEY: "fixture" } : {}),
     HUBSPOT_EVENT_UPDATES_ENABLED: "true", STAGING_HUBSPOT_PORTAL_ID: "139602049",
+    STAGING_PLANNER_DOWNLOAD_ENABLED: plannerEnabled ? "true" : "false",
   };
   const deno = { env: { get: name => env[name] }, serve: callback => { handler = callback; } };
   async function fakeFetch(url, options) {
@@ -156,4 +157,49 @@ test("an unticked staging newsletter choice creates no consent event or subscrip
   const payload = { ...registration, formType: "communications-newsletter", privacyNoticeVersion: "enquiry-privacy-v1" };
   assert.equal((await (await submit(payload)).json()).success, true);
   assert.equal(calls.length, 1);
+});
+
+const plannerDownload = {
+  formType: "planner-download", firstName: "QA", lastName: "Tester", companyName: "Fixture",
+  emailAddress: "QA@example.com", year: 2027, format: "xlsx",
+  requestId: "11111111-1111-4111-8111-111111111111",
+  privacyNoticeVersion: "planner-download-privacy-v1",
+};
+
+test("planner download intake is disabled by default", async () => {
+  const {submit, calls} = mount();
+  assert.equal((await (await submit(plannerDownload)).json()).success, false);
+  assert.equal(calls.length, 0);
+});
+test("verified planner registration writes only to dedicated rehearsal RPC, without consent, invitation or email side effects", async () => {
+  for (const format of ["xlsx", "ics"]) {
+    const {submit, calls} = mount({plannerEnabled: true, mail: true});
+    assert.equal((await (await submit({...plannerDownload, format})).json()).success, true);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].url, project + "/rest/v1/rpc/portal_record_staging_planner_download");
+    assert.deepEqual(JSON.parse(calls[1].options.body), {
+      p_request_id: plannerDownload.requestId, p_first_name: "QA", p_last_name: "Tester",
+      p_company: "Fixture", p_email: "qa@example.com", p_year: 2027,
+      p_format: format, p_notice_version: "planner-download-privacy-v1",
+    });
+  }
+});
+test("planner intake rejects invalid details and any marketing or enquiry fields before verification", async () => {
+  for (const change of [{firstName: ""}, {lastName: ""}, {companyName: ""}, {emailAddress: "not email"},
+    {year: 2027.5}, {format: "pdf"}, {requestId: "bad"}, {privacyNoticeVersion: "enquiry-privacy-v1"},
+    {marketing: {purposes: ["events"]}}, {consent: "Y"}, {howEngage: "Attend"}]) {
+    const {submit, calls} = mount({plannerEnabled: true});
+    assert.equal((await (await submit({...plannerDownload,...change})).json()).success, false);
+    assert.equal(calls.length, 0);
+  }
+});
+test("planner intake cannot acknowledge unverified or unsaved requests", async () => {
+  for (const options of [{verified: false}, {hostname: "www.mediacollective.events"}, {save: false}]) {
+    const {submit, calls} = mount({plannerEnabled: true, ...options});
+    assert.equal((await (await submit(plannerDownload)).json()).success, false);
+    assert.ok(calls.length <= 2);
+  }
+  const {submit, calls} = mount({plannerEnabled: true});
+  assert.equal((await submit(plannerDownload, "https://www.mediacollective.events")).status, 403);
+  assert.equal(calls.length, 0);
 });

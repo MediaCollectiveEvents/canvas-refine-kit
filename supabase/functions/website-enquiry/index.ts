@@ -153,21 +153,36 @@ Deno.serve(async (request) => {
       return Response.json({ result }, { headers: { ...responseHeaders, "Cache-Control": "no-store" } });
     } catch { return receipt(false); }
   }
+  const planner = data.formType === "planner-download";
+  if (planner) {
+    // Dedicated, fail-closed rehearsal intake. Never enter the enquiry,
+    // invitation, acknowledgement, newsletter or marketing paths.
+    const allowed = new Set(["formType", "firstName", "lastName", "companyName", "emailAddress",
+      "year", "format", "requestId", "privacyNoticeVersion", "g-recaptcha-response"]);
+    if (Deno.env.get("STAGING_PLANNER_DOWNLOAD_ENABLED") !== "true" ||
+      Object.keys(data).some(field => !allowed.has(field)) ||
+      !singleLine(data.firstName, 100) || !singleLine(data.lastName, 100) ||
+      !singleLine(data.companyName, 100) ||
+      !Number.isInteger(data.year) || data.year < 2023 || data.year > 2100 ||
+      !["xlsx", "ics"].includes(data.format) ||
+      typeof data.requestId !== "string" || !requestIdPattern.test(data.requestId) ||
+      data.privacyNoticeVersion !== "planner-download-privacy-v1") return receipt(false);
+  }
   const token = data["g-recaptcha-response"];
   if (!singleLine(token, 4096) || !singleLine(data.emailAddress, 255) || !emailPattern.test(data.emailAddress.trim()) ||
-    !singleLine(data.fullName, 100)) return receipt(false);
+    (!planner && !singleLine(data.fullName, 100))) return receipt(false);
 
   const contact = data.formType === "contact";
   const updates = data.formType === "event-updates";
   const newsletter = data.formType === "communications-newsletter";
   const preferences = data.formType === "communications-link-request";
   const usesEnquiryNotice = !contact && !updates && data.privacyNoticeVersion === enquiryNoticeVersion;
-  if (data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
+  if (!planner && data.privacyNoticeVersion !== undefined && !usesEnquiryNotice) return receipt(false);
   let invitation = false;
   if (contact) {
     if (typeof data.message !== "string" || !data.message.trim() || data.message.length > 5000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.message)) return receipt(false);
-  } else if (!newsletter && !preferences) {
+  } else if (!planner && !newsletter && !preferences) {
     if (!singleLine(data.companyName, 100) || !singleLine(data.event, 1000) ||
       !singleLine(data.howEngage, 500) || (!usesEnquiryNotice && data.consent !== "Y")) return receipt(false);
     const choices = data.howEngage.split(", ");
@@ -201,6 +216,15 @@ Deno.serve(async (request) => {
 
   try {
     const email = data.emailAddress.trim().toLowerCase();
+    if (planner) {
+      const saved = await rpc("portal_record_staging_planner_download", {
+        p_request_id: data.requestId,
+        p_first_name: data.firstName.trim(), p_last_name: data.lastName.trim(),
+        p_company: data.companyName.trim(), p_email: email,
+        p_year: data.year, p_format: data.format, p_notice_version: data.privacyNoticeVersion,
+      }, serviceKey!);
+      return receipt(saved === true, saved !== true);
+    }
     if (updates) return await subscribe(email, data.requestId);
     async function emailLink(requestId: string, source: string, eventId: string | null, purposes: string[] | null) {
       return sendCommunicationsLink({ email, requestId, source, eventId, purposes,
