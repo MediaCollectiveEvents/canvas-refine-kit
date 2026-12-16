@@ -6,7 +6,7 @@ import ts from "typescript";
 import * as eventUpdates from "../src/lib/eventUpdates";
 import { EnquiryDeliveryError, sendEnquiry } from "../src/lib/enquiryTransport";
 
-const require = createRequire(import.meta.url);
+const require = createRequire(new URL("../src/components/ContactForm.tsx", import.meta.url));
 const deferred = () => {
   let resolve!: (value?: any) => void;
   let reject!: (reason?: any) => void;

@@ -77,7 +77,7 @@ try {
         const nav=page.getByRole('navigation',{name:'Main navigation'});
         await nav.getByRole('link',{name:'Partners',exact:true}).click();
         await page.waitForURL('**/partners');
-        assert(await page.locator('main h1').isVisible(),'Partners heading not visible');
+        await page.locator('main h1').waitFor({state:'visible',timeout:15000});
         if(width<1024) await page.getByRole('button',{name:'Open menu'}).click();
         await page.getByRole('button',{name:'Contact us',exact:true}).click();
         const dialog=page.getByRole('dialog');

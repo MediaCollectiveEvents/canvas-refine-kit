@@ -22,9 +22,11 @@ jobs:
       - run: npm ci
       - run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
       - name: Type checking
+        id: typecheck
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
         continue-on-error: true
       - name: Safe mocked form and public navigation checks
+        id: formchecks
         run: |
           "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx
         continue-on-error: true
@@ -45,3 +47,8 @@ jobs:
             ${{ runner.temp }}/mc-vite.log
           if-no-files-found: warn
           retention-days: 7
+      - name: Enforce independent acceptance checks
+        if: always()
+        run: |
+          test "${{ steps.typecheck.outcome }}" = success
+          test "${{ steps.formchecks.outcome }}" = success
