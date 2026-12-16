@@ -13,7 +13,7 @@ test("Home prioritises signature events without duplicating the next event", () 
   assert.ok(discovery.includes("xl:grid-cols-4"));
   assert.ok(!discovery.includes("hidden md:grid"));
   const renderer = readFileSync("src/components/sections/HomepageRenderer.tsx", "utf8");
-  assert.ok(renderer.includes('["eventDiscovery", "upcomingEventsIntro", "aboutIntro"'));
+  assert.ok(renderer.includes('["aboutIntro", "eventDiscovery", "upcomingEventsIntro"'));
   const home = readFileSync("src/pages/Home.tsx", "utf8");
   assert.ok(home.includes("articleSummaryMinutes"));
   assert.ok(home.includes("Contribute") || home.includes("Share your expertise"));
