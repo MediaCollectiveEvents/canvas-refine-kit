@@ -49,3 +49,8 @@ test("public hero CTA links wrap without changing the lozenge design", () => {
  assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Contribute to Insights/);
  assert.ok(html.includes("whitespace-normal"));
 });
+
+test("community hero supports a narrower description to keep copy clear of artwork", () => {
+  const html = renderToStaticMarkup(<PageHero presentation="public" title="A connected community" description="Supporting copy" descriptionClassName="sm:!max-w-[min(340px,32vw)]" />);
+  assert.match(html, /<p[^>]*sm:!max-w-\[min\(340px,32vw\)\][^>]*>/);
+});

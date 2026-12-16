@@ -29,7 +29,7 @@ export default function Community({ content = communityContent }: { content?: Co
     <Header />
     <ContactForm open={contactOpen} onOpenChange={setContactOpen} />
     <main id="main-content" tabIndex={-1} className="site-header-clearance">
-      <PageHero {...content.hero} presentation="public" mobileArtworkPath="/community" image="/uploads/website-hero-community.png" />
+      <PageHero {...content.hero} presentation="public" mobileArtworkPath="/community" descriptionClassName="sm:!max-w-[min(340px,32vw)]" image="/uploads/website-hero-community.png" />
       {content.sections.map(section => {
         if (section.type === "editorial" && section.id === AUDIENCE_SNAPSHOT_ID) {
           const parsed = parseAudienceSnapshot(section.heading);
