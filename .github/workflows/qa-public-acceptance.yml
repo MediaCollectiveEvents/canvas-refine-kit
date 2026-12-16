@@ -21,12 +21,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
-      - run: "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright install --with-deps chromium"
+      - run: |
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Type checking
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
         continue-on-error: true
       - name: Safe mocked form and public navigation checks
-        run: "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx
+        run: |
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx
         continue-on-error: true
       - name: Browser acceptance
         run: |
