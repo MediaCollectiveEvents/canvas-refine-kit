@@ -1,1 +1,1 @@
-export const communityTestimonialNames = ["Paskell Etesse", "Stephen Stewart"];
+export const communityTestimonialNames = ["Paskell Etesse", "Stephen Stewart", "Laurissa Yeung Shea"];

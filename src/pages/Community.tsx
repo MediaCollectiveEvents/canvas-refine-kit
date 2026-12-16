@@ -72,7 +72,7 @@ export default function Community({ content = communityContent }: { content?: Co
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               {attendeeTestimonials.map(item => "quote" in item && <figure key={item.name}>
                 <blockquote className="text-foreground/85">{item.quote}</blockquote>
-                <figcaption className="mt-3 text-sm text-muted-foreground">{item.name} · {item.role}</figcaption>
+                <figcaption className="mt-3 text-sm text-muted-foreground">{[item.name, item.role, item.company].filter(Boolean).join(" · ")}</figcaption>
               </figure>)}
             </div>
           </PageSection>}

@@ -57,3 +57,10 @@ test("Community explains participation without implying membership and points to
   assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Suggest a topic or contribute/);
   assert.doesNotMatch(html, /Do you organise events for companies\?|How can my company partner with The Media Collective\?/);
 });
+
+test("Community includes Laurissa Yeung Shea’s testimonial with the supplied company and wording", () => {
+  const html = renderToStaticMarkup(<PreviewProviders route="/community"><Community /></PreviewProviders>);
+  assert.ok(html.includes("With the Media Collective events, I never hesitate to say yes as I know the event will always be engaging."));
+  assert.ok(html.includes("I know it is always a friendly community to learn and network."));
+  assert.ok(html.includes("Laurissa Yeung Shea · Skydance"));
+});
