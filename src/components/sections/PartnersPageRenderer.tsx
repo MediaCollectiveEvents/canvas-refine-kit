@@ -124,16 +124,7 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
                   </div>
                 </div>
 
-                <div className="mt-8 space-y-8">
-                  {currentSponsors.filter(organisation => organisation.description || organisation.contribution || organisation.website).map(organisation => (
-                    <div key={organisation.src}>
-                      <h3 className="text-lg font-medium">{organisation.name || organisation.alt}</h3>
-                      {organisation.description && <p className="mt-2 text-base text-white/75">{organisation.description}</p>}
-                      {organisation.contribution && <p className="mt-2 text-base text-white/75">{organisation.contribution}</p>}
-                      {organisation.website && <a href={organisation.website} target="_blank" rel="noopener noreferrer" className="site-secondary-action mt-2">Visit website ↗</a>}
-                    </div>
-                  ))}
-                </div>
+
               </PageSection>
             );
           case "partnersBenefits":
