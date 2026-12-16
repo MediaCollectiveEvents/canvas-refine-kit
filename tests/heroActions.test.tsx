@@ -34,6 +34,8 @@ test("public photo hero preserves the whole source image without unrelated mobil
   const html = renderToStaticMarkup(<PageHero presentation="public" eyebrow="OUR TEAM" title="Different perspectives. Shared purpose." description="Supporting copy" publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage", width: 2048, height: 512 }} />);
   assert.ok(html.includes("site-page-h1"));
   assert.ok(html.includes("grid gap-6 sm:gap-8"));
+  assert.ok(html.includes("OUR TEAM"));
+  assert.ok(html.includes("max-w-full whitespace-pre-line"));
   assert.ok(!html.includes("sm:min-h-[440px]"));
   assert.match(html, /<img[^>]*src="\/uploads\/team\/off-air-team.jpeg"[^>]*alt="Four people on stage"/);
   assert.ok(html.includes("object-contain"));

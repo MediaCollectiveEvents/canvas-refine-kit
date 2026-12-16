@@ -109,7 +109,7 @@ export default function Team({ directory }: { directory?: unknown } = {}) {
       <ContactForm open={contactOpen} onOpenChange={setContactOpen} fallbackFocusRef={contactButton} />
       <main id="main-content" tabIndex={-1} className="site-header-clearance">
         <PageHero presentation="public" eyebrow="OUR TEAM"
-          title="Different perspectives. Shared purpose."
+          title={"Different perspectives.\nShared purpose."}
           description="Meet the people behind our events, our media partners and the collaborators who help shape our programme."
           publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage at OFF AIR beside the event’s title screen", width: 2048, height: 512 }}
         />

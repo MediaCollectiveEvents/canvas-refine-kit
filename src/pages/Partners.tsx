@@ -36,6 +36,7 @@ const Partners = ({ content = partnersContent }: { content?: typeof partnersCont
           title={hero?.title}
           description={hero?.description}
           presentation="public" mobileArtworkPath="/partners"
+          equalCtas
           publicActions={opportunities.map(label => ({ label, onClick: () => setActiveOpportunity(label) }))}
           image={hero?.image}
         />

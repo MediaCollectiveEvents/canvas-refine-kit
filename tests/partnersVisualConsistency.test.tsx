@@ -64,6 +64,7 @@ test("partnership opportunities precede audience, event programme and Event Hub 
 test("partner hero offers three distinct lozenge-shaped enquiry actions", () => {
   const html = renderPartners();
   const hero = html.slice(html.indexOf("<h1"), html.indexOf('id="partner-opportunities"'));
+  assert.ok(hero.includes("grid w-full max-w-[320px] auto-rows-fr gap-3"));
   for (const label of ["Sponsor an event", "Contribute to the programme", "Develop an event with us"]) {
     assert.ok(hero.includes(label));
     assert.match(hero, new RegExp('class="[^"]*rounded-full[^"]*"[^>]*>' + label));
