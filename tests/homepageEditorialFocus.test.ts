@@ -27,3 +27,15 @@ test("2027 breakfast venue is unconfirmed and historical record stays intact", (
   assert.doesNotMatch(JSON.stringify(upcoming), /The Traveller/i);
   assert.equal(events.events.find(e => e.id === 3)?.venue, "The Traveller");
 });
+
+test("Home restores the shared company selection below the audience credentials and explains the editorial offer", () => {
+  const renderer = readFileSync("src/components/sections/HomepageRenderer.tsx", "utf8");
+  const credentials = readFileSync("src/components/sections/WhoAttendsSection.tsx", "utf8");
+  const home = readFileSync("src/pages/Home.tsx", "utf8");
+  assert.ok(renderer.includes('section.id === "community-organisations"'));
+  assert.ok(renderer.includes("organisations={representedOrganisations}"));
+  assert.ok(credentials.indexOf("ORGANISATIONS REPRESENTED") > credentials.indexOf("highlights.map"));
+  assert.ok(home.includes("Industry perspectives"));
+  assert.ok(home.includes("FEATURED INSIGHT"));
+  assert.ok(!home.includes("From Insights"));
+});

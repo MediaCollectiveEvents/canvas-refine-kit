@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import SectionWrapper from "../layout/SectionWrapper";
 
 interface WhoAttendsSectionProps {
+  organisations?: readonly string[];
   section?: {
     heading?: string;
     styleTitle?: { sub?: string };
@@ -10,7 +11,7 @@ interface WhoAttendsSectionProps {
   };
 }
 
-export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionProps) {
+export default function WhoAttendsSection({ section = {}, organisations = [] }: WhoAttendsSectionProps) {
   const credentialRow = useRef<HTMLDivElement>(null);
   const revealed = useRef(new WeakSet<Element>());
   const highlights = (section.highlights ?? []).filter(item => item.title || item.subtitle);
@@ -110,6 +111,13 @@ export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionPro
               </div>;
             })}
           </div>
+          {organisations.length > 0 && <div className="mt-10 border-t border-white/15 pt-6">
+            <h3 className="site-eyebrow mb-3 text-[#8FC7C1]">ORGANISATIONS REPRESENTED</h3>
+            <p className="mb-4 text-base text-[#f7f3eb]/75">A selection of organisations represented by guests across our events.</p>
+            <ul className="w-full font-body text-base leading-8 text-[#f7f3eb]">
+              {[...organisations].sort((a,b)=>a.localeCompare(b,"en-GB",{sensitivity:"base"})).map((name,index,names)=><li key={name} className="inline-block">{name}{index<names.length-1 && <span aria-hidden="true" className="mx-2 text-[#8FC7C1]/60">·</span>}</li>)}
+            </ul>
+          </div>}
       </div>
     </SectionWrapper>
   );

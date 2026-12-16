@@ -1,4 +1,6 @@
 import React from "react";
+import communityContent from "@/content/community.json";
+const representedOrganisations = communityContent.sections.find(section => section.id === "community-organisations")?.organisations ?? [];
 import { communityTestimonialNames, partnerTestimonialNames } from "@/lib/communityTestimonials";
 import OurEventsSection from "./OurEventsSection";
 import AuthorityStrip from "./AuthorityStrip";
@@ -45,7 +47,7 @@ export default function HomepageRenderer({ sections, onRegister }: HomepageRende
       case "getInvolved": return <GetInvolvedSection key={key} section={section as unknown as React.ComponentProps<typeof GetInvolvedSection>["section"]} onRegister={onRegister} />;
       case "aboutIntro": return <AboutIntroSection key={key} section={section as React.ComponentProps<typeof AboutIntroSection>["section"]} />;
       case "upcomingEventsIntro": return <EventsSection key={key} section={section as React.ComponentProps<typeof EventsSection>["section"]} onRegisterClick={onRegister} />;
-      case "whoAttends": return <WhoAttendsSection key={key} section={section as React.ComponentProps<typeof WhoAttendsSection>["section"]} />;
+      case "whoAttends": return <WhoAttendsSection key={key} section={section as React.ComponentProps<typeof WhoAttendsSection>["section"]} organisations={representedOrganisations} />;
       case "testimonials": {
         const testimonials = section as React.ComponentProps<typeof TestimonialsSection>["section"];
         const items = testimonials?.items?.filter(item => typeof item === "string" || !item.name || (!communityTestimonialNames.includes(item.name) && !partnerTestimonialNames.includes(item.name)));
