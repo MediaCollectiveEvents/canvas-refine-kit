@@ -119,7 +119,7 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
           }
           case "authorityStrip":
             return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10">
-              <JourneyHeading title="The audience" description="See who takes part in our events and the organisations guests represent." className="mb-4" />
+              <JourneyHeading title="Connect with the right people" description="Our invitation-only events bring together industry peers across broadcasting, streaming, studios, sports and media technology." className="mb-4" />
               <a href="/community" className="site-secondary-action min-h-11">Explore the community</a>
             </PageSection>;
           case "partnerProcess":
@@ -169,8 +169,10 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
               <PageSection key={section.id ?? section.type} id="partner-objectives" className="site-section-compact scroll-mt-28 border-b border-white/10 bg-background">
                 <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
                   <div className="min-w-0">
-                    <JourneyHeading step={section.eyebrow || "EXCLUSIVELY FOR EVENT PARTNERS"} title={section.heading} description={section.body} className="mb-6" />
-                    <ul className="space-y-3">
+                    <JourneyHeading step={section.eyebrow || "THE EVENT HUB"} title={section.heading} className="mb-5" />
+                    <div className="mb-6 space-y-4 text-base leading-relaxed text-slate-300">{section.body?.split(/\n\s*\n/).filter(Boolean).map((paragraph,index) => <p key={index}>{paragraph}</p>)}</div>
+                    <h3 className="mb-3 font-display text-base font-medium text-[#f7f3eb]">Available to your team</h3>
+                    <ul className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                       {(section.blocks ?? []).map((benefit, index) => {
                         const Icon = hubFeatureIcons[index] ?? CalendarDays;
                         return <li key={benefit.title} className="flex items-start gap-3 text-base leading-relaxed text-white/85">

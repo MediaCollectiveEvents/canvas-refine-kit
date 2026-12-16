@@ -14,9 +14,9 @@
     },
     "overlayStrength": 0,
     "mobileCrop": "cover",
-    "title": "Connect with the right audience",
+    "title": "Build your presence. Grow your relationships.",
     "image": "/uploads/website-hero-partners.png",
-    "description": "Sponsor our events, share your expertise or collaborate with us to create an event tailored to your objectives."
+    "description": "Connect with senior media professionals through invitation-only events, supported by tools that help you get more from your partnership."
   },
   "sections": [
     {
@@ -45,6 +45,62 @@
       ]
     },
     {
+      "id": "benefits",
+      "type": "partnersBenefits",
+      "hidden": false,
+      "eyebrow": "THE EVENT HUB",
+      "heading": "More than sponsorship. A coordinated partnership.",
+      "body": "All event information and marketing materials can be accessed by your team through our Event Hub — a bespoke platform built to help you maximise the value of your partnership, seamlessly coordinate preparations, align social media activity and announcements with our communications calendar, identify potential prospects and build business relationships.\n\nDesigned to support your team before, during and after each event, the Event Hub helps you optimise your investment, extend your brand visibility and create opportunities for future collaboration.",
+      "blocks": [
+        {
+          "title": "Event information",
+          "description": "Find the programme, venue information and event resources."
+        },
+        {
+          "title": "Registration progress",
+          "description": "Follow registration totals and see how the guest list is developing."
+        },
+        {
+          "title": "Permitted registrant information",
+          "description": "View guest information available under your event access permissions."
+        },
+        {
+          "title": "Marketing materials",
+          "description": "Access available event graphics and images for your communications."
+        },
+        {
+          "title": "Post-event reporting",
+          "description": "Review the attendance report when it is available."
+        },
+        {
+          "title": "Published event content",
+          "description": "Revisit recordings, transcripts and other published content where available."
+        }
+      ]
+    },
+    {
+      "id": "tiers",
+      "type": "partnersTiers",
+      "hidden": false,
+      "eyebrow": "",
+      "body": "We work with you at every stage, from planning your involvement to following up after the event.",
+      "blocks": [
+        {
+          "title": "Before the event",
+          "description": "Coordinate preparations and announcements with our team\nIdentify prospects using permitted registrant information\nBranding across relevant event communications\nInput on themes where the format allows"
+        },
+        {
+          "title": "During the event",
+          "description": "Build new connections and develop existing business relationships\nOn-site branding and presence\nParticipation in panels, talks or case studies where agreed"
+        },
+        {
+          "title": "After the event",
+          "description": "Follow up on conversations and opportunities\nPost-event attendance reporting\nSelected coverage and editorial opportunities where agreed"
+        }
+      ],
+      "heading": "Your partnership journey"
+    },
+    {
       "id": "partner-authority",
       "type": "authorityStrip",
       "hidden": false,
@@ -70,7 +126,7 @@
       "hidden": false,
       "eyebrow": "OUR EVENTS",
       "heading": "",
-      "body": "Explore our event formats and find the right setting for your organisation.",
+      "body": "Find the right event for your business objectives, from focused industry discussions to informal networking.",
       "items": [
         {
           "eventId": 4,
@@ -99,62 +155,6 @@
         }
       ],
       "showHistory": true
-    },
-    {
-      "id": "tiers",
-      "type": "partnersTiers",
-      "hidden": false,
-      "eyebrow": "",
-      "body": "Build your presence before, during and after the event.",
-      "blocks": [
-        {
-          "title": "Before the event",
-          "description": "Branding across relevant event communications\nInput on themes where the format allows"
-        },
-        {
-          "title": "During the event",
-          "description": "On-site branding and presence\nParticipation in panels, talks or case studies where agreed"
-        },
-        {
-          "title": "After the event",
-          "description": "Post-event attendance reporting\nSelected coverage and editorial opportunities where agreed"
-        }
-      ],
-      "heading": "Visibility is only the start"
-    },
-    {
-      "id": "benefits",
-      "type": "partnersBenefits",
-      "hidden": false,
-      "eyebrow": "",
-      "heading": "Your partnership. Your Event Hub.",
-      "body": "Stay informed throughout your event partnership, from the first registrations to the final attendance report.",
-      "blocks": [
-        {
-          "title": "Event information",
-          "description": "Find the programme, venue information and event resources."
-        },
-        {
-          "title": "Registration progress",
-          "description": "Follow registration totals and see how the guest list is developing."
-        },
-        {
-          "title": "Permitted registrant information",
-          "description": "View guest information available under your event access permissions."
-        },
-        {
-          "title": "Marketing materials",
-          "description": "Access available event graphics and images for your communications."
-        },
-        {
-          "title": "Post-event reporting",
-          "description": "Review the attendance report when it is available."
-        },
-        {
-          "title": "Published event content",
-          "description": "Revisit recordings, transcripts and other published content where available."
-        }
-      ]
     },
     {
       "id": "logos",
@@ -201,7 +201,7 @@
       "type": "joinUs",
       "hidden": false,
       "eyebrow": "PARTNER WITH US",
-      "heading": "Connect your brand with leaders across media and technology.",
+      "heading": "Let's build a partnership around your objectives.",
       "body": "Tell us about your objectives, topic or event idea. We’ll follow up to discuss the right approach for your organisation.",
       "cta": {
         "label": "Arrange a Call",

@@ -35,12 +35,12 @@ test("Partners links to Community and displays only partnership testimonials", (
 test("CTA correction preserves action, destination and approved typography", () => {
   const html = renderPartners();
   const cta = partners.sections.find(section => section.id === "cta")!;
-  assert.equal(cta.heading, "Connect your brand with leaders across media and technology.");
+  assert.equal(cta.heading, "Let\'s build a partnership around your objectives.");
   assert.equal(cta.cta!.label, "Arrange a Call");
   assert.equal(cta.cta!.url, "https://calendly.com/mediacollective/call-with-chris");
   assert.doesNotMatch(html, /!text-\[25\.6px\]/);
   assert.match(html, /lg:text-\[44px\]/);
-  assert.match(html, /from across|with leaders across/i);
+  assert.match(html, /Build your presence\. Grow your relationships\./);
   assert.match(html, /id="partner-community"[^>]*site-section-compact/);
 });
 
@@ -50,15 +50,15 @@ test("the partner carousel includes the four OFF AIR sponsors and explains Event
   const community = html.slice(html.indexOf('id="partner-community"'), html.indexOf('</section>', html.indexOf('id="partner-community"')));
   for (const name of ["Ateme", "Norsk", "Appear", "Waldo"]) assert.ok(community.includes(name), name);
   assert.doesNotMatch(community, /Visit website|Norsk Video develops/);
-  assert.match(html, /Your partnership\. Your Event Hub\./);
+  assert.match(html, /More than sponsorship\. A coordinated partnership\./);
   assert.match(html, /aria-keyshortcuts="Space"/);
 });
 
 
-test("partnership opportunities precede audience, event programme and Event Hub benefits", () => {
+test("the Event Hub leads the partnership journey before audience and events", () => {
   const html = renderPartners();
   for (const heading of ["Event sponsorship", "Programme contributions", "Event development"]) assert.ok(html.includes(heading));
-  const positions = ['id="partner-opportunities"', 'id="partner-authority"', 'id="partner-formats"', 'id="partner-objectives"', 'id="partner-conversation"'].map(marker => html.indexOf(marker));
+  const positions = ['id="partner-opportunities"', 'id="partner-objectives"', 'id="partner-formats"', 'id="partner-authority"', 'id="partner-events"', 'id="partner-community"', 'id="partner-perspectives"', 'id="partner-conversation"'].map(marker => html.indexOf(marker));
   assert.ok(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])));
   assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Arrange a Call/);
 });
@@ -69,7 +69,7 @@ test("partner hero links to horizontally aligned enquiry actions in the opportun
   const hero = html.slice(html.indexOf("<h1"), html.indexOf('id="partner-opportunities"'));
   assert.match(hero, /href="#partner-opportunities"[^>]*>Explore opportunities/);
   assert.doesNotMatch(hero, /Sponsor an event<\/button>/);
-  const opportunities = html.slice(html.indexOf('id="partner-opportunities"'), html.indexOf('id="partner-authority"'));
+  const opportunities = html.slice(html.indexOf('id="partner-opportunities"'), html.indexOf('id="partner-objectives"'));
   assert.ok(opportunities.includes("md:grid-cols-3"));
   assert.equal((opportunities.match(/mt-auto pt-6/g) || []).length, 3);
   for (const label of ["Sponsor an event", "Contribute", "Develop an event"]) {
@@ -89,12 +89,15 @@ test("partner event listings use consistent capacity wording and distinguish act
 
 test("partnership journey uses three distinct stages and the Hub illustration contains no guest data", () => {
   const html = renderPartners();
-  const journey = html.slice(html.indexOf('id="partner-formats"'), html.indexOf('id="partner-objectives"'));
+  const journey = html.slice(html.indexOf('id="partner-formats"'), html.indexOf('id="partner-authority"'));
   for (const label of ["Before the event", "During the event", "After the event", "Post-event attendance reporting"]) assert.ok(journey.includes(label), label);
   assert.ok(journey.includes("md:grid-cols-3"));
   assert.ok(journey.includes("agreed partnership"));
   const hub = html.slice(html.indexOf('id="partner-objectives"'), html.indexOf('</section>', html.indexOf('id="partner-objectives"')));
   for (const label of ["Event information", "Registration progress", "Permitted registrant information", "Marketing materials", "Post-event reporting", "Published event content"]) assert.ok(hub.includes(label), label);
+  assert.match(hub, /a bespoke platform built to help you maximise the value of your partnership/);
+  assert.match(hub, /align social media activity and announcements with our communications calendar/);
+  assert.match(hub, /identify potential prospects and build business relationships/);
   assert.match(hub, /Illustration of the partner interface/);
   assert.match(hub, /no live guest data shown/);
   assert.match(hub, /href="\/eventhub\/"[^>]*>Open the Event Hub/);
