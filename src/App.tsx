@@ -2,7 +2,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import settings from "@/content/settings.json";
-import { focusMainContent } from "@/lib/navigationFocus";
+import { focusMainContent, focusPublicFragment } from "@/lib/navigationFocus";
 
 // Pages
 import Home from "@/pages/Home";
@@ -51,11 +51,16 @@ function RouteFocus() {
   const previousPath = useRef(pathname);
 
   useLayoutEffect(() => {
-    if (previousPath.current === pathname) return;
+    const changedPage = previousPath.current !== pathname;
     previousPath.current = pathname;
 
-    // In-page links own their scroll and focus behaviour.
-    if (!hash) focusMainContent(navigationType !== "POP");
+    // Client-side links and legacy redirects can arrive after the browser's
+    // native fragment scroll. Wait for the route's Suspense content to mount.
+    if (hash && /^\/(?:events|community|partners|insights|about|privacy-policy)?\/?$/.test(pathname)) {
+      focusPublicFragment(hash);
+    } else if (changedPage && !hash) {
+      focusMainContent(navigationType !== "POP");
+    }
   }, [pathname, hash, navigationType]);
 
   return null;

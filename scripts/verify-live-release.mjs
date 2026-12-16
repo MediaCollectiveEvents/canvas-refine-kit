@@ -10,7 +10,15 @@ const entries = [
   ['/eventhub/owner/', 'eventhub/owner/index.html'],
   ['/eventhub/mpts-reception-2027', 'eventhub/index.html'],
 ];
-if (new URL(base).hostname === 'staging.mediacollective.events') entries.push(['/off-air-survey/', 'off-air-survey/index.html'], ['/about', 'index.html'], ['/insights/', 'index.html'], ['/insights/off-air-2026-beyond-broadcast', 'index.html'], ['/insights/design-comparison', 'index.html']);
+if (new URL(base).hostname === 'staging.mediacollective.events') {
+  // Validate every generated public route, not merely Home and Events.
+  const { routes } = JSON.parse(await readFile('dist/seo-pages/manifest.json', 'utf8'));
+  for (const route of routes) {
+    if (!['/', '/events'].includes(route.path)) entries.push([route.path, route.file]);
+  }
+  entries.push(['/eventhub/planner', 'eventhub/index.html'], ['/insights/off-air-2026-beyond-broadcast?view=summary', 'index.html']);
+  entries.push(['/off-air-survey/', 'off-air-survey/index.html'], ['/about', 'index.html'], ['/insights/', 'index.html'], ['/insights/off-air-2026-beyond-broadcast', 'index.html'], ['/insights/design-comparison', 'index.html']);
+}
 await Promise.all(entries.map(async ([route, file]) => {
   const url = new URL(route, base);
   url.searchParams.set('verify-release', Date.now().toString());

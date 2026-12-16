@@ -64,7 +64,13 @@ RewriteRule ^eventhub/(?:mpts-reception-2027|partner-password-reset|reset-passwo
 # Redirect legacy public routes without dropping their query strings.
 RewriteRule ^blog/?$ /insights [R=301,END,NC]
 RewriteRule ^blog/([A-Za-z0-9-]+)/?$ /insights/$1 [R=301,END,NC]
+RewriteCond %{HTTP_HOST} ^staging[.]mediacollective[.]events$ [NC]
+RewriteRule ^events/calendar/?$ /eventhub/ [R=302,END,NC]
 RewriteRule ^events/calendar/?$ /events [R=302,END,NC]
+
+# The moved planner remains available only on the staging Event Hub.
+RewriteCond %{HTTP_HOST} ^staging[.]mediacollective[.]events$ [NC]
+RewriteRule ^eventhub/planner/?$ /eventhub/index.html [END,NC]
 
 # Staging-only landing pages and the Decap launcher use the client shell.
 RewriteCond %{HTTP_HOST} ^staging[.]mediacollective[.]events$ [NC]
