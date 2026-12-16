@@ -77,6 +77,6 @@ test("partner event listings use consistent capacity wording and distinguish act
  assert.ok(events.includes("103 guests attended in 2026"));
  assert.ok(events.includes("Capacity: 120 guests"));
  assert.ok(events.includes("Capacity: 200 guests"));
- assert.ok(events.includes("Capacity: 80 seats"));
+ assert.ok(events.includes("Capacity: 78 seats"));
  assert.doesNotMatch(events, /Attendees capacity|Seats capacity/);
 });
