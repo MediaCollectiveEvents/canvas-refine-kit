@@ -7,7 +7,7 @@ test("Planner navigation is confined to the staging Event Hub", () => {
   const app = readFileSync("src/App.tsx", "utf8");
   const paths = [...app.matchAll(/<Route path="([^"]+)"/g)].map(match => match[1]);
   assert.ok(app.includes('<Route path="/events/calendar" element={<LegacyPublicRedirect to={isEventHubStaging ? "/eventhub/" : "/events"} />} />'));
-  assert.ok(app.includes('<Route path="/eventhub/planner" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/eventhub/" />}} />'));
+  assert.ok(app.includes('<Route path="/eventhub/planner" element={isEventHubStaging ? <EventPlanner /> : <LegacyPublicRedirect to="/eventhub/" />} />'));
   assert.ok(readFileSync("src/components/shared/EventHubLanding.tsx", "utf8").includes('to="/eventhub/planner"'));
   assert.doesNotMatch(readFileSync("src/components/sections/EventsListing.tsx", "utf8"), /showPlanner|\/events\/calendar|\/eventhub\/planner/);
   assert.doesNotMatch(readFileSync("src/content/events.json", "utf8"), /\/events\/calendar/);
