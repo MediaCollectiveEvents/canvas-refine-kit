@@ -100,6 +100,6 @@ test("partnership journey uses three distinct stages and the Hub illustration co
   assert.match(hub, /identify potential prospects and build business relationships/);
   assert.match(hub, /Illustration of the partner interface/);
   assert.match(hub, /no live guest data shown/);
-  assert.match(hub, /href="\/eventhub\/"[^>]*>Open the Event Hub/);
+  assert.doesNotMatch(hub, /Open the Event Hub/);
   assert.doesNotMatch(hub, /<input|<table|<button|<iframe/);
 });

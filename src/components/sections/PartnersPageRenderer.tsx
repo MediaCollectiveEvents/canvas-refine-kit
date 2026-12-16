@@ -182,7 +182,6 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
                       })}
                     </ul>
                     <p className="mt-4 max-w-[55ch] text-sm leading-relaxed text-white/65">Guest information is subject to event access permissions. Reports and published resources are available as released.</p>
-                    <Button asChild variant="brand" size="lg" className="mt-6 min-h-11 rounded-full"><a href="/eventhub/">Open the Event Hub</a></Button>
                   </div>
                   <EventHubIllustration />
                 </div>
