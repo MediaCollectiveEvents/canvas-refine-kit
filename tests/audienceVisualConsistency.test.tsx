@@ -43,3 +43,15 @@ test("Partners links to Community without republishing the audience snapshot", a
   assert.match(html, /href="\/community"[^>]*>Explore the community/);
   assert.doesNotMatch(html, /unique guests across 6 events|senior leaders\*/);
 });
+
+
+test("Community explains participation without implying membership and points to specific next steps", () => {
+  const html = renderToStaticMarkup(<PreviewProviders route="/community"><Community /></PreviewProviders>);
+  assert.ok(html.includes("Different perspectives. Shared interests."));
+  assert.ok(html.includes("Who you’ll meet"));
+  assert.ok(html.includes("Membership is not required."));
+  assert.match(html, /href="\/faq"[^>]*>View all frequently asked questions/);
+  assert.match(html, /href="\/events"[^>]*>Explore our events/);
+  assert.match(html, /class="[^"]*rounded-full[^"]*"[^>]*>Suggest a topic or contribute/);
+  assert.doesNotMatch(html, /Do you organise events for companies\?|How can my company partner with The Media Collective\?/);
+});

@@ -1,5 +1,6 @@
 import { communitySeo } from "@/lib/pageSeo";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { ContactForm } from "@/components/shared/LazyEnquiryForms";
@@ -48,6 +49,15 @@ export default function Community({ content = communityContent }: { content?: Co
           </dl>
           <p className="mt-6 max-w-3xl font-body text-sm leading-[1.6] text-white/65">{section.body}</p>
         </PageSection>; }
+        if (section.type === "editorial" && section.id === "community-participation") return <PageSection key={section.id} id={section.id} className="site-section-compact border-b border-white/10">
+          <p className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</p>
+          <h2 className="site-heading">{section.heading}</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">{section.body}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button variant="brand" size="lg" asChild><Link to="/events">Explore our events</Link></Button>
+            <Button variant="outline" size="lg" className="rounded-full" onClick={() => setContactOpen(true)}>Suggest a topic or contribute</Button>
+          </div>
+        </PageSection>;
         if (section.type === "editorial") return <OrganisationsRepresentedSection key={section.id} section={section} compact={section.id === "curated-attendance"} />;
         if (section.type === "organisations") return <PageSection key={section.id} id={section.id} className="border-b border-white/10">
           <h2 className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</h2>
@@ -68,6 +78,7 @@ export default function Community({ content = communityContent }: { content?: Co
           </PageSection>}
           <PageSection id={section.id} className="border-b border-white/10">
           <FAQSection expandable compact presentation="editorial" title={section.eyebrow} faqs={section.faqs} />
+            <Link to="/faq" className="site-secondary-action mt-5">View all frequently asked questions</Link>
         </PageSection></div>;
         if (section.type === "cta") return <PageSection key={section.id} id={section.id}>
           <h2 className="site-heading text-[#f7f3eb]">{section.heading}</h2>
