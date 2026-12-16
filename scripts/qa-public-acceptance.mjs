@@ -62,6 +62,18 @@ try {
       });
       page.off('pageerror',onError);
     }
+    if(width===390) {
+      await check('planner workbook browser export (local only)',async()=>{
+        await ready(page,'/');
+        const output=await page.evaluate(async()=>{
+          const { buildPlannerWorkbook }=await import('/src/lib/plannerExport.ts');
+          const { book,count }=await buildPlannerWorkbook(2027);
+          const buffer=await book.xlsx.writeBuffer();
+          return {count,rows:book.getWorksheet('Events').rowCount,bytes:buffer.byteLength,about:!!book.getWorksheet('About')};
+        });
+        assert(output.count===15&&output.rows===16&&output.bytes>0&&output.about,'Workbook export mismatch: '+JSON.stringify(output));
+      });
+    }
     if(width===390||width===1440) {
       await check('navigation and contact dialog '+width,async()=>{
         await ready(page,'/');

@@ -28,6 +28,20 @@ jobs:
           npm audit --omit=dev --json > security-review/before-runtime.json || true
           git grep -n -E "['\"](exceljs|zod|react-router-dom|vite-plugin-ssg|postcss|lodash|unzipper|nanoid)['\"]|\\.xlsx\\.(load|read|readFile)|createBrowserRouter|RouterProvider|hydrateFallback|dangerouslySetInnerHTML" -- src scripts vite*.ts > security-review/package-usage.txt || true
           cat security-review/package-usage.txt
+      - name: Install isolated QA tooling
+        run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
+      - name: Reproduce workbook failure on original lockfile and original code
+        run: |
+          npm ci
+          cp src/lib/plannerExport.ts "$RUNNER_TEMP/planner-candidate.ts"
+          trap 'cp "$RUNNER_TEMP/planner-candidate.ts" src/lib/plannerExport.ts' EXIT
+          git show HEAD^:src/lib/plannerExport.ts > src/lib/plannerExport.ts
+          node --input-type=module -e 'const m=await import("exceljs"); console.log("Baseline ExcelJS",typeof m.Workbook,typeof m.default?.Workbook)'
+          set +e
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/plannerExport.test.ts | tee security-review/baseline-workbook-test.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "Baseline test exit: $status"
       - name: Resolve compatible fixes in disposable working copy
         run: |
           npm audit fix --package-lock-only --ignore-scripts --no-fund --json > security-review/compatible-fix.json || true
@@ -42,14 +56,15 @@ jobs:
         run: npm ci
       - name: Type check
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
-      - name: Install isolated QA tooling
-        run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
-      - name: Public regression and security tests
+      - name: Public regression tests
         run: |
           "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx tests/plannerExport.test.ts tests/eventPlanner.test.ts
-          node --test tests/sponsor-portal/*.test.mjs tests/walk-in/*.test.mjs
         continue-on-error: true
         id: regression
+      - name: Sponsor portal and walk-in security tests
+        run: node --test tests/sponsor-portal/*.test.mjs tests/walk-in/*.test.mjs
+        continue-on-error: true
+        id: portal
       - name: Validate staging build
         run: |
           npm run build
@@ -83,4 +98,6 @@ jobs:
           retention-days: 14
       - name: Enforce regression gate
         if: always()
-        run: test "${{ steps.regression.outcome }}" = success
+        run: |
+          test "${{ steps.regression.outcome }}" = success
+          test "${{ steps.portal.outcome }}" = success
