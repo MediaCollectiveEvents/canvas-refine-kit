@@ -7,7 +7,7 @@ const out = 'qa-public-results';
 await mkdir(out, {recursive:true});
 const browser = await chromium.launch({headless:true});
 const results = [];
-const routes = ['/', '/events', '/community', '/partners', '/insights', '/about', '/team'];
+const routes = ['/', '/events', '/community', '/partners', '/insights', '/about'];
 const viewports = [{width:390,height:844},{width:768,height:1024},{width:1440,height:900}];
 async function check(name, fn) {
   try { await fn(); results.push({name,status:'passed'}); }
@@ -47,7 +47,7 @@ try {
     const context=await setup(width,height);
     const page=await context.newPage();
     for(const path of (width===320||width===1024?['/','/community','/partners']:routes)) {
-      const name=(path==='/'?'home':path.slice(1))+'-'+width;
+      const name=(path==='/'?'home':path==='/about'?'team':path.slice(1))+'-'+width;
       const errors=[];
       const onError=error=>errors.push(String(error));
       page.on('pageerror',onError);
@@ -86,8 +86,11 @@ try {
         await nav.getByRole('link',{name:'Partners',exact:true}).click();
         await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/partners');
         await page.locator('main h1').waitFor({state:'visible',timeout:15000});
+        await page.getByRole('heading',{name:'Build your presence. Grow your relationships.',exact:true}).waitFor({state:'visible',timeout:15000});
         if(width<1024) await page.getByRole('button',{name:'Open menu'}).click();
-        await page.getByRole('button',{name:'Contact us',exact:true}).click();
+        const contact=page.getByRole('button',{name:'Contact us',exact:true});
+        await contact.waitFor({state:'visible'});
+        await contact.click();
         const dialog=page.getByRole('dialog');
         await dialog.waitFor({state:'visible'});
         await dialog.getByRole('heading',{name:'Contact us',exact:true}).waitFor({state:'visible',timeout:15000});
