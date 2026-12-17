@@ -1,0 +1,111 @@
+name: Combined security candidate (isolated)
+on:
+  push:
+    branches: ["qa/security-combined-20261217"]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Record baseline and package usage
+        run: |
+          mkdir -p security-review
+          cp package.json security-review/before-package.json
+          cp package-lock.json security-review/before-package-lock.json
+          npm audit --json > security-review/before-all.json || true
+          npm audit --omit=dev --json > security-review/before-runtime.json || true
+          git grep -n -E "['\"](exceljs|zod|react-router-dom|vite-plugin-ssg|postcss|lodash|unzipper|nanoid)['\"]|\\.xlsx\\.(load|read|readFile)|createBrowserRouter|RouterProvider|hydrateFallback|dangerouslySetInnerHTML" -- src scripts vite*.ts > security-review/package-usage.txt || true
+          cat security-review/package-usage.txt
+      - name: Install isolated QA tooling
+        run: npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1 tsx@4.19.3
+      - name: Resolve compatible fixes in disposable working copy
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --json > security-review/compatible-fix.json || true
+          cp package.json security-review/compatible-package.json
+          cp package-lock.json security-review/compatible-package-lock.json
+          if git grep -n 'vite-plugin-ssg' -- src scripts vite.config.ts vite.cms.config.ts index.html; then
+            echo "Legacy SSG dependency still in use; review before removing"
+          else
+            npm pkg delete dependencies.vite-plugin-ssg
+          fi
+          npm pkg set 'devDependencies.vite=6.4.6' 'dependencies.react-router-dom=7.18.8' 'dependencies.zod=4.6.7' 'dependencies.@hookform/resolvers=5.9.2'
+          npm install --package-lock-only --ignore-scripts --no-fund
+          npm ls --package-lock-only vite react-router-dom zod @hookform/resolvers || true
+          cp package.json security-review/candidate-package.json
+          cp package-lock.json security-review/candidate-package-lock.json
+          git diff --stat -- package.json package-lock.json
+          git diff -- package.json
+          npm audit --json > security-review/after-all.json || true
+          npm audit --omit=dev --json > security-review/after-runtime.json || true
+          node -e 'for(const n of ["before-all","before-runtime","after-all","after-runtime"]){const a=require("./security-review/"+n+".json"); if(!a.metadata||a.error)throw Error("Audit unavailable: "+n); console.log(n,JSON.stringify(a.metadata.vulnerabilities)); if(n==="after-runtime")console.log(JSON.stringify(a.vulnerabilities,null,2));}'
+      - name: Install candidate from lockfile
+        run: npm ci
+      - name: Type check
+        run: npx --no-install tsc --noEmit -p tsconfig.app.json
+        continue-on-error: true
+        id: typecheck
+      - name: Public regression tests
+        run: |
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx tests/plannerExport.test.ts tests/eventPlanner.test.ts tests/securityCandidateCompatibility.test.ts
+        continue-on-error: true
+        id: regression
+      - name: Sponsor portal and walk-in security tests
+        run: node --test tests/sponsor-portal/*.test.mjs tests/walk-in/*.test.mjs
+        continue-on-error: true
+        id: portal
+      - name: Validate staging build
+        id: stagebuild
+        continue-on-error: true
+        run: |
+          npm run build
+          node scripts/prepare-staging-payload.mjs
+          node scripts/check-deploy-payload.mjs
+      - name: Validate production build (no deploy)
+        id: prodbuild
+        continue-on-error: true
+        env:
+          DEPLOY_TARGET: production
+          VITE_EVENT_HUB_STAGING: 'false'
+        run: |
+          npm run build
+          node scripts/check-deploy-payload.mjs
+      - name: Install browser
+        run: |
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Repeat browser acceptance (local only)
+        run: |
+          npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/mc-vite.log" 2>&1 &
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-public-acceptance.mjs
+      - name: Save review evidence and candidate lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-combined
+          path: |
+            security-review/
+            qa-public-results/
+            ${{ runner.temp }}/mc-vite.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Enforce regression gate
+        if: always()
+        run: |
+          test "${{ steps.typecheck.outcome }}" = success
+          test "${{ steps.regression.outcome }}" = success
+          test "${{ steps.portal.outcome }}" = success
+          test "${{ steps.stagebuild.outcome }}" = success
+          test "${{ steps.prodbuild.outcome }}" = success
