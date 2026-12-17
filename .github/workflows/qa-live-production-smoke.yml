@@ -1,0 +1,44 @@
+name: Live production release smoke test
+on:
+  push:
+    branches: ["qa/live-production-smoke-20261217"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require successful authorised deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch 50065944228 --exit-status --interval 10 --repo MediaCollectiveEvents/canvas-refine-kit
+          test "$(gh run view 50065944228 --repo MediaCollectiveEvents/canvas-refine-kit --json headSha --jq .headSha)" = bfe764a2d9cd61ace1c0b21c06d7f2a75e85e914
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download actual deployed production package
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          run-id: 50065944228
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Read-only live browser and byte verification
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-live-production-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-production-smoke-evidence
+          path: live-smoke-results/
+          if-no-files-found: warn
+          retention-days: 14
