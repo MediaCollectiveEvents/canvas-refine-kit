@@ -1,0 +1,44 @@
+name: Exact production package browser verification
+on:
+  push:
+    branches: ["qa/public-production-candidate-20261217"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download exact validated production package
+        uses: actions/download-artifact@v4
+        with:
+          name: isolated-public-website-candidate
+          run-id: 50062211684
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Install browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Serve exact package locally and verify read-only
+        run: |
+          node scripts/qa-production-package-server.mjs > "$RUNNER_TEMP/mc-server.log" 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-production-package.mjs
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-package-browser-evidence
+          path: |
+            qa-public-results/
+            ${{ runner.temp }}/mc-server.log
+          if-no-files-found: warn
+          retention-days: 14
