@@ -45,7 +45,7 @@ export async function buildPlannerWorkbook(year: number) {
   const exceljs = await import("exceljs");
   // CommonJS ExcelJS may expose its constructor through the default export in Node,
   // while the browser build exposes the named export.
-  const Workbook = exceljs.Workbook ?? (exceljs as typeof exceljs & { default?: typeof exceljs }).default?.Workbook;
+  const Workbook = exceljs.Workbook ?? exceljs.default?.Workbook;
   if (typeof Workbook !== "function") throw Error("Excel workbook support could not be loaded.");
   const rows = getPlannerExportRows(year);
   const book = new Workbook();

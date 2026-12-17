@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -57,6 +57,8 @@ jobs:
         run: npm ci
       - name: Type check
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
+        continue-on-error: true
+        id: typecheck
       - name: Public regression tests
         run: |
           "$RUNNER_TEMP/mc-qa/node_modules/.bin/tsx" --test tests/communityEditorialFlow.test.ts tests/publicNavigationAcceptance.test.ts tests/formSubmissionStates.test.tsx tests/plannerExport.test.ts tests/eventPlanner.test.ts
@@ -100,5 +102,6 @@ jobs:
       - name: Enforce regression gate
         if: always()
         run: |
+          test "${{ steps.typecheck.outcome }}" = success
           test "${{ steps.regression.outcome }}" = success
           test "${{ steps.portal.outcome }}" = success
