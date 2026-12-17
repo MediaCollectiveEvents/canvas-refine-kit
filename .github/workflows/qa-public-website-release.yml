@@ -10,18 +10,20 @@ jobs:
     timeout-minutes: 20
     env:
       DEPLOY_TARGET: production
+      VITE_PRODUCTION_PARTNERSHIP_ENQUIRIES: ${{ vars.PRODUCTION_PARTNERSHIP_ENQUIRIES }}
+      VITE_PRODUCTION_ENQUIRY_ENDPOINT: ${{ vars.PRODUCTION_ENQUIRY_ENDPOINT }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
           cache: npm
       - run: npm ci
       - run: npm run build
       - run: node scripts/check-deploy-payload.mjs
-      - name: Verify production route inventory and unchanged protected source
+      - name: Verify production route inventory
         run: |
           node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("dist/seo-pages/manifest.json")); for(const p of ["/","/events","/community","/partners","/about","/insights","/insights/off-air-2026-beyond-broadcast"]) if(!m.routes.some(r=>r.path===p)) throw new Error("Missing "+p); console.log("Approved routes present")'
       - uses: actions/upload-artifact@v4
