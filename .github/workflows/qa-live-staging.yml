@@ -1,0 +1,31 @@
+name: Live staging read-only browser acceptance
+on:
+  push:
+    branches: ["qa/live-staging-acceptance-20261217"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test deployed staging website
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-live-staging.mjs
+      - name: Save screenshots and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-staging-acceptance
+          path: qa-public-results/
+          if-no-files-found: warn
+          retention-days: 14
