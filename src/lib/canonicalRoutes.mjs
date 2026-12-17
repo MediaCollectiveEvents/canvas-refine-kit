@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import articleContent from "../content/blogPosts.json" with { type: "json" };
 
 export const SITE_ORIGIN = "https://www.mediacollective.events";
 
@@ -15,7 +15,7 @@ export function getCanonicalRoutes(source) {
   const counts = new Map();
   for (const row of records) if (validId(row?.id)) counts.set(row.id, (counts.get(row.id) || 0) + 1);
   const ids = records.filter(row => validId(row?.id) && counts.get(row.id) === 1).map(row => row.id).sort((a, b) => a - b);
-  const posts = JSON.parse(readFileSync(new URL("../content/blogPosts.json", import.meta.url), "utf8")).posts;
+  const posts = articleContent.posts;
   const slugs = [...new Set(posts.map(row => row.slug).filter(slug => typeof slug === "string" && /^[a-z0-9-]+$/.test(slug)))].sort();
   return [...pages, ...slugs.map(slug => [`/insights/${slug}`, `insight-${slug}`]), ...ids.map(id => [`/events/${id}`, `event-${id}`])].map(([path, name]) => ({
     path, url: `${SITE_ORIGIN}${path}`, file: `seo-pages/${name}.html`,
