@@ -1,0 +1,28 @@
+name: Phase 3C MPTS overview regression
+on:
+  push:
+    branches: ["qa/phase3c-mpts-overview-20261217"]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Focused synthetic browser regression
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node --test tests/mptsOwnerOverview.browser.mjs
+      - run: npm run build

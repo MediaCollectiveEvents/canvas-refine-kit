@@ -3,7 +3,7 @@ import {OwnerMptsNominations} from './MptsRecruitment';
 import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import MarketingDownloads from './MarketingDownloads';
 import {GuestTable} from './SponsorReportDashboard';
-import {OwnerEventDetails,OwnerEventPreparation,OwnerPanel} from './OwnerWorkspace';
+import {OwnerEventDetails,OwnerEventPreparation,OwnerPanel,OwnerEventQuickActions} from './OwnerWorkspace';
 import {useOwnerEventBlock} from './owner-event-work';
 import {getEventById,getEventCapacity} from '@/lib/events';
 import {partnerRegistrantsCsv,type SponsorGuest} from '@/lib/sponsor-reports/guest-list';
@@ -20,7 +20,8 @@ import type {AttendanceReport} from '@/lib/sponsor-reports/attendance';
 type PendingUpload={filename:string;checkins:false;rows:MptsRegistration[]}
  |{filename:string;checkins:true;rows:ReturnType<typeof parseMptsCheckins>};
 
-export default function MptsReportManagement({client,endsAt,onChanged,ownerWorkspace=false}:{client:FrankfurtOwnerClient;endsAt:string;onChanged:()=>void;ownerWorkspace?:boolean}){
+type SettingsSnapshot={status:'loading'|'unavailable'}|{status:'ready';settings:MptsSettings};
+export default function MptsReportManagement({client,endsAt,onChanged,ownerWorkspace=false,settingsRefresh=0,onSettingsSnapshot}:{client:FrankfurtOwnerClient;endsAt:string;onChanged:()=>void;ownerWorkspace?:boolean;settingsRefresh?:number;onSettingsSnapshot?:(snapshot:SettingsSnapshot)=>void}){
  const [settings,setSettings]=useState<MptsSettings|null>(null);
  const [attendance,setAttendance]=useState<AttendanceReport|null>(null);
  const [pending,setPending]=useState<PendingUpload|null>(null);
@@ -35,13 +36,25 @@ export default function MptsReportManagement({client,endsAt,onChanged,ownerWorks
  const afterEvent=Date.now()>=Date.parse(endsAt);
  const accessExpiry=new Date(Date.parse(endsAt)+21*86400000).toISOString();
 
+ const settingsRequest=useRef(0);
  async function refresh(){
-  const [report,attendanceReport]=await Promise.all([
+  const request=++settingsRequest.current;
+  onSettingsSnapshot?.({status:'loading'});
+  const [report,attendanceReport]=await Promise.allSettled([
    client.mptsReport<MptsSettings>('owner_settings'),client.mptsReport<AttendanceReport>('attendance'),
   ]);
-  setSettings(report);setAttendance(attendanceReport);
+  if(request!==settingsRequest.current)return;
+  if(report.status==='fulfilled'&&Array.isArray(report.value.teams)&&Array.isArray(report.value.suggestions)){
+   setSettings(report.value);onSettingsSnapshot?.({status:'ready',settings:report.value});
+  }else{setSettings(null);onSettingsSnapshot?.({status:'unavailable'});}
+  setAttendance(attendanceReport.status==='fulfilled'?attendanceReport.value:null);
+  if(report.status!=='fulfilled'||!Array.isArray(report.value?.teams)||!Array.isArray(report.value?.suggestions)||attendanceReport.status!=='fulfilled')throw new Error('Some MPTS reporting controls could not be loaded.');
+  setError('');
  }
- useEffect(()=>{void refresh().catch(()=>setError('The reporting controls could not be loaded. Sign in again to retry.'));},[client]);
+ useEffect(()=>{
+  void refresh().catch(()=>setError('Some reporting controls could not be loaded. Refresh the event to retry.'));
+  return()=>{settingsRequest.current++;};
+ },[client,settingsRefresh]);
 
  async function perform(action:()=>Promise<string>){
   if(operation.current)return;
@@ -173,7 +186,11 @@ export function MptsOwnerWorkspace({client}:{client:FrankfurtOwnerClient}){
  const [loading,setLoading]=useState(true);
  const [exporting,setExporting]=useState(false);
  const [revision,setRevision]=useState(0);
+ const [settingsRefresh,setSettingsRefresh]=useState(0);
+ const [snapshot,setSnapshot]=useState<SettingsSnapshot>({status:'loading'});
+ const [checkedAt,setCheckedAt]=useState<string|null>(null);
  const refresh=()=>setRevision(value=>value+1);
+ function refreshOverview(){setSnapshot({status:'loading'});setSettingsRefresh(value=>value+1);refresh();}
  const capacity=getEventCapacity(getEventById(5)??{});
  useOwnerEventBlock(exporting);
 
@@ -190,7 +207,7 @@ export function MptsOwnerWorkspace({client}:{client:FrankfurtOwnerClient}){
    }catch{
     if(active){setRows(null);setError('MPTS registrations could not be loaded. Refresh the event to try again.');}
    }
-  }).catch(()=>{if(active){setState(null);setRows(null);setError('MPTS owner access could not be verified. No event controls are available.');}}).finally(()=>{if(active)setLoading(false);});
+  }).catch(()=>{if(active){setState(null);setRows(null);setSnapshot({status:'unavailable'});setError('MPTS owner access could not be verified. No event controls are available.');}}).finally(()=>{if(active){setLoading(false);setCheckedAt(new Date().toISOString());}});
   return()=>{active=false;};
  },[client,revision]);
 
@@ -216,9 +233,17 @@ export function MptsOwnerWorkspace({client}:{client:FrankfurtOwnerClient}){
 
  return <>
   <OwnerPanel id="overview"><section className="owner-overview">
-   <div className="flex flex-wrap items-center justify-between gap-3"><h2>MPTS Reception 2027 overview</h2><Button variant="outline" disabled={loading} onClick={refresh}>Refresh event</Button></div>
+   <div className="flex flex-wrap items-center justify-between gap-3"><h2>MPTS Reception 2027 overview</h2><Button variant="outline" disabled={loading||snapshot.status==='loading'&&!!state} onClick={refreshOverview}>Refresh event</Button></div>
    <OwnerEventDetails id={5}/>
-   <div className="owner-overview-stats"><strong>{loading?'Loading…':rows?.length??'Unavailable'}<span>Registration snapshot records</span></strong><strong>{capacity??'Unavailable'}<span>Published venue capacity</span></strong></div>
+   <p role="status" className="text-sm text-white/60">{loading?'Checking MPTS registration snapshot…':checkedAt?'Registration snapshot last checked '+new Date(checkedAt).toLocaleString('en-GB',{timeZone:'Europe/London'}):'Registration snapshot not yet checked'} · Current backend only</p>
+   <div className="owner-overview-stats">
+    <strong>{loading?'Loading…':rows?.length??'Unavailable'}<span>MPTS · Registration snapshot records</span></strong>
+    <strong>{capacity??'Unavailable'}<span>Published venue capacity</span></strong>
+    <strong>{loading||state&&snapshot.status==='loading'?'Loading…':state&&snapshot.status==='ready'?new Set(snapshot.settings.teams.filter(team=>team.approved===true).map(team=>team.id)).size:'Unavailable'}<span>MPTS · Approved partner teams</span></strong>
+    <strong>{loading||state&&snapshot.status==='loading'?'Loading…':state&&snapshot.status==='ready'?snapshot.settings.suggestions.length:'Unavailable'}<span>MPTS · Guest suggestions (team selections)</span></strong>
+   </div>
+   {state&&<><h3 className="owner-overview-subheading">Quick actions</h3><OwnerEventQuickActions ids={['registrants','preparation','partners','marketing','reports']}/></>}
+   <p className="text-sm text-white/65">Approved access is not a count of confirmed sponsorships. Guest suggestions are not registrations or invitations.</p>
   </section></OwnerPanel>
   <OwnerPanel id={['overview','registrants','reports','preparation','partners','marketing']}>
    {error&&<p role="alert" className="text-amber-200">{error}</p>}
@@ -227,7 +252,7 @@ export function MptsOwnerWorkspace({client}:{client:FrankfurtOwnerClient}){
   </OwnerPanel>
   <OwnerPanel id="preparation"><OwnerEventPreparation id={5}/></OwnerPanel>
   {state&&<>
-   <MptsReportManagement client={client} endsAt={state.endsAt} onChanged={refresh} ownerWorkspace/>
+   <MptsReportManagement client={client} endsAt={state.endsAt} onChanged={refresh} ownerWorkspace settingsRefresh={settingsRefresh} onSettingsSnapshot={setSnapshot}/>
    <OwnerPanel id="registrants"><section className="mt-8">
     <h2 className="font-display text-2xl">Published MPTS registrants</h2>
     {loading?<p role="status">Loading MPTS registrants…</p>:rows===null?<p>No registration snapshot is available.</p>:rows.length?<GuestTable rows={rows}/>:<p>The published report has zero registrants.</p>}

@@ -178,4 +178,9 @@ export function OwnerOverview({count,draft,metrics,onRefresh}:{count:number|null
   <div className="owner-quick-actions">{['registrants','marketing'].flatMap(id=>available.filter(t=>t.id===id)).map(t=><button type="button" key={t.id} onClick={()=>state.go(t.id)}>{t.label} <span aria-hidden="true">→</span></button>)}</div>
  </section></OwnerPanel>;
 }
+/** Event-local shortcuts reuse the existing navigation and focus handling. */
+export function OwnerEventQuickActions({ids}:{ids:readonly string[]}) {
+ const state=useContext(Workspace)!;
+ return <div className="owner-quick-actions">{ids.flatMap(id=>eventTools.filter(tool=>tool.id===id)).map(tool=><button type="button" key={tool.id} onClick={()=>state.go(tool.id)}>{tool.label} <span aria-hidden="true">→</span></button>)}</div>;
+}
 export function OwnerDraftNotice(){const state=useContext(Workspace)!;return <div role="status" className="owner-draft-notice">You have unpublished report changes. Switching sections keeps your draft.<button type="button" onClick={()=>state.go('reports')}>Review and publish →</button></div>}
