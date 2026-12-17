@@ -57,7 +57,7 @@ function EditorialLibrary({ posts, title, description }: { posts: Article[]; tit
       <h2 className="mb-4 font-display text-sm uppercase tracking-[0.16em] text-[#9bd3c8]">Featured insight</h2>
       <ArticleCard post={featured} featured />
     </section>}
-    <section aria-label="Browse insights">
+    {(rest.length > 0 || sorted.length > 4 || !featured) && <section aria-label="Browse insights">
       <h2 className="font-display text-3xl font-light text-white md:text-4xl">{title}</h2>
       {description && <p className="mt-3 text-slate-300">{description}</p>}
       {sorted.length > 4 && <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -67,7 +67,7 @@ function EditorialLibrary({ posts, title, description }: { posts: Article[]; tit
       </div>}
       <div className="my-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-400">{active && <><span role="status">{filtered.length} {filtered.length === 1 ? "result" : "results"}</span><button type="button" className="min-h-11 text-primary hover:underline" onClick={() => { setCategory(""); setTopic(""); setSeries(""); }}>Clear filters</button></>}</div>
       {rest.length ? <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">{rest.map(p => <ArticleCard key={p.slug} post={p} />)}</div> : <p className="text-slate-300">{filtered.length ? "The featured insight is shown above." : "No articles match these filters."}</p>}
-    </section>
+    </section>}
   </div>;
 }
 
