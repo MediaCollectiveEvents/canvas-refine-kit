@@ -6,6 +6,7 @@ import type {GuestDirectoryResponse} from './OwnerAudienceExplorer';
 import type {FrankfurtOwnerClient} from '@/lib/sponsor-reports/supabase-connection';
 
 import type {CommercialAction,CommercialRegister} from '@/lib/commercial/types';
+import {commercialAccountViews,filterCommercialAccounts,type CommercialAccountView} from '@/lib/commercial/account-views';
 
 const stages = {open:'Open', proposal:'Proposal', agreed:'Agreed', closed:'Closed'} as const;
 
@@ -16,6 +17,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
   const [data,setData] = useState<CommercialRegister>();
   const [accountId,setAccount] = useState('');
   const [accountQuery,setAccountQuery] = useState('');
+  const [accountView,setAccountView] = useState<CommercialAccountView>('all');
   const [accountLimit,setAccountLimit] = useState(20);
   const [opportunityId,setOpportunity] = useState('');
   const [guestDirectory,setGuestDirectory] = useState<GuestDirectoryResponse>();
@@ -32,7 +34,8 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
     return () => {active = false;};
   },[client]);
   const account = data?.accounts.find(row => row.id===accountId) ?? data?.accounts[0];
-  const matchingAccounts = [...(data?.accounts??[])].filter(row=>row.name.toLowerCase().includes(accountQuery.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+  const matchingAccounts = data ? filterCommercialAccounts(data,accountView,accountQuery) : [];
+  const viewCounts = data ? commercialAccountViews(data) : null;
   const opportunities = data?.opportunities.filter(row => row.account_id===account?.id) ?? [];
   const opportunity = opportunities.find(row => row.id===opportunityId) ?? opportunities[0];
 
@@ -82,7 +85,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
       setMessage('');
       try {
         const saved = await client.commercialSave(action,{...values,...extra});
-        if(action==='create_account'){setAccount(saved.id);setAccountQuery('');setAccountLimit(20);setOpportunity('');clearGuestSelection();}
+        if(action==='create_account'){setAccount(saved.id);setAccountQuery('');setAccountView('all');setAccountLimit(20);setOpportunity('');clearGuestSelection();}
         if(action==='create_opportunity')setOpportunity(saved.id);
         if(action==='link_person')clearGuestSelection();
         form.reset();
@@ -110,6 +113,10 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
         <div className="grid gap-3 sm:grid-cols-3">
           {[['Accounts',data.accounts.length],['Recorded sponsorships',data.sponsorships.length],['Open, proposal or agreed opportunities',data.opportunities.filter(row=>row.stage!=='closed').length]].map(([label,count])=><div key={label} className="rounded-lg border border-white/10 bg-white/5 p-3"><p className="text-sm text-white/70">{label}</p><p className="mt-1 text-2xl font-semibold">{count}</p></div>)}
         </div>
+        <div role="group" aria-label="Commercial account view" className="flex flex-wrap gap-2">
+          {([['all','All accounts'],['sponsors','Recorded sponsors'],['opportunities','Active opportunities']] as const).map(([id,label])=><Button key={id} type="button" variant={accountView===id?'brand':'outline'} aria-pressed={accountView===id} onClick={()=>{setAccountView(id);setAccountLimit(20);}}>{label} ({viewCounts?.[id]??0})</Button>)}
+        </div>
+        <p className="text-xs text-white/65">Recorded sponsors have native sponsorship records. Active opportunities include open, proposal and agreed stages. External prospect evidence remains separate.</p>
         <label className="block">Search accounts<input type="search" value={accountQuery} onChange={event=>{setAccountQuery(event.target.value);setAccountLimit(20);}} className={field}/></label>
         <p className="text-sm text-white/65" role="status">{matchingAccounts.length} matching accounts · {data.accounts.length} in register</p>
         <div className="overflow-x-auto rounded-lg border border-white/15">
@@ -132,7 +139,7 @@ export default function OwnerCommercial({client}:{client:FrankfurtOwnerClient}) 
         <Button type="submit" disabled={busy}>Add account</Button>
       </form>
       {account&&<>
-        <div className="rounded-xl border border-primary/30 p-4"><p className="text-sm text-white/65">Selected commercial account</p><h3 className="mt-1 font-display text-2xl">{account.name}</h3><p className="mt-1 text-sm text-white/65">All forms and records below apply to this account.</p></div>
+        <div className="rounded-xl border border-primary/30 p-4"><p className="text-sm text-white/65">Selected commercial account</p><h3 className="mt-1 font-display text-2xl">{account.name}</h3><p className="mt-1 text-sm text-white/65">All forms and records below apply to this account.</p>{!matchingAccounts.some(row=>row.id===account.id)&&<p role="status" className="mt-2 text-sm text-amber-200">This account is outside the current directory filter. Your selected account and any form entries are unchanged.</p>}</div>
         {isEventHubStaging&&<section className={card} aria-labelledby="commercial-employment-title">
           <h3 id="commercial-employment-title" className="font-display text-xl">People with matching employment evidence</h3>
           <p className="text-sm text-white/65">Read-only observations from the native guest directory where the recorded company name matches {account.name}. These may be historical and do not establish current employment or create commercial relationships.</p>
