@@ -63,6 +63,22 @@ try {
       page.off('pageerror',onError);
     }
     if(width===390) {
+      await check('synthetic owner report roundtrip in browser (local only)',async()=>{
+        await ready(page,'/');
+        const output=await page.evaluate(async()=>{
+          const {demoUpdate,demoBaseline,readWorkbook,writeReportWorkbook,reviewRows}=await import('/src/lib/sponsor-reports/enriched-review.ts');
+          const {createReviewWorkbook}=await import('/scripts/qa-exceljs-browser.ts');
+          const Workbook=await createReviewWorkbook();
+          const original=structuredClone(demoUpdate);
+          const buffer=await writeReportWorkbook(new Workbook(),original).xlsx.writeBuffer();
+          const imported=new Workbook();
+          await imported.xlsx.load(buffer);
+          const parsed=readWorkbook(imported);
+          const review=reviewRows(parsed.rows,demoBaseline);
+          return {emails:parsed.rows.map(r=>r.email),expected:original.map(r=>r.email),added:review.added.length,removed:review.removed.length,blocking:review.issues.filter(i=>i.blocking).length};
+        });
+        assert(JSON.stringify(output.emails)===JSON.stringify(output.expected)&&output.added===1&&output.removed===0&&output.blocking===0,'Synthetic owner report mismatch: '+JSON.stringify(output));
+      });
       await check('planner workbook browser export (local only)',async()=>{
         await ready(page,'/');
         const output=await page.evaluate(async()=>{
