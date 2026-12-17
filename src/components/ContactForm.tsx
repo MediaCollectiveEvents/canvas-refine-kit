@@ -14,7 +14,8 @@ import useEnquiryVerification from "@/hooks/useEnquiryVerification";
 import { contactSchema, sendContact, type ContactData } from "@/lib/contact";
 import partnersContent from "@/content/partners.json";
 
-export default function ContactForm({ open, onOpenChange, context }: {
+export default function ContactForm({ open, onOpenChange, context, enquirySubject }: {
+  enquirySubject?: string;
   context?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -80,7 +81,8 @@ export default function ContactForm({ open, onOpenChange, context }: {
       cancelAttempt.current = null;
       if (!token) throw new Error("Verification unavailable");
       setSubmissionPhase("sending");
-      await sendContact(data, token);
+      const message = enquirySubject ? enquirySubject + "\n\n" + data.message : data.message;
+      await sendContact({ ...data, message }, token);
       setSubmitted(true);
     } catch (error) {
       if (cancelled) {
@@ -104,7 +106,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
 
   return (
     <Dialog modal={false} open={open} onOpenChange={changeOpen}>
-      <DialogContent externalVerification onVerificationCancel={submissionPhase === "verifying" ? cancelVerification : undefined} className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-[540px]">
+      <DialogContent externalVerification onVerificationCancel={submissionPhase === "verifying" ? cancelVerification : undefined} className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain p-4 sm:max-w-[540px] sm:p-6">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">Contact us</DialogTitle>
           <DialogDescription>{context || "Send us a general enquiry."}</DialogDescription>
@@ -133,7 +135,7 @@ export default function ContactForm({ open, onOpenChange, context }: {
             <FormField control={form.control} name="message" render={({ field }) => (
               <FormItem>
                 <FormLabel>Message</FormLabel>
-                <FormControl><Textarea rows={5} maxLength={5000} required disabled={isSubmitting} {...field} /></FormControl>
+                <FormControl><Textarea rows={5} maxLength={enquirySubject ? 4998 - enquirySubject.length : 5000} required disabled={isSubmitting} {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )} />

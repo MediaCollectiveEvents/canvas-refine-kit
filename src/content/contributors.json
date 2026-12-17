@@ -1,3 +1,45 @@
 {
-  "contributors": []
+  "contributors": [
+    {
+      "id": "media-collective-editorial",
+      "displayName": "The Media Collective",
+      "role": "Editorial team",
+      "biography": "The Media Collective brings together professionals across broadcasting, streaming, content and media technology. Our Insights articles explore industry perspectives and discussions from our community and events."
+    },
+    {
+      "id": "chris-parry",
+      "displayName": "Chris Parry",
+      "image": "/uploads/team/chris-parry-headshot.png",
+      "linkedinUrl": "https://www.linkedin.com/in/chris-parry-media-collective/",
+      "role": "Founder",
+      "organisation": "The Media Collective",
+      "teamGroup": "founder",
+      "teamOrder": 0,
+      "biography": "Chris is drawn to people who are passionate about innovation and challenging convention. With a background in media technology and service delivery, he combines creativity and curiosity with insights from data to solve problems, improve experiences and turn ideas into reality.\n\nThrough The Media Collective, he creates distinctive events that encourage fresh thinking, collaboration and lasting relationships. His ambition is to build a diverse, inclusive media community where everyone feels welcome and inspired to contribute."
+    },
+    {
+      "id": "kaz-pearman",
+      "displayName": "Kaz Pearman",
+      "image": "/uploads/team/kaz-pearman-portrait.jpeg",
+      "role": "Community Lead",
+      "organisation": "The Media Collective",
+      "teamGroup": "core",
+      "teamOrder": 10,
+      "biography": "Kaz is passionate about creating spaces and experiences where people feel understood, valued and comfortable being themselves. With over 15 years in events across Pro-AV, broadcast, media and entertainment, her industry expertise and lived experience of AuDHD inform her work as a neurodiversity advocate, mentor and international speaker.\n\nAlongside her role leading Global Partners & Industry Engagement at DCE Agency, Kaz brings her philosophy of kindness in action to The Media Collective. She believes in changing environments rather than individuals, so people spend less energy trying to fit in and more on being themselves.",
+      "linkedinUrl": "https://www.linkedin.com/in/kazpearman/"
+    },
+    {"id": "stuart-thomson", "displayName": "Stuart Thomson", "organisation": "decodeTV", "linkedinUrl": "https://www.linkedin.com/in/stuart-robert-thomson/"},
+    {"id": "tommy-flanagan", "displayName": "Tommy Flanagan", "organisation": "Faultline", "role": "Editor", "linkedinUrl": "https://www.linkedin.com/in/tomflan01/"},
+    {"id": "ian-nock", "displayName": "Ian Nock"},
+    {"id": "gary-woolf", "displayName": "Gary Woolf"},
+    {"id": "xavier-leclerq", "displayName": "Xavier Leclercq"},
+    {"id": "tuncay-pervaz", "displayName": "Tuncay Pervaz", "organisation": "Tunpers"},
+    {"id": "nic-kemp", "displayName": "Nic Kemp", "organisation": "Adobe"},
+    {"id": "lily-videnova", "displayName": "Lily Videnova", "organisation": "Waldo"},
+    {"id": "maria-ingold", "displayName": "Maria Ingold"},
+    {"id": "damon-neale", "displayName": "Damon Neale", "organisation": "Metadata-AI"},
+    {"id": "dom-robinson", "displayName": "Dom Robinson", "organisation": "id3as"},
+    {"id": "ian-wagdin", "displayName": "Ian Wagdin", "organisation": "Appear"},
+    {"id": "caroline-baines", "displayName": "Caroline Baines", "organisation": "GCSC"}
+  ]
 }

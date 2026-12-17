@@ -1,21 +1,28 @@
 {
   "hero": {
     "eyebrow": "OUR COMMUNITY",
-    "title": "WHERE FAMILIAR FACES MEET NEW ONES",
-    "description": "Thoughtfully curated gatherings where conversations flow naturally \nand connections endure."
+    "title": "A connected community of industry peers",
+    "description": "Professional connections, shared interests and friendships that extend beyond our events."
   },
   "sections": [
     {
       "id": "community-attendance",
       "type": "editorial",
-      "eyebrow": "IN GOOD COMPANY",
-      "heading": "Where the Industry Connects",
-      "body": "Over the last six years, our free-to-attend, carefully curated events have brought together a community built on trust, relationships and a shared interest in the future of media and technology."
+      "eyebrow": "",
+      "heading": "More than a professional network",
+      "body": "Our invitation-only events bring together industry peers from different organisations, disciplines and backgrounds. Conversations develop into collaborations, friendships form and familiar faces return.\n\nThere is no formal membership. Our community grows organically through the people who take part."
+    },
+    {
+      "id": "community-audience-snapshot",
+      "type": "editorial",
+      "eyebrow": "2026 COMMUNITY SNAPSHOT",
+      "heading": "75 — C-suite guests\n321 — senior leaders*\n661 — unique guests across 6 events",
+      "body": "The 661 figure counts each guest once across the six events. Reporting total attendances would count repeat visits separately. * Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
     },
     {
       "id": "community-organisations",
       "type": "organisations",
-      "eyebrow": "ORGANISATIONS REPRESENTED",
+      "eyebrow": "",
       "organisations": [
         "A+E Networks",
         "All3Media",
@@ -56,46 +63,34 @@
         "Warner Bros. Discovery",
         "YouView"
       ],
-      "body": "Representatives from some of the world's most influential media, technology and entertainment companies.",
-      "heading": ""
-    },
-    {
-      "id": "community-audience-snapshot",
-      "type": "editorial",
-      "eyebrow": "2026 COMMUNITY SNAPSHOT",
-      "heading": "75 — C-suite guests\n321 — senior leaders*\n661 — unique guests across 6 events",
-      "body": "* Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."
+      "body": "A selection of the organisations our guests come from.",
+      "heading": "Organisations represented"
     },
     {
       "id": "community-faq",
       "type": "faq",
-      "eyebrow": "FREQUENTLY ASKED QUESTIONS",
+      "eyebrow": "TAKING PART",
       "faqs": [
         {
           "question": "Why is attendance curated?",
           "answer": "Attendance is curated to create a balanced mix of people with an interest in the event or its topic, while keeping each gathering relevant and useful."
         },
         {
-          "question": "Who attends Media Collective events?",
-          "answer": "Our community includes people working across broadcasting, streaming, studios, sports, publishing and media technology."
+          "question": "Do I need to be a member?",
+          "answer": "No. Membership is not required. Anyone can request an invitation; places are confirmed according to the event audience and available capacity."
         },
         {
           "question": "How do I request an invitation?",
           "answer": "Most Media Collective events are invitation-led. You can request an invitation from the event page, and places are confirmed according to the event audience and available capacity."
-        },
-        {
-          "question": "How can my company partner with The Media Collective?",
-          "answer": "We work with partners in different ways, from supporting an event to contributing experience, ideas or practical help."
-        },
-        {
-          "question": "Do you organise events for companies?",
-          "answer": "Yes. Alongside our own programme, we can work with organisations on separate events where there is a good fit."
-        },
-        {
-          "question": "What types of events do you run?",
-          "answer": "Our programme includes networking breakfasts, panel discussions, receptions and community gatherings across broadcasting, streaming and technology."
         }
       ]
+    },
+    {
+      "id": "community-participation",
+      "type": "editorial",
+      "eyebrow": "",
+      "heading": "Be part of the conversation",
+      "body": "Meet industry peers, exchange ideas, challenge thinking and build relationships beyond your usual professional circles.\n\nOur events are invitation-only, but we welcome new faces, fresh perspectives and suggestions for future discussions."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Media & Broadcast Events — The Media Collective",
-    "description": "Curated events for people working across broadcasting, streaming and media technology. Explore the programme and request an invitation.",
+    "description": "Events and conversations for people working across broadcasting, streaming and media technology. Explore what’s on and how to get involved.",
     "keywords": "media events, broadcast, streaming, media technology, industry networking",
     "ogImage": "/uploads/media-collective-social-default.png"
   },
@@ -10,7 +10,7 @@
     "imagePosition": "top",
     "theme": "dark",
     "primaryCta": {
-      "label": "What’s on",
+      "label": "Explore our events",
       "url": "#events-for-you"
     },
     "imageOffset": 0,
@@ -21,15 +21,15 @@
     "subtitle": "CURATED EVENTS & NETWORKING",
     "title": "THE MEDIA COLLECTIVE",
     "image": "/uploads/website-hero-home.png",
-    "description": "Good company. Great conversations.",
+    "description": "Bringing together the people shaping broadcasting, streaming and media technology through events, conversations and collaboration.",
     "secondaryCta": {
-      "label": "Get involved",
-      "url": "#get-involved"
+      "label": "Explore partnerships",
+      "url": "/partners"
     }
   },
   "sections": [
     {
-      "body": "Our events bring together people from more than 300 companies across media and technology.\n\nCarefully chosen settings and curated attendance create an atmosphere that's relaxed, welcoming and conversational.",
+      "body": "The Media Collective creates opportunities for people across the media industry to meet, exchange ideas and challenge conventional thinking. From informal breakfasts and receptions to focused industry discussions, our events put people and conversations first.\n\nWe work with industry specialists, media partners and organisations to bring the right people together around shared interests and objectives, creating opportunities for new relationships and collaboration.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",
@@ -70,7 +70,7 @@
         "tone": "default",
         "disableEmphasis": false
       },
-      "hidden": false,
+      "hidden": true,
       "cta": {
         "label": "Learn More",
         "url": "/events"
@@ -185,6 +185,26 @@
       "heading": "In their words",
       "items": [
         {
+          "quote": "Fantastic energy in the room, thought-provoking discussions and some refreshingly open conversations about the challenges and opportunities facing our industry.",
+          "name": "Tuncay Pervaz",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Tunpers"
+        },
+        {
+          "quote": "We really enjoyed the whole thing. Such a great atmosphere and great people too. Exactly as you promised!",
+          "name": "Barney MacDonald",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Waldo"
+        },
+        {
+          "quote": "Great event and great connections.",
+          "name": "Paskell Etesse",
+          "role": "OFF AIR 2026",
+          "eventId": 4
+        },
+        {
           "quote": "The intimate format creates opportunities for genuine dialogue with peers.",
           "name": "Laurence Mifsud",
           "role": "SVP Global Head of Media & Entertainment",
@@ -225,6 +245,40 @@
           "name": "Idunn Sofie Riise",
           "role": "Founder and MD",
           "company": "Zille Media"
+        },
+        {
+          "quote": "Can't wait for the next one!",
+          "name": "Nic Kemp",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Adobe"
+        },
+        {
+          "quote": "what a great afternoon. Another success for Chris Parry. Stimulating conversation both on the panels and afterwards.",
+          "name": "Stephen Stewart",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Levira"
+        },
+        {
+          "quote": "Great event! Proud to be a sponsor!",
+          "name": "Dom Robinson",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "Norsk"
+        },
+        {
+          "quote": "Great event, you certainly pack out the room!",
+          "name": "Ben Schofield",
+          "role": "OFF AIR 2026",
+          "eventId": 4,
+          "company": "GC-SC"
+        },
+        {
+          "quote": "With the Media Collective events, I never hesitate to say yes as I know the event will always be engaging.\nI know it is always a friendly community to learn and network.",
+          "name": "Laurissa Yeung Shea",
+          "role": "",
+          "company": "Skydance"
         }
       ],
       "styleTitle": {
@@ -245,7 +299,7 @@
       "customBackground": null
     },
     {
-      "body": "Anyone can request an invitation. Requesting an invitation does not guarantee attendance. The Media Collective curates each event and decides whether it is the right fit for the applicant.\n\nApplicants should receive a response by email within 5 working days. If accepted, they receive a link to register for the event. Membership is not required. All events are free to attend.",
+      "body": "Anyone can request an invitation. Requesting an invitation does not guarantee attendance. The Media Collective curates each event and decides whether it is the right fit for the applicant.\n\nApplicants should receive a response by email within 5 working days. If accepted, they receive a link to register for the event. Membership is not required. Attendance arrangements vary by event. Please check the individual event page for details.",
       "styleWrapper": {
         "variant": "glow",
         "padding": "lux",

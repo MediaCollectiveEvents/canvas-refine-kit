@@ -92,9 +92,9 @@
       "id": "eventsIntro",
       "type": "eventsIntro",
       "hidden": false,
-      "title": "Upcoming",
-      "accentWord": "Events",
-      "body": "Join us for events bringing together people working across media, broadcast and technology."
+      "title": "Upcoming events",
+      "accentWord": "",
+      "body": "Explore our upcoming programme of industry discussions, networking breakfasts, receptions and social events."
     },
     {
       "id": "eventsList",
@@ -107,7 +107,7 @@
       "hidden": false,
       "title": "Want to join us?",
       "accentWord": "Register Today",
-      "body": "Our events are free, invite‑only, and designed for high‑value networking.",
+      "body": "Our events are curated. Check individual event pages for attendance arrangements.",
       "cta": {
         "label": "Register Your Interest",
         "url": "/register"

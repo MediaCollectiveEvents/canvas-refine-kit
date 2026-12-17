@@ -4,13 +4,13 @@
     "variant": "solid",
     "align": "center",
     "theme": "dark",
-    "eyebrow": "Insights & Updates",
+    "eyebrow": "INDUSTRY PERSPECTIVES",
     "imageOffset": 0,
     "overlayStrength": 0,
     "mobileCrop": "cover",
     "title": "Insights",
     "image": "/uploads/insights-hero-v4.png",
-    "description": "Ideas, perspectives and event stories from people working across the media industry."
+    "description": "Expert views, fresh perspectives and ideas shaping the future of media."
   },
   "sections": [
     {
@@ -18,11 +18,11 @@
       "authorLabel": "The Media Collective",
       "hidden": false,
       "layout": "two-column",
-      "title": "Insights from the collective",
+      "title": "Latest insights",
       "linkLabel": "Read more",
       "type": "postsGrid",
       "id": "posts-grid",
-      "description": "Browse the most recent articles from our team."
+      "description": ""
     },
     {
       "id": "divider",

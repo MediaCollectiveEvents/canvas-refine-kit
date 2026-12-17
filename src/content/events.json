@@ -5,8 +5,8 @@
     "eyebrow": "MEDIA COLLECTIVE EVENTS",
     "imageOffset": 0,
     "cta": {
-      "label": "Industry Calendar",
-      "url": "/events/calendar"
+      "label": "View upcoming events",
+      "url": "#event-results"
     },
     "overlayStrength": 0.1,
     "mobileCrop": "cover",
@@ -66,7 +66,7 @@
       "id": 1,
       "whoAttends": "People working across media, broadcast and entertainment, with an interest in industry strategy and operating challenges.",
       "seoTitle": "Post-NAB Review Breakfast 2026 — The Media Collective",
-      "description": "Breakfast networking at Soho House, White City, London, with Caretta Research market intelligence, industry perspectives and a panel discussion on signals, strategy and operating reality.",
+      "description": "This breakfast at Soho House, White City, combined Caretta Research market intelligence with industry perspectives and a panel on strategy and operating reality.",
       "seoDescription": "A post-NAB breakfast at Soho House, London, on 6 May 2026, with Caretta Research market intelligence and discussion of strategy and operating challenges."
     },
     {
@@ -101,12 +101,12 @@
         "An informal reception in the private first-floor bar",
         "Complimentary Prosecco on arrival, canapés and refreshments"
       ],
-      "title": "The Media Collective – MPTS 2026 – After Show Drinks Reception",
+      "title": "MPTS After-show Reception 2026",
       "timeZone": "Europe/London",
       "type": "upcoming",
       "id": 2,
       "whoAttends": "People working across broadcast, streaming and media technology who are gathering around MPTS.",
-      "description": "Meet peers after MPTS in the private first-floor bar at The Hand & Flower, Olympia, London, with complimentary Prosecco on arrival, canapés and refreshments.",
+      "description": "The invitation-only reception took place in the private first-floor bar at The Hand & Flower after MPTS 2026.",
       "seoDescription": "The Media Collective’s MPTS after-show reception at The Hand & Flower, London, on 13 May 2026, with drinks, canapés and refreshments."
     },
     {
@@ -139,15 +139,14 @@
         "An informal networking breakfast",
         "Conversation with media, broadcast and entertainment professionals"
       ],
-      "title": "Join us at The Media Collective Networking Breakfast @ IBC 2026",
+      "title": "IBC Networking Breakfast 2026",
       "timeZone": "Europe/Amsterdam",
       "type": "past",
       "id": 3,
       "whoAttends": "People working across media, broadcast and entertainment who are attending IBC.",
-      "description": "Connect with media, broadcast and entertainment professionals over an informal networking breakfast at The Traveller during IBC 2026."
+      "description": "Media, broadcast and entertainment professionals met over breakfast at The Traveller during IBC 2026."
     },
     {
-      "historyLabel": "New for 2026",
       "whyAttend": [
         "Compare notes with senior industry peers.",
         "Hear perspectives from leading analysts and commentators.",
@@ -169,7 +168,7 @@
         "networking-social",
         "knowledge-discussion"
       ],
-      "summary": "An invitation-only forum for candid discussion about the future of media.",
+      "summary": "103 guests attended OFF AIR to review the shifts that shaped broadcast, streaming and media technology in 2026.",
       "conferenceAlignment": [],
       "partners": [
         {
@@ -183,33 +182,31 @@
           "url": "https://decodetv.com"
         }
       ],
-      "endsAt": "2026-11-24T18:00:00+00:00",
-      "time": "14:00–18:00",
+      "endsAt": "2026-11-24T19:00:00+00:00",
+      "time": "14:00–19:00",
       "capacity_number": 120,
       "date": "2026-11-24",
-      "venue": "Soho House",
-      "capacity_label": "Attendees",
+      "venue": "White City House",
+      "capacity_label": "Places",
       "formatTags": [
         "networking",
         "industry-forum",
         "discussion"
       ],
-      "location": "White City, London",
-      "card_summary": "Industry discussion exploring what matters next.",
+      "location": "London",
+      "card_summary": "103 guests attended the 2026 forum on broadcast, streaming and media technology.",
       "whatToExpect": [
         "Debate with audience participation",
-        "The provisional programme includes The Debrief, The Survival Guide, Unfiltered: Ask the Analysts, Faultline Futures and the decodeTV Impact Awards",
-        "Drinks after the discussions",
-        "The programme will evolve in consultation with Strategic Partners and invited industry figures"
+        "Reception after the discussions"
       ],
       "title": "OFF AIR: The Unfiltered Future of Media",
       "timeZone": "Europe/London",
       "id": 4,
       "image": "/uploads/off-air.png",
-      "whoAttends": "OFF AIR is designed for executives, strategists, founders, analysts and decision-makers working across:\n\nBroadcasting\nStreaming\nMedia Technology\nContent & Production\nAdvertising & Monetisation\nVideo Platforms\n\nAttendance is limited and invitations are carefully curated to keep the room relevant and the discussion useful.",
-      "description": "What happened? What matters now? What comes next?\n\nCreated by The Media Collective, Faultline and decodeTV, OFF AIR brings together the people shaping streaming, broadcast and media to examine the technologies, business models and industry shifts that defined the past year, and the forces set to shape the next era of video.\n\nFrom the lessons of streaming live sports at unprecedented scale and the changing relationship between broadcasters and platforms, to AI, monetisation and the infrastructure underpinning it all, OFF AIR asks where the industry goes next.\n\nPart survival guide, part crystal ball, expect blunt lessons, provocative predictions, practical insight and audience-led debate.",
-      "seoDescription": "An invitation-only forum exploring media technology, business models and strategy at Soho House, London, on 24 November 2026.",
-      "subtitle": "OFF AIR brings media leaders together to unpack 2026, challenge the consensus and debate what comes next for broadcast, streaming and video.",
+      "whoAttends": "Guests came from broadcasting, streaming, media technology, content and production, advertising, and video platforms.",
+      "description": "OFF AIR brought together 103 guests at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
+      "seoDescription": "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026.",
+      "subtitle": "The 2026 forum on broadcast, streaming and media technology.",
       "attendanceStatement": "Attendance by invitation",
       "ctaHeading": "Request an Invitation",
       "ctaCopy": "Interested in attending OFF AIR?\n\nAttendance is limited and invitations are carefully curated to maintain the quality of the room and the connections made at every Media Collective event.",
@@ -230,7 +227,49 @@
           "description": "DECODETV IMPACT AWARDS\n\nRecognising the people, ideas and initiatives making an impact across broadcast, streaming and media technology."
         }
       ],
+      "mediaPartnerIds": [
+        "signal-shift"
+      ],
+      "coHostIds": [
+        "faultline",
+        "decodetv"
+      ],
+      "panels": [
+        {
+          "title": "The Debrief",
+          "time": "14:10–14:50",
+          "moderatorId": "stuart-thomson",
+          "speakerIds": [
+            "ian-nock",
+            "gary-woolf",
+            "xavier-leclerq",
+            "tuncay-pervaz"
+          ]
+        },
+        {
+          "title": "AI Survival Guide",
+          "time": "14:55–15:35",
+          "moderatorId": "damon-neale",
+          "speakerIds": [
+            "nic-kemp",
+            "lily-videnova",
+            "maria-ingold"
+          ]
+        },
+        {
+          "title": "Faultline Futures",
+          "time": "15:50–16:30",
+          "moderatorId": "tommy-flanagan",
+          "speakerIds": [
+            "dom-robinson",
+            "ian-wagdin",
+            "caroline-baines"
+          ]
+        }
+      ],
       "sponsorIds": [
+        "ateme",
+        "appear",
         "norsk",
         "waldo"
       ]
@@ -260,7 +299,7 @@
         "networking",
         "reception"
       ],
-      "location": "Olympia, London — a one-minute walk from the conference entrance",
+      "location": "Olympia, London",
       "card_summary": "Connect with industry peers during MPTS.",
       "whatToExpect": [
         "Complimentary Prosecco on arrival",
@@ -272,10 +311,10 @@
       "type": "upcoming",
       "id": 5,
       "image": "/uploads/Venue tiles/Handandflower.png",
-      "whoAttends": "The reception brings together professionals from across:\n\nBroadcast\nStreaming\nMedia Technology\n\nA select group of MPTS attendees, gathering for an informal evening away from the show floor.",
-      "description": "Join The Media Collective after Day One of MPTS as we return to The Hand & Flower for an informal reception, with exclusive use of the private first-floor bar.\n\nYou will be welcomed with complimentary Prosecco on arrival, with canapés and refreshments served throughout the evening.\n\nThe reception brings together a select group of professionals from across broadcast, streaming and media technology for a relaxed way to round off the show’s first day.",
+      "whoAttends": "The reception is for people working across broadcast, streaming and media technology who are attending MPTS.",
+      "description": "Join us in the private first-floor bar, a short walk from Olympia. Complimentary Prosecco will be served on arrival, with canapés and refreshments during the reception.",
       "seoDescription": "A reception for media and technology professionals attending MPTS in London on 12 May 2027. Attendance is curated and places are limited.",
-      "subtitle": "Continue the conversation after Day One of MPTS with a relaxed evening of drinks, canapés and good company.",
+      "subtitle": "An invitation-led reception after the first day of MPTS.",
       "programme": [
         {
           "description": "PROSECCO RECEPTION\n\nYou will be welcomed with complimentary Prosecco on arrival."
@@ -291,10 +330,11 @@
         }
       ],
       "details": "The Hand & Flower is a one-minute walk from the conference entrance.\n\nAfter Day One of MPTS, join us in the private first-floor bar for an informal reception and a relaxed way to round off the show’s first day.",
-      "attendanceStatement": "By invitation and advance registration only. Places are limited.",
+      "attendanceStatement": "Complimentary attendance by invitation and advance registration. Places are limited.",
       "ctaHeading": "Join us after Day One of MPTS.",
-      "ctaCopy": "Request a place at The Hand & Flower for an informal reception, with complimentary Prosecco on arrival, canapés and refreshments throughout the evening.\n\nPlaces are limited and advance registration is required.",
-      "ctaLabel": "Request an Invitation"
+      "ctaCopy": "Request an invitation in advance. Places are limited.",
+      "ctaLabel": "Request an Invitation",
+      "summary": "Continue the conversation after the first day of MPTS, over drinks and canapés in the private first-floor bar at The Hand & Flower."
     },
     {
       "historyLabel": "Partner Event",
@@ -318,7 +358,7 @@
       "partnerEventCopy": "The Media Collective supports The Green Line as a partner event.\n\nIt is an independent initiative, with ticketing managed by the event organisers.",
       "time": "11:04–15:30",
       "destination": "Amsterdam",
-      "capacity_number": 80,
+      "capacity_number": 78,
       "date": "2027-09-09",
       "venue": "Eurostar",
       "capacity_label": "Seats",
@@ -351,7 +391,8 @@
       "image": "/uploads/Venue tiles/Eurostar.png",
       "whoAttends": "People travelling to IBC from broadcasting, streaming, media technology and entertainment.\n\nPassengers typically include executives, specialists, analysts, journalists and suppliers.",
       "description": "The Green Line offers a shared start to IBC, before the exhibition begins.\n\nThe dedicated Eurostar carriage gives participants time together on the way from London to Amsterdam.\n\nRail travel provides an alternative to short-haul flights for those heading to the show.",
-      "seoDescription": "Travel from London to Amsterdam for IBC in a dedicated Eurostar carriage with fellow attendees. An independent, paid-ticket event organised by Greenline."
+      "seoDescription": "Travel from London to Amsterdam for IBC in a dedicated Eurostar carriage with fellow attendees. An independent, paid-ticket event organised by Greenline.",
+      "summary": "Travel from London to Amsterdam in a dedicated Eurostar carriage with fellow IBC attendees, before the exhibition begins."
     },
     {
       "historyLabel": "Running Since 2023",
@@ -363,7 +404,7 @@
       ],
       "themeTags": [],
       "imageKey": "ibc-networking-breakfast-2027",
-      "ctaCopy": "Join us at The Traveller for breakfast, coffee and easy conversation with people from across media, broadcast and technology.\n\nAttendance is free. Places are limited and invitations are carefully curated.",
+      "ctaCopy": "Join us in Amsterdam for breakfast, coffee and easy conversation with people from across media, broadcast and technology.\n\nAttendance is free. Places are limited and invitations are carefully curated.",
       "attendanceStatement": "Free to attend. Places are limited and invitations are carefully curated.",
       "experienceCategories": [
         "networking-social",
@@ -373,17 +414,17 @@
       "conferenceAlignment": [
         "IBC"
       ],
-      "time": "08:00–10:00 CET",
+      "time": "08:00–10:00 CEST",
       "capacity_number": 120,
       "date": "2027-09-11",
-      "venue": "The Traveller",
+      "venue": "Venue to be confirmed",
       "capacity_label": "Attendees",
       "formatTags": [
         "networking",
         "breakfast"
       ],
       "ctaHeading": "Start your IBC morning with us.",
-      "location": "a one-minute walk from the main entrance of the RAI Amsterdam",
+      "location": "Amsterdam",
       "card_summary": "Start your IBC day with conversation and introductions.",
       "subtitle": "Breakfast, coffee and good company before a busy day at IBC.",
       "whatToExpect": [
@@ -417,12 +458,12 @@
         },
         {
           "time": "10:00",
-          "description": "OFF TO IBC\n\nThe breakfast comes to a close. The Traveller is a one-minute walk from the main entrance of the RAI Amsterdam."
+          "description": "OFF TO IBC\n\nThe breakfast comes to a close. Venue details will be confirmed before the event."
         }
       ],
-      "description": "Start your IBC morning with a good conversation.\n\nJoin us at The Traveller for an informal breakfast with people from across media, broadcast and technology. Catch up with familiar faces, make a few new introductions and share perspectives before the show gets going.\n\nWith breakfast, coffee and refreshments, it is a relaxed way to ease into a busy day — and spend a little time together away from the exhibition floor.",
-      "seoDescription": "An informal IBC breakfast at The Traveller, a one-minute walk from the RAI Amsterdam entrance, on 11 September 2027. Attendance is curated.",
-      "details": "A better start does not need a packed agenda. Sometimes it is breakfast, a familiar face and a conversation you have time to enjoy.\n\nThe Traveller is a one-minute walk from the main entrance of the RAI Amsterdam, so you can spend the morning with fellow IBC attendees before heading straight to the show."
+      "description": "Start your IBC morning with a good conversation.\n\nJoin us in Amsterdam for an informal breakfast with people from across media, broadcast and technology. Catch up with familiar faces, make a few new introductions and share perspectives before the show gets going.\n\nWith breakfast, coffee and refreshments, it is a relaxed way to ease into a busy day — and spend a little time together away from the exhibition floor.",
+      "seoDescription": "An informal networking breakfast in Amsterdam on 11 September 2027 during IBC. Venue to be confirmed. Attendance is curated.",
+      "details": "A better start does not need a packed agenda. Sometimes it is breakfast, a familiar face and a conversation you have time to enjoy.\n\nThe venue in Amsterdam will be confirmed before the event."
     },
     {
       "historyLabel": "Returning for 2027",
@@ -436,7 +477,7 @@
       "themeTags": [],
       "imageKey": "ibc-decompression-party-2027",
       "ctaCopy": "Attendance is limited and by invitation. Request a place to join us for live jazz, drinks, canapés and a relaxed evening with people from across the media industry.",
-      "attendanceStatement": "By invitation and advance registration only.\n\nPlaces are limited and registration is required in advance.",
+      "attendanceStatement": "By invitation and advance registration only. Places are limited.",
       "experienceCategories": [
         "networking-social"
       ],
@@ -493,7 +534,8 @@
           "description": "GREAT COMPANY\n\nCatch up with colleagues, make new introductions and spend time with people you may only have passed between meetings during the week."
         }
       ],
-      "details": "IBC is busy by design. The Decompression Party is the opposite.\n\nIt is a chance to put the meetings and schedules aside, spend time with the people behind the industry and enjoy the final evening of the show without another presentation to get to.\n\nCome for a drink. Stay for the band."
+      "details": "IBC is busy by design. The Decompression Party is the opposite.\n\nIt is a chance to put the meetings and schedules aside, spend time with the people behind the industry and enjoy the final evening of the show without another presentation to get to.\n\nCome for a drink. Stay for the band.",
+      "summary": "Round off IBC with live jazz from LDN2BTN featuring the IBC Allstars, drinks, canapés and good company at Live Amsterdam Piano Bar."
     }
   ]
 }

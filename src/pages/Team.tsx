@@ -1,0 +1,149 @@
+import { useRef, useState } from "react";
+import { Linkedin } from "lucide-react";
+import { Link } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { ContactForm } from "@/components/shared/LazyEnquiryForms";
+import PageSection from "@/components/shared/PageSection";
+import PageHero from "@/components/shared/PageHero";
+import Seo from "@/components/shared/Seo";
+import { Button } from "@/components/ui/button";
+import { contentImage } from "@/lib/contentImages";
+import { getPublicMediaPartners } from "@/lib/organisations";
+import { getContributors } from "@/lib/contributors";
+import type { Contributor } from "@/lib/contentMetadata";
+
+function Profile({ person, compact = false, showBiography = true }: { person: Contributor; compact?: boolean; showBiography?: boolean }) {
+  const kazPortrait = person.id === "kaz-pearman";
+  const circularPortrait = person.id === "chris-parry" || kazPortrait;
+  const role = [person.role, person.organisation].filter(Boolean).join(" · ");
+
+  return (
+    <article className="min-w-0">
+      {person.image && (
+        <div className={`mb-5 w-full overflow-hidden ${circularPortrait ? "aspect-square rounded-full" : "aspect-[4/5] rounded-lg"} ${compact ? "max-w-40" : "max-w-56"}`}>
+          <img
+            src={person.image}
+            alt={person.displayName}
+            loading="lazy"
+            className={`h-full w-full object-cover ${kazPortrait ? "scale-[1.39] object-[50%_45%]" : ""}`}
+          />
+        </div>
+      )}
+      <h3 className="font-display text-2xl font-light leading-tight">{person.displayName}</h3>
+      {role && <p className="mt-2 text-base text-[#9bd3c8]">{role}</p>}
+      {showBiography && person.biography && (
+        <p className="mt-4 max-w-[58ch] whitespace-pre-line text-base leading-relaxed text-white/80">
+          {person.biography}
+        </p>
+      )}
+      {person.linkedinUrl && (
+        <a
+          href={person.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${person.displayName} on LinkedIn (opens in a new tab)`}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          <Linkedin size={17} aria-hidden="true" /> LinkedIn
+        </a>
+      )}
+    </article>
+  );
+}
+
+function MediaPartners({ contributors }: { contributors: Contributor[] }) {
+  const partners = getPublicMediaPartners();
+  if (!partners.length) return null;
+
+  return (
+    <PageSection aria-labelledby="media-partners" className="site-section-compact">
+      <h2 id="media-partners" className="site-heading">Media partners</h2>
+      <ul className="mt-7 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+        {partners.map(partner => {
+          const representatives = (partner.representativeIds ?? []).flatMap(id => {
+            const matches = contributors.filter(person => person.id === id);
+            return matches.length === 1 ? matches : [];
+          });
+          return (
+            <li key={partner.id} className="min-w-0">
+              <div className="mb-5 flex h-20 max-w-56 items-center justify-center rounded-lg bg-white p-4">
+                <img src={contentImage(partner.src)} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+              </div>
+              <h3 className="font-display text-2xl font-light leading-tight">{partner.name}</h3>
+              {partner.description && <div className="mt-3 space-y-3 text-base leading-relaxed text-white/80">{partner.description.split(/\n\s*\n/).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>}
+              {partner.contribution && <p className="mt-3 text-sm leading-relaxed text-white/75"><span className="font-medium text-primary">Focus: </span>{partner.contribution}</p>}
+              {(partner.website || partner.linkedinUrl) && (
+                <div className="mt-2 flex flex-wrap gap-x-5">
+                  {partner.website && <a href={partner.website} aria-label={`${partner.name} website`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Website</a>}
+                  {partner.linkedinUrl && <a href={partner.linkedinUrl} aria-label={`${partner.name} on LinkedIn`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">LinkedIn</a>}
+                </div>
+              )}
+              {representatives.length > 0 && (
+                <div className="mt-5 space-y-5 border-t border-white/10 pt-5">
+                  {representatives.map(person => <Profile key={person.id} person={person} compact showBiography={false} />)}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </PageSection>
+  );
+}
+
+export default function Team({ directory }: { directory?: unknown } = {}) {
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactButton = useRef<HTMLButtonElement>(null);
+  const contributors = getContributors(directory);
+  const people = contributors
+    .filter(person => person.teamGroup)
+    .sort((a, b) => (a.teamOrder ?? 999) - (b.teamOrder ?? 999) || a.displayName.localeCompare(b.displayName, "en-GB"));
+  const team = people.filter(person => person.teamGroup === "founder" || person.teamGroup === "core");
+  const collaborators = people.filter(person => person.teamGroup === "collaborator");
+
+  return (
+    <div className="min-h-screen bg-[#101d24] text-[#f7f3eb]">
+      <Seo title="Team — The Media Collective" description="Meet the Media Collective team, collaborators and media partners." url="/about" />
+      <Header />
+      <ContactForm open={contactOpen} onOpenChange={setContactOpen} fallbackFocusRef={contactButton} />
+      <main id="main-content" tabIndex={-1} className="site-header-clearance">
+        <PageHero presentation="public" eyebrow="OUR TEAM"
+          title={"Different perspectives.\nShared purpose."}
+          description="Meet the people behind our events, our media partners and the collaborators who help shape our programme."
+          publicPhoto={{ src: "/uploads/team/off-air-team.jpeg", alt: "Four people on stage at OFF AIR beside the event’s title screen", width: 2048, height: 512 }}
+        />
+
+        <PageSection aria-labelledby="our-team" className="site-section-compact !bg-[#13232b]">
+          <h2 id="our-team" className="site-heading">Our Team</h2>
+          <div className="mt-7 grid gap-8 md:grid-cols-2 lg:gap-14">
+            {team.map(person => <Profile key={person.id} person={person} />)}
+          </div>
+        </PageSection>
+
+        <MediaPartners contributors={contributors} />
+
+        <PageSection aria-labelledby="collaborators" className="site-section-compact !bg-[#172b31]">
+          <p className="site-eyebrow mb-3 text-[#8FC7C1]">OUR WIDER NETWORK</p>
+          <h2 id="collaborators" className="site-heading">Collaborate with us</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
+            The Media Collective extends beyond our core team. We work with industry professionals, creative thinkers and organisations who contribute their time, expertise and perspectives to help shape what we do.
+          </p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">
+            Whether you have an idea, a perspective to share or would like to contribute to a future event, we'd love to hear from you.
+          </p>
+          <div id="team-community" className="mt-6 flex flex-wrap gap-3">
+            <Button ref={contactButton} variant="brand" className="min-h-11 rounded-full" onClick={() => setContactOpen(true)}>Get involved</Button>
+            <Button asChild variant="outline" className="min-h-11 rounded-full"><Link to="/community">Explore our community</Link></Button>
+          </div>
+          {collaborators.length > 0 && (
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {collaborators.map(person => <Profile key={person.id} person={person} compact />)}
+            </div>
+          )}
+        </PageSection>
+      </main>
+      <Footer hideAttendanceCTA />
+    </div>
+  );
+}

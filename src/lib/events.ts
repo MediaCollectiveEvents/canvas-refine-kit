@@ -4,13 +4,14 @@ import aggregateContent from "@/content/events.json";
 export interface EventIdentity {
   readonly routeAliases: readonly string[];
   readonly registrationId: string;
+  readonly registrationTitle?: string;
 }
 
 // Only the existing caller/form mappings are confirmed. Named routes remain unassigned.
 export const EVENT_IDENTITIES: Readonly<Partial<Record<number, EventIdentity>>> = Object.freeze({
   1: { routeAliases: [], registrationId: "nab-review" },
-  2: { routeAliases: [], registrationId: "mpts-drinks" },
-  3: { routeAliases: [], registrationId: "networking-breakfast" },
+  2: { routeAliases: [], registrationId: "mpts-drinks", registrationTitle: "The Media Collective – MPTS 2026 – After Show Drinks Reception" },
+  3: { routeAliases: [], registrationId: "networking-breakfast", registrationTitle: "Join us at The Media Collective Networking Breakfast @ IBC 2026" },
 });
 
 export const PROTECTED_EVENT_IDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -73,7 +74,7 @@ function normalizeControlledTags<T extends string>(value: unknown, allowed: read
 export const normalizeEventConferenceTags = (value: unknown) => normalizeControlledTags(value, EVENT_CONFERENCE_TAGS);
 export const normalizeEventThemeTags = (value: unknown) => normalizeControlledTags(value, EVENT_THEME_TAGS);
 
-export interface EventPanel {
+export interface EventPanel extends TaxonomyMetadata {
   title: string;
   time?: string;
   description?: string;
@@ -84,6 +85,8 @@ export interface EventPanel {
 export interface EventItem extends TaxonomyMetadata {
   id: number;
   sponsorIds?: string[];
+  mediaPartnerIds?: string[];
+  coHostIds?: string[];
   speakerIds?: string[];
   panels?: EventPanel[];
   capacity?: number;
@@ -221,6 +224,8 @@ export function getEventIssues(source: unknown = aggregateContent): string[] {
     else counts.set(id, (counts.get(id) ?? 0) + 1);
     issues.push(...getCapacityIssues(row).map(issue => `Event ${id ?? index + 1}: ${issue}`));
     checkReferences(row.sponsorIds, `Event ${index + 1} sponsors`);
+    checkReferences(row.mediaPartnerIds, `Event ${index + 1} media partners`);
+    checkReferences(row.coHostIds, `Event ${index + 1} co-hosts`);
     checkReferences(row.speakerIds, `Event ${index + 1} speakers`);
     if (row.panels !== undefined && !Array.isArray(row.panels)) issues.push(`Event ${index + 1} panels must be a list.`);
     if (Array.isArray(row.panels)) row.panels.forEach((value, panelIndex) => {
@@ -254,9 +259,11 @@ export function normalizeEvents(source: unknown = aggregateContent): EventItem[]
   return records.filter(row => validId(row.id) && counts.get(row.id) === 1).map(row => ({
     id: row.id as number,
     sponsorIds: referenceIds(row.sponsorIds),
+    mediaPartnerIds: referenceIds(row.mediaPartnerIds),
+    coHostIds: referenceIds(row.coHostIds),
     speakerIds: referenceIds(row.speakerIds),
     panels: Array.isArray(row.panels) ? row.panels.map(record).filter(item => text(item.title).trim())
-      .map(item => ({ title: text(item.title).trim(), time: text(item.time), description: text(item.description),
+      .map(item => ({ ...normalizeTaxonomyMetadata(item), title: text(item.title).trim(), time: text(item.time), description: text(item.description),
         moderatorId: referenceIds([item.moderatorId])[0], speakerIds: referenceIds(item.speakerIds) })) : [],
     historyLabel: text(row.historyLabel),
     heroHighlights: textList(row.heroHighlights),
@@ -411,7 +418,8 @@ export function getRegistrationOptions(source: unknown = aggregateContent): { id
   const options = getAllEvents(source).flatMap(event => {
     const id = getRegistrationId(event.id, source);
     if (!id) return [];
-    const label = `${event.title}${event.location ? ` - ${event.location}` : ""}${event.date ? ` (${formatEventDate(event.date)})` : ""}`;
+    const title = EVENT_IDENTITIES[event.id]?.registrationTitle ?? event.title;
+    const label = `${title}${event.location ? ` - ${event.location}` : ""}${event.date ? ` (${formatEventDate(event.date)})` : ""}`;
     return [{ id, label, displayLabel: REGISTRATION_DISPLAY_LABELS[id] ?? label }];
   });
   return [...options, { id: "all-events", label: "All Events", displayLabel: REGISTRATION_DISPLAY_LABELS["all-events"] }];

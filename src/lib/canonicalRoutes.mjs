@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
+
 export const SITE_ORIGIN = "https://www.mediacollective.events";
 
 const pages = [
   ["/", "home"], ["/events", "events"], ["/community", "community"],
-  ["/partners", "partners"], ["/faq", "faq"], ["/privacy-policy", "privacy-policy"],
+  ["/partners", "partners"], ["/about", "team"], ["/insights", "insights"], ["/faq", "faq"], ["/privacy-policy", "privacy-policy"],
 ];
 
 // Build inventory only: this does not register or change React Router routes.
@@ -13,7 +15,9 @@ export function getCanonicalRoutes(source) {
   const counts = new Map();
   for (const row of records) if (validId(row?.id)) counts.set(row.id, (counts.get(row.id) || 0) + 1);
   const ids = records.filter(row => validId(row?.id) && counts.get(row.id) === 1).map(row => row.id).sort((a, b) => a - b);
-  return [...pages, ...ids.map(id => [`/events/${id}`, `event-${id}`])].map(([path, name]) => ({
+  const posts = JSON.parse(readFileSync(new URL("../content/blogPosts.json", import.meta.url), "utf8")).posts;
+  const slugs = [...new Set(posts.map(row => row.slug).filter(slug => typeof slug === "string" && /^[a-z0-9-]+$/.test(slug)))].sort();
+  return [...pages, ...slugs.map(slug => [`/insights/${slug}`, `insight-${slug}`]), ...ids.map(id => [`/events/${id}`, `event-${id}`])].map(([path, name]) => ({
     path, url: `${SITE_ORIGIN}${path}`, file: `seo-pages/${name}.html`,
   }));
 }

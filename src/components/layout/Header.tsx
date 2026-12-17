@@ -33,9 +33,9 @@ export function resolveHref(item: RawNavItem): string {
     events: "/events",
     partners: "/partners",
     community: "/community",
-    blog: "/blog",
+    blog: "/insights",
     faq: "/faq",
-    sponsors: "/sponsors",
+    sponsors: "/partners",
   };
 
   return map[item.type ?? "home"] ?? "/";
@@ -45,10 +45,9 @@ export function resolveHref(item: RawNavItem): string {
 
 const fallbackNavItems = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
   { label: "Events", href: "/events" },
   { label: "Partners", href: "/partners" },
-  { label: "Blog", href: "/blog" },
+  { label: "Insights", href: "/insights" },
   { label: "FAQ", href: "/faq" },
 ];
 
@@ -68,16 +67,20 @@ const Header = () => {
         }))
       : fallbackNavItems;
 
+  const showTeam = true;
   const navItems = [
-    ...configuredNavItems.filter(item => !/^\/(?:eventhub|partner-portal)\/?$/.test(item.href)),
+    ...configuredNavItems.filter(item => !/^\/(?:eventhub|partner-portal|about)\/?$/.test(item.href)),
+    ...(showTeam ? [{ label: "Team", href: "/about" }] : []),
     { label: "Event Hub", href: "/eventhub/" },
   ];
 
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
   // Choose the longest matching route, respecting path segment boundaries.
   const activeHref = navItems
-    .filter(item => item.href === "/"
-      ? location.pathname === "/"
-      : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`))
+    .filter(item => {
+      const href = item.href.replace(/\/+$/, "") || "/";
+      return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    })
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   /* Scroll shrink behaviour */
@@ -113,12 +116,8 @@ const Header = () => {
       <ContactForm open={isFormOpen} onOpenChange={setIsFormOpen} fallbackFocusRef={menuToggle} />
 
       <header
-        className="
-          site-gutter fixed top-0 left-0 right-0 z-50
-          bg-[#08111f]
-          backdrop-blur-md
-          transition-all duration-300 ease-out
-        "
+        className={`site-gutter fixed top-0 left-0 right-0 z-50 bg-[#08111f] backdrop-blur-md
+          ${showTeam ? "lg:max-xl:!px-6" : "lg:max-xl:!px-[clamp(32px,calc(37.5vw-352px),128px)]"}`}
       >
         {/* top glow line */}
 
@@ -146,8 +145,8 @@ const Header = () => {
         <div
           className={`
             relative site-container
-            transition-all duration-300 ease-out
-            ${scrolled ? "h-[108px] lg:h-[164px]" : "h-[116px] lg:h-[170px]"}
+            transition-[height] duration-300 ease-out motion-reduce:transition-none
+            ${scrolled ? "h-[88px] lg:h-[164px]" : "h-[96px] lg:h-[170px]"}
           `}
         >
           {/* MOBILE HEADER */}
@@ -157,7 +156,7 @@ const Header = () => {
               <img
                 {...headerLogoImage}
                 alt="The Media Collective"
-                className="h-auto w-[160px] shrink-0 object-contain"
+                className="h-auto w-[128px] shrink-0 object-contain"
               />
             </Link>
 
@@ -175,19 +174,19 @@ const Header = () => {
 
           {/* DESKTOP HEADER */}
 
-          <div className="hidden h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 lg:grid xl:gap-8">
+          <div className={`hidden h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center lg:grid ${showTeam ? "gap-4 xl:gap-6" : "gap-6 xl:gap-10"}`}>
             <Link to="/" className="relative z-10 shrink-0 justify-self-start">
               <img
                 {...headerLogoImage}
                 alt="The Media Collective"
-                className="h-auto w-[180px] shrink-0 object-contain"
+                className="h-auto w-[148px] shrink-0 object-contain xl:w-[168px]"
               />
             </Link>
 
             {/* NAVIGATION */}
 
-            <nav className="relative flex min-w-0 items-center justify-center">
-              <div className="flex items-center gap-6 xl:gap-10 2xl:gap-12">
+            <nav aria-label="Main navigation" className="relative flex min-w-0 items-center justify-center">
+              <div className={`flex items-center ${showTeam ? "gap-3 xl:gap-5 2xl:gap-8" : "gap-5 xl:gap-8"}`}>
                 {navItems.map((item) => {
                   const isActive =
                     item.href === activeHref;
@@ -201,8 +200,7 @@ const Header = () => {
                       className={`
                         relative inline-flex min-h-11 items-center whitespace-nowrap pb-1
                         font-display font-medium uppercase
-                        tracking-[0.1em] xl:tracking-[0.18em]
-                        text-sm xl:text-[0.9rem]
+                        ${showTeam ? "text-[13px] tracking-[0.08em] xl:text-sm xl:tracking-[0.1em]" : "text-sm tracking-[0.1em] xl:text-[0.9rem] xl:tracking-[0.14em]"}
                         transition-all duration-200
                         ${
                           isActive
@@ -240,14 +238,14 @@ const Header = () => {
                 variant="brand"
                 onClick={() => setIsFormOpen(true)}
                 className="
-                  min-w-[190px] xl:min-w-[210px]
+                  min-h-11 whitespace-nowrap
                   rounded-full
-                  px-5 xl:px-7 py-3.5
+                  px-5 xl:px-6
                   font-display
-                  text-base
+                  text-sm
                   font-semibold
                   uppercase
-                  tracking-[0.14em]
+                  tracking-[0.1em]
                 "
               >
                 Contact us
@@ -258,8 +256,8 @@ const Header = () => {
 
         {/* MOBILE MENU PANEL */}
 
-        {isMenuOpen && (
-          <nav id="mobile-navigation" className="bg-[#08111f] backdrop-blur-md lg:hidden">
+        {(
+          <nav aria-label="Main navigation" id="mobile-navigation" hidden={!isMenuOpen} className="max-h-[calc(100svh-96px)] overflow-y-auto bg-[#08111f] backdrop-blur-md lg:hidden">
             <div className="site-container flex flex-col gap-1 py-5">
               {navItems.map((item) => {
                 const isActive =
@@ -302,10 +300,10 @@ const Header = () => {
                   rounded-full
                   py-3.5
                   font-display
-                  text-base
+                  text-sm
                   font-semibold
                   uppercase
-                  tracking-[0.14em]
+                  tracking-[0.1em]
                 "
               >
                 Contact us

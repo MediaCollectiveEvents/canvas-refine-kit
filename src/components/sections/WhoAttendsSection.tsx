@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import SectionWrapper from "../layout/SectionWrapper";
 
 interface WhoAttendsSectionProps {
+  organisations?: readonly string[];
   section?: {
     heading?: string;
     styleTitle?: { sub?: string };
@@ -10,7 +11,7 @@ interface WhoAttendsSectionProps {
   };
 }
 
-export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionProps) {
+export default function WhoAttendsSection({ section = {}, organisations = [] }: WhoAttendsSectionProps) {
   const credentialRow = useRef<HTMLDivElement>(null);
   const revealed = useRef(new WeakSet<Element>());
   const highlights = (section.highlights ?? []).filter(item => item.title || item.subtitle);
@@ -87,7 +88,7 @@ export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionPro
           <div className="lg:col-span-4">
             <h2 className="site-heading !font-medium text-[#f7f3eb]">{section.heading || "In The Room"}</h2>
           </div>
-          <p className="max-w-3xl text-base leading-[1.5] text-[#f7f3eb]/75 lg:col-span-8">{intro.split(/(In 2026)/).map((part, index) => part === "In 2026" ? <strong key={index} className="font-semibold">{part}</strong> : part)}</p>
+          <p className="max-w-3xl text-base leading-[1.5] text-[#f7f3eb]/75 lg:col-span-8">{intro.split(/(In 2026|300\+)/).map((part, index) => part === "In 2026" || part === "300+" ? <strong key={index} className={part === "300+" ? "font-semibold text-[#35C5BB]" : "font-semibold"}>{part}</strong> : part)}</p>
         </div>
           <div ref={credentialRow} className={`mt-8 grid ${highlights.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2 xl:grid-cols-4"}`}>
             {highlights.map((item, index) => {
@@ -110,6 +111,13 @@ export default function WhoAttendsSection({ section = {} }: WhoAttendsSectionPro
               </div>;
             })}
           </div>
+          {organisations.length > 0 && <div className="mt-10 border-t border-white/15 pt-6">
+            <h3 className="site-eyebrow mb-3 text-[#8FC7C1]">ORGANISATIONS REPRESENTED</h3>
+            <p className="mb-4 text-base text-[#f7f3eb]/75">A selection of organisations represented by guests across our events.</p>
+            <ul className="w-full font-body text-base leading-8 text-[#f7f3eb]">
+              {[...organisations].sort((a,b)=>a.localeCompare(b,"en-GB",{sensitivity:"base"})).map((name,index,names)=><li key={name} className="inline-block">{name}{index<names.length-1 && <span aria-hidden="true" className="mx-2 text-[#8FC7C1]/60">·</span>}</li>)}
+            </ul>
+          </div>}
       </div>
     </SectionWrapper>
   );

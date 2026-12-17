@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { responsiveEventImage, eventImageSizes } from "@/lib/imageDelivery";
 // Shared listing content for the public events page and Decap draft preview.
-import React from "react";
+import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import PageHero from "@/components/shared/PageHero";
@@ -9,9 +9,14 @@ import EventTags from "@/components/shared/EventTags";
 import OurEventsSection from "./OurEventsSection";
 import EventCategoriesSection from "./EventCategoriesSection";
 import eventsPageContent from "@/content/eventsPage.json";
+import attendanceContent from "@/content/eventAttendance.json";
+import PageSection from "@/components/shared/PageSection";
+import FAQSection from "./FAQSection";
 
 import { getEventCapacity, getEventContent, getUpcomingEvents, getPastEvents, formatEventDate, isPastEvent, type EventItem } from "@/lib/events";
 
+import { formatEventTime } from "@/lib/eventTimeZone";
+import { isOffAir } from "@/lib/offAirEditorial";
 import { getEventImage } from "@/lib/eventImages";
 
 interface EventCardProps {
@@ -42,12 +47,12 @@ const EventCard: React.FC<EventCardProps> = ({ event, index }) => {
         {imageSrc && <img {...responsiveEventImage(imageSrc, eventImageSizes.listing)} alt="" loading="lazy" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
       </figure>
       <div className={`min-w-0 space-y-4 lg:row-start-2 ${textColumn}`}>
-        <p className="font-body text-base leading-relaxed text-white/75">{event.time && <span className="block">{event.time}</span>}{event.venue}{event.venue && event.location && " · "}{event.location}</p>
-        {capacity !== undefined && <p className="font-body text-base leading-relaxed text-white/75">Capacity: {capacity}{event.capacity_label ? ` ${event.capacity_label.toLowerCase()}` : ""}</p>}
-        {event.partnerEvent && event.attendanceStatement && <p className="font-body text-base leading-[1.6] text-white/65">{event.attendanceStatement}</p>}
+        <p className="font-body text-base leading-relaxed text-white/75">{event.time && <span className="block">{formatEventTime(event)}</span>}{event.venue}{event.venue && event.location && " · "}{event.location}</p>
+        {capacity !== undefined && !(isPastEvent(event) && isOffAir(event)) && <p className="font-body text-base leading-relaxed text-white/75">Capacity: {capacity}{event.capacity_label ? ` ${event.capacity_label.toLowerCase()}` : ""}</p>}
+        {!isPastEvent(event) && event.attendanceStatement && <p className="font-body text-base leading-[1.6] text-white/65">{event.attendanceStatement}</p>}
         <EventTags event={event} />
-        <p className="max-w-[75ch] font-body text-base leading-[1.7] text-muted-foreground">{event.summary || event.description || "Programme details will be announced."}</p>
-        <Link to={`/events/${event.id}`} className="site-secondary-action">Learn more</Link>
+        <p className="max-w-[75ch] font-body text-base leading-[1.7] text-muted-foreground">{event.summary || event.card_summary || event.description || "Programme details will be announced."}</p>
+        <Link to={`/events/${event.id}`} className="site-secondary-action">{isPastEvent(event) ? isOffAir(event) ? "Read the OFF AIR recap" : "View past event" : event.partnerEvent ? "View travel and ticket details" : "View event details"}</Link>
       </div>
     </motion.article>
   );
@@ -67,6 +72,7 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
   // Editors must still see historical records in the draft preview.
   showPastEventsInitially?: boolean;
 }) {
+  const [showPastEvents, setShowPastEvents] = useState(showPastEventsInitially);
   const { hero, intro } = getEventContent(content);
   const layoutIntro = layoutContent.sections.find(section => section.type === "eventsIntro" && !section.hidden);
   const displayedIntro = intro.title ? intro : layoutIntro;
@@ -80,7 +86,6 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
           eyebrow={hero.eyebrow}
           title={hero.title}
           description={hero.description}
-          descriptionClassName="!text-[#9bd3c8] min-h-[4.875em]"
           image={hero.image}
           primaryCtaText={hero.cta?.label}
           primaryCtaHref={hero.cta?.url}
@@ -104,23 +109,32 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
         {/* UPCOMING EVENTS */}
         {upcomingEvents.length > 0 && <section aria-label="Upcoming event listings" className={`site-section relative ${displayedIntro?.title ? "!pt-8 md:!pt-10" : ""}`}>
           <div className="site-container relative z-10">
-            {!displayedIntro?.title && <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Upcoming Events</h2>}
+            {![displayedIntro?.title, displayedIntro && "accentWord" in displayedIntro ? displayedIntro.accentWord : undefined].filter(Boolean).join(" ").toLowerCase().includes("upcoming events") && <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Upcoming events</h2>}
             <ChronologicalGroups events={upcomingEvents} />
           </div>
         </section>}
 
         {/* PAST EVENTS */}
+        {pastEvents.length > 0 && <div className="site-container py-6">
+          <button type="button" aria-expanded={showPastEvents} aria-controls="past-events" onClick={() => setShowPastEvents(value => !value)} className="site-secondary-action min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{showPastEvents ? "Hide completed events" : "Browse completed events"}</button>
+        </div>}
 
         {pastEvents.length > 0 && (
-          <section id="past-events" hidden={!showPastEventsInitially} className="site-section border-b border-white/10">
+          <section id="past-events" hidden={!showPastEvents} className="site-section border-b border-white/10">
             <div className="site-container">
-              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Past Events</h2>
+              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Completed events</h2>
               <ChronologicalGroups events={pastEvents} />
             </div>
           </section>
         )}
 
         </div>
+
+        {/* Practical guidance lives with the event listings rather than on a separate page. */}
+        <PageSection id="attending" tabIndex={-1} aria-label="Attending our events" className="scroll-mt-28 lg:scroll-mt-48 border-b border-white/10">
+          <FAQSection title="Attending our events" presentation="editorial" compact expandable faqs={attendanceContent} />
+          <p className="mt-5 text-base leading-relaxed text-white/75">For other questions, use Contact us at the top of the page. Read our <Link to="/privacy-policy" className="text-primary underline underline-offset-4">Privacy Policy</Link> for information about guest details.</p>
+        </PageSection>
 
         {/* OPTIONAL PROGRAMME REFERENCES FOLLOW THE DATED LISTINGS */}
         {layoutContent.sections.filter(section => section.type === "eventFormats" && !section.hidden).map(section => <OurEventsSection key={section.id} section={section} content={content} />)}

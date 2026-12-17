@@ -1,4 +1,7 @@
 import React from "react";
+import communityContent from "@/content/community.json";
+const representedOrganisations = communityContent.sections.find(section => section.id === "community-organisations")?.organisations ?? [];
+import { communityTestimonialNames, partnerTestimonialNames } from "@/lib/communityTestimonials";
 import OurEventsSection from "./OurEventsSection";
 import AuthorityStrip from "./AuthorityStrip";
 import OrganisationsRepresentedSection from "../shared/OrganisationsRepresentedSection";
@@ -44,8 +47,12 @@ export default function HomepageRenderer({ sections, onRegister }: HomepageRende
       case "getInvolved": return <GetInvolvedSection key={key} section={section as unknown as React.ComponentProps<typeof GetInvolvedSection>["section"]} onRegister={onRegister} />;
       case "aboutIntro": return <AboutIntroSection key={key} section={section as React.ComponentProps<typeof AboutIntroSection>["section"]} />;
       case "upcomingEventsIntro": return <EventsSection key={key} section={section as React.ComponentProps<typeof EventsSection>["section"]} onRegisterClick={onRegister} />;
-      case "whoAttends": return <WhoAttendsSection key={key} section={section as React.ComponentProps<typeof WhoAttendsSection>["section"]} />;
-      case "testimonials": return <TestimonialsSection key={key} section={section as React.ComponentProps<typeof TestimonialsSection>["section"]} />;
+      case "whoAttends": return <WhoAttendsSection key={key} section={section as React.ComponentProps<typeof WhoAttendsSection>["section"]} organisations={representedOrganisations} />;
+      case "testimonials": {
+        const testimonials = section as React.ComponentProps<typeof TestimonialsSection>["section"];
+        const items = testimonials?.items?.filter(item => typeof item === "string" || !item.name || (!communityTestimonialNames.includes(item.name) && !partnerTestimonialNames.includes(item.name)));
+        return <TestimonialsSection key={key} section={{ ...testimonials, items }} />;
+      }
       case "joinCommunity": return <JoinCommunitySection key={key} section={section as React.ComponentProps<typeof JoinCommunitySection>["section"]} onRegisterClick={onRegister} />;
       case "newHere": return <NewHereSection key={key} section={section as React.ComponentProps<typeof NewHereSection>["section"]} onRegisterClick={onRegister} />;
       case "forBrands": return <ForBrandsSection key={key} section={section as React.ComponentProps<typeof ForBrandsSection>["section"]} />;
@@ -55,7 +62,7 @@ export default function HomepageRenderer({ sections, onRegister }: HomepageRende
   }
   return (
     <>
-      {["aboutIntro", "upcomingEventsIntro", "whoAttends", "authorityStrip", "organisationsRepresented", "ourEvents", "partners", "eventDiscovery", "getInvolved", "testimonials"].flatMap(type => visible.filter(section => section.type === type).map(render))}
+      {["aboutIntro", "eventDiscovery", "upcomingEventsIntro", "whoAttends", "authorityStrip", "organisationsRepresented", "ourEvents", "partners", "getInvolved", "testimonials"].flatMap(type => visible.filter(section => section.type === type).map(render))}
       {visible.filter(section => !["eventDiscovery", "getInvolved", "aboutIntro", "upcomingEventsIntro", "whoAttends", "testimonials", "partners", "organisationsRepresented", "ourEvents", "authorityStrip", "joinCommunity"].includes(section.type)).map(render)}
       {visible.filter(section => section.type === "joinCommunity").map(render)}
     </>

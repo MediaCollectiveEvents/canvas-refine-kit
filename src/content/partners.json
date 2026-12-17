@@ -4,8 +4,8 @@
     "theme": "dark",
     "eyebrow": "PARTNERSHIP OPPORTUNITIES",
     "primaryCta": {
-      "label": "Arrange a Call",
-      "url": "https://calendly.com/mediacollective/call-with-chris"
+      "label": "Explore opportunities",
+      "url": "#partner-opportunities"
     },
     "imageOffset": 10,
     "cta": {
@@ -14,93 +14,91 @@
     },
     "overlayStrength": 0,
     "mobileCrop": "cover",
-    "title": "Connect with the right audience",
+    "title": "Build your presence. Grow your relationships.",
     "image": "/uploads/website-hero-partners.png",
-    "description": "Build awareness, connect and form lasting relationships with a carefully curated audience."
+    "description": "Connect with senior media professionals through invitation-only events, supported by tools that help you get more from your partnership."
   },
   "sections": [
     {
-      "id": "partner-events",
-      "type": "ourEvents",
+      "id": "partner-opportunities",
+      "type": "partnerOpportunities",
       "hidden": false,
-      "eyebrow": "OUR EVENTS",
-      "heading": "",
-      "body": "A curated programme of events bringing together executives, entrepreneurs, innovators and industry specialists across media and technology.\n",
-      "items": [
-        {
-          "eventId": 4,
-          "title": "OFF AIR"
-        },
-        {
-          "eventId": 6,
-          "title": "IBC Networking Breakfast"
-        },
-        {
-          "eventId": 5,
-          "title": "MPTS Networking Reception"
-        },
-        {
-          "eventId": 7,
-          "title": "IBC Decompression Party"
-        },
-        {
-          "eventId": 8,
-          "title": "The Green Line"
-        }
-      ],
-      "showHistory": true
-    },
-    {
-      "id": "tiers",
-      "type": "partnersTiers",
-      "hidden": false,
-      "eyebrow": "PARTNERSHIP",
-      "body": "Partnerships are designed to create engagement before, during and after the event. Our programmes are designed to allow you to connect with our community.",
+      "eyebrow": "WAYS TO WORK WITH US",
+      "heading": "Three ways to collaborate",
+      "body": "Choose the approach that fits your organisation and what you want to achieve.",
       "blocks": [
         {
-          "title": "Before the event",
-          "description": "Branding and recognition across event communications\nInclusion in relevant event promotion\nOpportunities to help shape discussions and themes\nAssociation with the event and its audience\nRegistration reporting"
+          "title": "Event sponsorship",
+          "description": "Connect your brand with industry peers by supporting an existing event.",
+          "opportunity": "sponsor"
         },
         {
-          "title": "During the event",
-          "description": "On-site branding and presence\nOpportunities to contribute to the programme\nParticipation in panels, discussions or case studies\nDirect engagement with attendees"
+          "title": "Programme contributions",
+          "description": "Share your expertise through panels, presentations and industry discussions.",
+          "opportunity": "programme"
         },
         {
-          "title": "After the event",
-          "description": "Inclusion in event-related content where appropriate\nContinued visibility through selected event covertage\nEvent attendance report\nOngoing association with The Media Collective community\nOngoing association with relevant Media Collective activity where appropriate"
+          "title": "Event development",
+          "description": "Create an event with us around a specific audience, subject or objective.",
+          "opportunity": "develop"
         }
-      ],
-      "heading": "Visibility is only the start"
+      ]
     },
     {
       "id": "benefits",
       "type": "partnersBenefits",
       "hidden": false,
-      "eyebrow": "",
-      "heading": "Ways to take part.",
-      "body": "For discussion-led events, partners can contribute to the programme in a variety of ways.",
+      "eyebrow": "THE EVENT HUB",
+      "heading": "More than sponsorship. A coordinated partnership.",
+      "body": "All event information and marketing materials can be accessed by your team through our Event Hub — a bespoke platform built to help you maximise the value of your partnership, seamlessly coordinate preparations, align social media activity and announcements with our communications calendar, identify potential prospects and build business relationships.\n\nDesigned to support your team before, during and after each event, the Event Hub helps you optimise your investment, extend your brand visibility and create opportunities for future collaboration.",
       "blocks": [
         {
-          "title": "Share your vision",
-          "description": "Bring your perspective to the programme through a keynote, case study, fireside chat or thought leadership."
+          "title": "Event information",
+          "description": "Find the programme, venue information and event resources."
         },
         {
-          "title": "Join the conversation",
-          "description": "Take part in panel discussions and contribute your expertise and vision to topics that matter to the industry."
+          "title": "Registration progress",
+          "description": "Follow registration totals and see how the guest list is developing."
         },
         {
-          "title": "Present a case study",
-          "description": "Share practical insights, experiences and lessons learned from real-world projects."
+          "title": "Permitted registrant information",
+          "description": "View guest information available under your event access permissions."
         },
         {
-          "title": "Host a session",
-          "description": "Create a focused discussion around a subject relevant to the audience."
+          "title": "Marketing materials",
+          "description": "Access available event graphics and images for your communications."
         },
         {
-          "title": "Help shape the programme",
-          "description": "Contribute ideas, themes and speakers that help inform the editorial direction of an event."
+          "title": "Post-event reporting",
+          "description": "Review the attendance report when it is available."
+        },
+        {
+          "title": "Published event content",
+          "description": "Revisit recordings, transcripts and other published content where available."
         }
       ]
+    },
+    {
+      "id": "tiers",
+      "type": "partnersTiers",
+      "hidden": false,
+      "eyebrow": "",
+      "body": "We work with you at every stage, from planning your involvement to following up after the event.",
+      "blocks": [
+        {
+          "title": "Before the event",
+          "description": "Coordinate preparations and announcements with our team\nIdentify prospects using permitted registrant information\nBranding across relevant event communications\nInput on themes where the format allows"
+        },
+        {
+          "title": "During the event",
+          "description": "Build new connections and develop existing business relationships\nOn-site branding and presence\nParticipation in panels, talks or case studies where agreed"
+        },
+        {
+          "title": "After the event",
+          "description": "Follow up on conversations and opportunities\nPost-event attendance reporting\nSelected coverage and editorial opportunities where agreed"
+        }
+      ],
+      "heading": "Your partnership journey"
     },
     {
       "id": "partner-authority",
@@ -123,10 +121,46 @@
       ]
     },
     {
+      "id": "partner-events",
+      "type": "ourEvents",
+      "hidden": false,
+      "eyebrow": "OUR EVENTS",
+      "heading": "",
+      "body": "Find the right event for your business objectives, from focused industry discussions to informal networking.",
+      "items": [
+        {
+          "eventId": 4,
+          "title": "OFF AIR",
+          "summary": "An independent forum exploring the issues shaping broadcast, streaming and media technology."
+        },
+        {
+          "eventId": 6,
+          "title": "IBC Networking Breakfast",
+          "summary": "A relaxed breakfast for conversation and introductions before the IBC exhibition opens."
+        },
+        {
+          "eventId": 5,
+          "title": "MPTS Networking Reception",
+          "summary": "An informal reception after the first day of MPTS."
+        },
+        {
+          "eventId": 7,
+          "title": "IBC Decompression Party",
+          "summary": "An evening of live jazz, drinks and canapés to round off IBC."
+        },
+        {
+          "eventId": 8,
+          "title": "The Green Line",
+          "summary": "A shared rail journey from London to Amsterdam with fellow IBC attendees."
+        }
+      ],
+      "showHistory": true
+    },
+    {
       "id": "logos",
       "type": "partnersLogos",
       "hidden": false,
-      "body": "Working with organisations across media and technology."
+      "body": "Organisations that have supported and helped deliver our events."
     },
     {
       "id": "Partner quote",
@@ -134,21 +168,9 @@
       "hidden": false
     },
     {
-      "id": "cta",
-      "type": "joinUs",
-      "hidden": false,
-      "eyebrow": "PARTNER WITH US",
-      "heading": "Connect your brand with leaders across media and technology.",
-      "body": "Partnership opportunities are tailored to each event and partner.",
-      "cta": {
-        "label": "Arrange a Call",
-        "url": "https://calendly.com/mediacollective/call-with-chris"
-      }
-    },
-    {
       "id": "who-youll-meet",
       "type": "organisationsRepresented",
-      "hidden": false,
+      "hidden": true,
       "eyebrow": "WHO ATTENDS",
       "heading": "People from across the industry.",
       "body": "Representatives from these organisations have attended our events. They work across broadcasting, streaming, studios, sports and media technology.",
@@ -173,6 +195,18 @@
         "Sony",
         "Warner Bros. Discovery"
       ]
+    },
+    {
+      "id": "cta",
+      "type": "joinUs",
+      "hidden": false,
+      "eyebrow": "PARTNER WITH US",
+      "heading": "Let's build a partnership around your objectives.",
+      "body": "Tell us about your objectives, topic or event idea. We’ll follow up to discuss the right approach for your organisation.",
+      "cta": {
+        "label": "Arrange a Call",
+        "url": "https://calendly.com/mediacollective/call-with-chris"
+      }
     }
   ]
 }

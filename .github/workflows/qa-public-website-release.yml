@@ -1,0 +1,35 @@
+name: Public website release candidate — isolated build
+on:
+  push:
+    branches: ["release/public-website-20261217"]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_TARGET: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-deploy-payload.mjs
+      - name: Verify production route inventory and unchanged protected source
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("dist/seo-pages/manifest.json")); for(const p of ["/","/events","/community","/partners","/about","/insights","/insights/off-air-2026-beyond-broadcast"]) if(!m.routes.some(r=>r.path===p)) throw new Error("Missing "+p); console.log("Approved routes present")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-public-website-candidate
+          path: |
+            dist/
+            !dist/.vite/
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error

@@ -8,6 +8,10 @@ export interface SponsorProfileMetadata {
   partnershipTypes?: string[];
   relatedEventIds?: number[];
   contribution?: string;
+  linkedinUrl?: string;
+  mediaPartnerVisible?: boolean;
+  mediaPartnerOrder?: number;
+  representativeIds?: string[];
 }
 
 export interface SponsorLogo extends SponsorProfileMetadata {
@@ -23,9 +27,14 @@ export interface Contributor extends TaxonomyMetadata {
   organisation?: string;
   biography?: string;
   image?: string;
+  linkedinUrl?: string;
+  teamGroup?: 'founder' | 'core' | 'collaborator';
+  teamOrder?: number;
 }
 
 export interface ArticleMetadata extends TaxonomyMetadata {
+  series?: string;
+  featured?: boolean;
   writerId?: string;
   author?: string;
   organisation?: string;
@@ -33,7 +42,20 @@ export interface ArticleMetadata extends TaxonomyMetadata {
   relatedPartnerIds?: string[];
 }
 
+export interface InsightPicture {
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+  placement: 'cover' | 'inline' | 'end';
+}
+
 export interface Article extends ArticleMetadata {
+  readingMinutes?: number;
+  summary?: string;
+  logo?: string;
+  images?: InsightPicture[];
+  profile?: import('./speakers/profiles').SpeakerBio;
   title: string;
   slug: string;
   date: string;

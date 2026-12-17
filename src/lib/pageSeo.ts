@@ -1,4 +1,6 @@
 import homepage from "@/content/homepage.json";
+import blogPage from "@/content/blogPage.json";
+import blogPosts from "@/content/blogPosts.json";
 import community from "@/content/community.json";
 import partners from "@/content/partners.json";
 import faqPage from "@/content/faqPage.json";
@@ -20,8 +22,8 @@ function heroSeo(content: { hero: { title: string; description: string } }, cano
   };
 }
 export const eventsSeo = (content = getEventContent()): SeoProps => heroSeo(content, getEventContent(),
-  "Upcoming Media & Broadcast Events — The Media Collective",
-  "Browse upcoming discussions, breakfasts, receptions and social events, plus independent partner events. Find dates, locations and attendance details.");
+  "Events — The Media Collective",
+  "Browse upcoming Media Collective and partner events, or explore recaps and details from completed gatherings.");
 export const communitySeo = (content = community): SeoProps => heroSeo(content, community,
   "Media & Technology Community — The Media Collective",
   "See who attends Media Collective events, from broadcasters and studios to streaming and technology businesses, and how invitations work.");
@@ -50,9 +52,13 @@ export function getPageSeo(path: string): SeoProps {
     case "/events": return eventsSeo();
     case "/community": return communitySeo();
     case "/partners": return partnersSeo();
+    case "/about": return {title:"Team — The Media Collective",description:"Meet the Media Collective team, collaborators and media partners.",url:"/about"};
+    case "/insights": return {title:`${blogPage.hero.title} — The Media Collective`,description:blogPage.hero.description,url:"/insights"};
     case "/faq": return faqSeo();
     case "/privacy-policy": return privacySeo();
     default: {
+      const article = blogPosts.posts.find(post => path === `/insights/${post.slug}`);
+      if(article) return {title:`${article.title} — The Media Collective`,description:article.excerpt,url:path,type:"article"};
       const match = path.match(/^\/events\/([^/]+)$/);
       const event = match ? getEventById(match[1]) : undefined;
       return event ? eventSeo(event) : errorSeo(!!match);

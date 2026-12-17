@@ -5,6 +5,7 @@ interface AuthorityContent {
   eyebrow?: string;
   heading?: string;
   body?: string;
+  footnote?: string;
   metrics?: { value: string; label: string }[];
   sectors?: string[];
   locations?: string[];
@@ -12,7 +13,7 @@ interface AuthorityContent {
 
 export default function AuthorityStrip({ section }: { section: AuthorityContent }) {
   const itemCount = (section.metrics?.length ?? 0) + Number(!!section.sectors?.length) + Number(!!section.locations?.length);
-  if (!itemCount && !section.eyebrow?.trim() && !section.heading?.trim() && !section.body?.trim()) return null;
+  if (!itemCount && !section.eyebrow?.trim() && !section.heading?.trim() && !section.body?.trim() && !section.footnote?.trim()) return null;
   return <PageSection id={section.id} className={`border-b border-white/10 ${section.eyebrow ? "" : "!py-8 md:!py-10"}`}>
     {section.eyebrow && (section.heading
       ? <p className="site-eyebrow mb-4 text-[#8FC7C1]">{section.eyebrow}</p>
@@ -29,5 +30,6 @@ export default function AuthorityStrip({ section }: { section: AuthorityContent 
         <dd className="space-y-1 font-display text-xl leading-snug">{group.values?.map(value => <span key={value} className="block">{value}</span>)}</dd>
       </div>)}
     </dl>}
+    {section.footnote?.trim() && <p className="mt-5 max-w-[65ch] text-sm leading-relaxed text-white/70">{section.footnote.trim()}</p>}
   </PageSection>;
 }

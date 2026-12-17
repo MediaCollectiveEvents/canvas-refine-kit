@@ -1,7 +1,10 @@
 import { getArticles } from "@/lib/articles";
+import { useState } from "react";
+import { ContactForm } from "@/components/shared/LazyEnquiryForms";
+import PageSection from "@/components/shared/PageSection";
+import { Button } from "@/components/ui/button";
 import Seo from "@/components/shared/Seo";
 // src/pages/Blog.tsx
-import React from "react";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -11,28 +14,41 @@ import BlogPageRenderer from "@/components/sections/BlogPageRenderer";
 import blogPage from "@/content/blogPage.json";
 
 
-const Blog: React.FC = () => {
-  const { hero, sections } = blogPage;
+const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
+  const { hero, sections } = content;
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
   const posts = getArticles();
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo title={`${hero.title} — The Media Collective`} description={hero.description} />
+      <Seo title={`${hero.title} — The Media Collective`} description={hero.description} url="/insights" />
       <Header />
 
       {/* Match header clearance with other pages */}
-      <main className="site-header-clearance">
+      <main id="main-content" tabIndex={-1} className="site-header-clearance">
         <PageHero
-          presentation="business"
-          editorialCoherence
+          presentation="public"
+          mobileArtworkPath="/insights"
           eyebrow={hero?.eyebrow}
           title={hero?.title}
           description={hero?.description}
           // Unified hero image & controls from CMS
           image={hero?.image}
+          showCtas
+          primaryCtaText="Explore insights"
+          primaryCtaHref="#browse-insights"
+          secondaryCtaText="Share your expertise"
+          secondaryCtaHref="#contribute-to-insights"
         />
 
-        <BlogPageRenderer sections={sections} posts={posts} />
+        <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
+          <p className="site-eyebrow mb-4 text-[#8FC7C1]">SHARE YOUR PERSPECTIVE</p>
+          <h2 className="site-heading">Contribute to the conversation</h2>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Share your expertise, challenge thinking and exchange ideas with industry peers.</p>
+          <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Propose a topic to discuss with our editorial team. Articles are reviewed before publication.</p>
+          <Button variant="brand" size="lg" className="mt-6 rounded-full" onClick={() => setEnquiryOpen(true)}>Propose an article</Button>
+        </PageSection>} />
+        <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" enquirySubject="Insights article proposal" />
       </main>
 
       <Footer />

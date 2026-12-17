@@ -1,11 +1,14 @@
 // src/App.tsx
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import settings from "@/content/settings.json";
-import { focusMainContent } from "@/lib/navigationFocus";
+import { focusMainContent, focusPublicFragment } from "@/lib/navigationFocus";
 
 // Pages
 import Home from "@/pages/Home";
+const Team = lazy(() => import("@/pages/Team"));
+const Blog = lazy(() => import("@/pages/Blog"));
+const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Events = lazy(() => import("@/pages/Events"));
 const EventDetails = lazy(() => import("@/pages/EventDetails"));
 const Partners = lazy(() => import("@/pages/Partners"));
@@ -43,14 +46,19 @@ function RouteFocus() {
   const previousPath = useRef(pathname);
 
   useLayoutEffect(() => {
-    if (previousPath.current === pathname) return;
+    const changedPage = previousPath.current !== pathname;
     previousPath.current = pathname;
-
-    // In-page links own their scroll and focus behaviour.
-    if (!hash) focusMainContent(navigationType !== "POP");
+    if (hash && /^\/(?:events|community|partners|insights|about|privacy-policy)?\/?$/.test(pathname)) focusPublicFragment(hash);
+    else if (changedPage && !hash) focusMainContent(navigationType !== "POP");
   }, [pathname, hash, navigationType]);
 
   return null;
+}
+
+function LegacyBlogRedirect() {
+  const {slug}=useParams();
+  const {search,hash}=useLocation();
+  return <Navigate to={{pathname:slug?`/insights/${encodeURIComponent(slug)}`:"/insights",search,hash}} replace />;
 }
 
 const App = () => {
@@ -92,17 +100,19 @@ const App = () => {
             <>
               {/* Core pages */}
               <Route path="/" element={<Home />} />
-              <Route path="/about" element={<Navigate to="/" replace />} />
+              <Route path="/about" element={<Team />} />
 
               {/* Events */}
               <Route path="/events" element={<Events />} />
               {/* Calendar is temporarily deferred; its page, data and downloads remain intact. */}
-              <Route path="/events/calendar" element={<Navigate to="/" replace />} />
+              <Route path="/events/calendar" element={<Navigate to="/events" replace />} />
               <Route path="/events/:id" element={<EventDetails />} />
 
-              {/* Phase 2: Insights listing + individual posts temporarily unavailable. */}
-              <Route path="/blog" element={<Navigate to="/" replace />} />
-              <Route path="/blog/:slug" element={<Navigate to="/" replace />} />
+              {/* Approved public static Insights. */}
+              <Route path="/insights" element={<Blog />} />
+              <Route path="/insights/:slug" element={<BlogPost />} />
+              <Route path="/blog" element={<LegacyBlogRedirect />} />
+              <Route path="/blog/:slug" element={<LegacyBlogRedirect />} />
 
               {/* Partners & Sponsors */}
               <Route path="/partners" element={<Partners />} />
