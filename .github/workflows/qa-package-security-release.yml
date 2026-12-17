@@ -1,0 +1,43 @@
+name: Package exact tested security candidate
+on:
+  push:
+    branches: ["qa/package-security-release-20261217"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: exceljs-security-review
+          run-id: 50045468952
+          github-token: ${{ github.token }}
+          path: validated-artifact
+      - name: Construct exact clean staging candidate (QA ref only)
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/qa/package-security-release-20261217"
+          BASE=f6d84e0197f71b8d3d75ffe39a69bc4fc9fb475a
+          test "$(git rev-parse refs/remotes/origin/staging)" = "$BASE"
+          cp "$(find validated-artifact -name candidate-package.json -print -quit)" package.json
+          cp "$(find validated-artifact -name candidate-lock.json -print -quit)" package-lock.json
+          echo "90e46a9da454e0d683150090793a96a7a7689cd27f48114ceb71983df0e000b8  package.json" | sha256sum -c -
+          echo "aae1a19975b38eb3d84077c259116445fd123a349eaddcafefea82a2a9f3ff8a  package-lock.json" | sha256sum -c -
+          export GIT_INDEX_FILE="$RUNNER_TEMP/security-candidate-index"
+          git read-tree "$BASE"
+          git add -- package.json package-lock.json src/lib/plannerExport.ts docs/exceljs-security-assessment-20261217.md
+          tree=$(git write-tree)
+          git config user.name "Media Collective QA"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          candidate=$(printf '%s\n' "Apply verified security dependencies and document residual advisory risks" | git commit-tree "$tree" -p "$BASE")
+          git diff --stat "$BASE" "$candidate"
+          test "$(git diff --name-only "$BASE" "$candidate" | sort)" = "$(printf '%s\n' docs/exceljs-security-assessment-20261217.md package-lock.json package.json src/lib/plannerExport.ts | sort)"
+          git push origin "$candidate:refs/heads/qa/security-staging-candidate-20261217"
+          echo "CANDIDATE_COMMIT=$candidate"
+          echo "CANDIDATE_TREE=$tree"
