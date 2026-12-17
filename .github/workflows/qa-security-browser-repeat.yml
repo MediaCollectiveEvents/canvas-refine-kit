@@ -1,0 +1,58 @@
+name: Exact candidate browser acceptance (isolated)
+on:
+  push:
+    branches: ["qa/security-combined-20261217"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2]
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve exact previously tested package files
+        uses: actions/download-artifact@v4
+        with:
+          name: security-combined
+          run-id: 50030509612
+          github-token: ${{ github.token }}
+          path: frozen-candidate
+      - name: Verify package hashes and install
+        run: |
+          cp "$(find frozen-candidate -name candidate-package.json -print -quit)" package.json
+          cp "$(find frozen-candidate -name candidate-package-lock.json -print -quit)" package-lock.json
+          echo "01430563ddda6f5d0083a1134cc3c8c552dced683eb0ed629506f8c2bcbd4b05  package.json" | sha256sum -c -
+          echo "14b465f9826b8f82f20d2d1d70d3f16e7cc1da6449dc8f7df68ba96de8ba5867  package-lock.json" | sha256sum -c -
+          npm ci
+      - name: Install browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser acceptance
+        run: |
+          npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/mc-vite.log" 2>&1 &
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/qa-public-acceptance.mjs
+      - name: Save diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-acceptance-${{ matrix.repeat }}
+          path: |
+            qa-public-results/
+            ${{ runner.temp }}/mc-vite.log
+          if-no-files-found: warn
+          retention-days: 14

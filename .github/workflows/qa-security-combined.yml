@@ -1,7 +1,7 @@
 name: Combined security candidate (isolated)
 on:
   push:
-    branches: ["qa/security-combined-20261217"]
+    branches: ["qa/security-combined-initial-20261217"]
 permissions:
   contents: read
 jobs:

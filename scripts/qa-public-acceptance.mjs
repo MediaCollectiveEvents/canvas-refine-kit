@@ -76,6 +76,13 @@ try {
     }
     if(width===390||width===1440) {
       await check('navigation and contact dialog '+width,async()=>{
+        const diagnostics=[];
+        const error=message=>diagnostics.push(String(message).slice(0,1200));
+        const onConsole=message=>{if(message.type()==='error'||message.type()==='warning')error(message.text());};
+        const onRequestFailed=request=>{if(request.url().startsWith(origin+'/'))error(request.method()+' '+request.url()+' '+request.failure()?.errorText);};
+        const onResponse=response=>{if(response.url().startsWith(origin+'/')&&response.status()>=400)error(response.status()+' '+response.url());};
+        page.on('pageerror',error);page.on('console',onConsole);page.on('requestfailed',onRequestFailed);page.on('response',onResponse);
+        try {
         await ready(page,'/');
         if(width<1024){
           const menu=page.getByRole('button',{name:'Open menu'});
@@ -100,6 +107,13 @@ try {
         await page.screenshot({path:out+'/contact-'+width+'.png',animations:'disabled'});
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
+        } catch(e) {
+          const state=await page.evaluate(()=>({url:location.pathname,dialogs:[...document.querySelectorAll('dialog,[role=dialog]')].map(d=>({text:d.textContent?.slice(0,1200),open:d.hasAttribute('open'),hidden:d.hidden,role:d.getAttribute('role')})),active:document.activeElement?.tagName,bodyInert:[...document.body.children].map(n=>({tag:n.tagName,inert:n.inert}))})).catch(()=>null);
+          await writeFile(out+'/contact-failure-'+width+'.json',JSON.stringify({error:String(e),state,diagnostics},null,2));
+          await page.screenshot({path:out+'/contact-failure-'+width+'.png',animations:'disabled'}).catch(()=>{});
+          console.log('Contact failure diagnostics',JSON.stringify({width,state,diagnostics}));
+          throw e;
+        } finally {page.off('pageerror',error);page.off('console',onConsole);page.off('requestfailed',onRequestFailed);page.off('response',onResponse);}
       });
       await check('partner anchors and community testimonials '+width,async()=>{
         await ready(page,'/partners');
