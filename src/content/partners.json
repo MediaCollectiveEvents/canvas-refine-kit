@@ -124,8 +124,8 @@
       "id": "partner-events",
       "type": "ourEvents",
       "hidden": false,
-      "eyebrow": "OUR EVENTS",
-      "heading": "",
+      "eyebrow": "",
+      "heading": "Our events",
       "body": "Find the right event for your business objectives, from focused industry discussions to informal networking.",
       "items": [
         {
