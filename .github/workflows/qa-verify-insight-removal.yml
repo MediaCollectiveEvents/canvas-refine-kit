@@ -1,0 +1,23 @@
+name: Verify live Insights article removal
+on:
+  push:
+    branches: ["qa/verify-insight-removal-20261218"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mc-qa" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/mc-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify staging and production with fresh browser contexts
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/mc-qa/node_modules/playwright" node scripts/verify-insight-removal.mjs
