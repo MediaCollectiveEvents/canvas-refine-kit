@@ -1,0 +1,5 @@
+# Historical guest matching — 18 December 2026
+
+Owner-only increment under the existing Audience Explorer / Recruitment view. Reuses the existing owner-protected audience response. No new data source, new identity mapping, database writes, invitation workflow or partner permissions. Selection criteria combine within the same historical observation. Counts deduplicate verified native identities across events; unresolved identity observations remain separate. Reviewed registration cohorts are reported only for explicitly eligible outcomes. Year-only observations are included only from completed calendar years; missing/future dates are excluded. Historical employment does not imply current employment.
+
+Acceptance: focused synthetic regression for deduplication, unresolved identities, dates, filters and cohort boundaries, and production-shaped staging build. Authenticated staging acceptance remains required. Partner historical matching is not enabled: minimum cohort size, query differencing protections and server-side disclosure rules must be verified separately under the agreed specification. Control Centre task status is not changed by this increment.
