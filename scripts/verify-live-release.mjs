@@ -17,7 +17,7 @@ if (new URL(base).hostname === 'staging.mediacollective.events') {
     if (!['/', '/events'].includes(route.path)) entries.push([route.path, route.file]);
   }
   entries.push(['/eventhub/planner', 'eventhub/index.html'], ['/insights/off-air-2026-beyond-broadcast?view=summary', 'index.html']);
-  entries.push(['/off-air-survey/', 'off-air-survey/index.html'], ['/about', 'index.html'], ['/insights/', 'index.html'], ['/insights/off-air-2026-beyond-broadcast', 'index.html'], ['/insights/design-comparison', 'index.html']);
+  entries.push(['/off-air-survey/', 'index.html'], ['/off-air-survey/content/', 'index.html'], ['/about', 'index.html'], ['/insights/', 'index.html'], ['/insights/off-air-2026-beyond-broadcast', 'index.html'], ['/insights/design-comparison', 'index.html']);
 }
 await Promise.all(entries.map(async ([route, file]) => {
   const url = new URL(route, base);
