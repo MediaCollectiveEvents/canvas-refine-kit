@@ -13,7 +13,9 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  if(path.endsWith('/speaker_public'))return json([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);return route.abort();});
  await page.goto(origin+'/off-air-survey/content/?preview=1');
  await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();
- await page.getByRole('heading',{name:'The panel discussions',exact:true}).waitFor();
+ await page.getByRole('region',{name:'Panel discussions',exact:true}).waitFor();
+ assert.equal(await page.getByRole('contentinfo').count(),0);
+ assert.equal(await page.getByText('Want to attend our next event?',{exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),3);
  for(const b of await page.getByRole('button',{name:'Listen to panel'}).all())assert.ok(await b.isDisabled());
  assert.equal(calls.filter(x=>/offair-replay$|offair_replay_submit|\/verify$/.test(x.path)).length,0);
@@ -33,7 +35,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  calls.length=0;
  await page.getByRole('heading',{name:'Help shape our next events',exact:true}).waitFor();
  const reject=page.getByRole('button',{name:'Reject analytics',exact:true});if(await reject.isVisible())await reject.click();
- assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);
+ assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);
  await page.getByRole('button',{name:'Start questionnaire'}).click();
  for(const g of ['overall','welcome','safe'])await page.locator('input[name="'+g+'"]').first().check();
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="values"]').count(),8);await page.locator('input[name="values"]').first().check();
@@ -44,7 +46,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  assert.equal(calls.filter(x=>/offair_replay_submit|\/offair-replay$|\/verify$|speaker_public/.test(x.path)).length,0);
  await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();await page.getByLabel('Email verification code').fill('000000');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('alert').filter({hasText:'We could not verify or save'}).waitFor();assert.equal(calls.filter(x=>x.path.endsWith('offair_replay_submit')).length,0);
  await page.getByLabel('Email verification code').fill('123456');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('button',{name:'Retry saving feedback'}).click();await page.getByRole('heading',{name:'Thank you.',exact:true}).waitFor();
- assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);assert.equal(new URL(page.url()).pathname,'/off-air-survey/');
+ assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);assert.equal(new URL(page.url()).pathname,'/off-air-survey/');
  await page.getByRole('button',{name:'Access event content'}).click();await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/off-air-survey/content/');
  await page.getByRole('button',{name:'Listen to panel'}).waitFor();await page.getByRole('link',{name:'Read Stuart Thomson biography (opens in a new tab)'}).waitFor();assert.equal(await page.getByRole('heading',{name:'Thank you.',exact:true}).count(),0);
  await page.getByRole('button',{name:'Sign out of attendee access'}).click();await page.getByLabel('Email address').fill('synthetic@example.invalid');await page.getByRole('button',{name:'Send verification code'}).click();await page.getByLabel('Email verification code').fill('123456');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('button',{name:'Listen to panel'}).waitFor();assert.equal(calls.filter(x=>x.path.endsWith('offair_replay_submit')).length,2);

@@ -38,7 +38,7 @@ export function OffAirPanelProgramme({renderRecording}:{renderRecording?:(title:
  useEffect(()=>{let active=true;speakerRpc<PublicSpeaker[]>('speaker_public',{p_event:'4'}).then(rows=>{if(active){setPublished(Array.isArray(rows)?rows.filter(row=>row?.events?.includes('4')&&typeof row.profile?.name==='string'):[]);setProfileState('ready');}}).catch(()=>{if(active)setProfileState('failed');});return()=>{active=false;};},[]);
  if(!event||!participants)return null;
  const find=(person:Contributor)=>{const matches=published.filter(row=>nameKey(row.profile.name)===nameKey(person.displayName));return matches.length===1?matches[0]:undefined;};
- return <section aria-label="Panel discussions" className="space-y-5 border-t border-white/15 pt-6"><h2 className="site-heading">The panel discussions</h2><p className="text-sm text-white/70">Session descriptions and speakers from the published event programme.</p>
+ return <section aria-label="Panel discussions" className="space-y-5 border-t border-white/15 pt-6">
  {profileState==='loading'&&<p role="status" className="text-sm text-white/60">Loading published speaker profiles…</p>}
  {profileState==='failed'&&<p role="status" className="text-sm text-white/60">Speaker profiles could not be loaded. The programme remains available.</p>}
  <div className="grid gap-5">{participants.panels.map((panel,index)=>{
