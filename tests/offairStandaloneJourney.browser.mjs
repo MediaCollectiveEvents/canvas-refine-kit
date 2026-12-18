@@ -38,6 +38,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  assert.equal(await page.getByLabel('Email verification code').count(),0);
  await page.goto(origin+'/off-air-survey/content/#offair_token='+'a'.repeat(64));
  await page.getByRole('heading',{name:'Complete the questionnaire to unlock the recordings'}).waitFor();
+ assert.equal(new URL(page.url()).hash,'');
  assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),0);
  await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();
  calls.length=0;

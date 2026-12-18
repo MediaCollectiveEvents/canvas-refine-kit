@@ -30,13 +30,13 @@ export default function OffAirStandalone(){
  useEffect(()=>{let active=true;client.available().then(v=>{if(active)setOpen(v);}).catch(()=>{}).finally(()=>{if(active)setReady(true);});return()=>{active=false;};},[client]);
  useEffect(()=>{const node=mount.current;if(!node||isContent||!open)return;const shadow=node.shadowRoot??node.attachShadow({mode:'open'});shadow.replaceChildren();const style=document.createElement('style');style.textContent=approvedCss;const app=document.createElement('div');shadow.append(style,app);form.current=mountApprovedQuestionnaire(app,{logo,offAirLogo,onComplete:(a:Draft,e:string)=>callbacks.current.complete(a,e),onReturning:()=>callbacks.current.returning(),onContent:()=>callbacks.current.content()});if(confirmed||unlocked)form.current?.complete();return()=>{form.current=null;shadow.replaceChildren();};},[isContent,open]);
  useEffect(()=>{
-  if(!isContent||!ready||!open||claimStarted.current)return;
+  if(!isContent||!ready||!open||busyRef.current)return;
   const link=takeOffAirLink();if(!link)return;
-  claimStarted.current=true;
+  claimStarted.current=true;setStatus(null);setSent(false);setClaim(null);client.clear();
   void run(async()=>{await client.redeem(link.token);setClaim({request:link.request});const result=await client.finalize(link.request);setStatus(result);setClaim(null);});
- },[isContent,ready,open]);
+ },[isContent,ready,open,location.hash]);
  async function run(action:()=>Promise<void>){if(busyRef.current)return;busyRef.current=true;setBusy(true);setError('');try{await action();}catch{setError('We could not complete your request. Please try again or request a new access link.');}finally{busyRef.current=false;setBusy(false);}}
- function edit(){client.clear();setPending(null);setStatus(null);setSent(false);setError('');setConfirmed(false);setClaim(null);}
+ function edit(){claimStarted.current=false;client.clear();setPending(null);setStatus(null);setSent(false);setError('');setConfirmed(false);setClaim(null);}
  function signOut(){edit();setEmail('');form.current?.reset();navigate(contentPath);}
  const verification=<div className="mx-auto max-w-xl space-y-4 px-6 py-8"><h1 className="font-display text-3xl">{pending?'Send your access link':sent?'Check your email':'Access OFF AIR recordings'}</h1>
  <p className="text-white/75">{sent?'If your email matches our attendee records, you will receive a personal link. Open it to access the recordings.':pending?'We will email a personal link to confirm your feedback and access the recordings.':'Use the email address you registered with to request a personal access link.'}</p>
