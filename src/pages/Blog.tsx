@@ -1,3 +1,4 @@
+import AttendeeReplay from "@/components/insights/AttendeeReplay";
 import { usePublishedInsights } from "@/lib/publishedInsights";
 import { getArticles } from "@/lib/articles";
 import { useState } from "react";
@@ -42,13 +43,13 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
           secondaryCtaHref="#contribute-to-insights"
         />
 
-        <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
+        <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<><AttendeeReplay/><PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
           <p className="site-eyebrow mb-4 text-[#8FC7C1]">SHARE YOUR PERSPECTIVE</p>
           <h2 className="site-heading">Contribute to the conversation</h2>
           <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Share your expertise, challenge thinking and exchange ideas with industry peers.</p>
           <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-white/80">Propose a topic to discuss with our editorial team. Articles are reviewed before publication.</p>
           <Button variant="brand" size="lg" className="mt-6 rounded-full" onClick={() => setEnquiryOpen(true)}>Propose an article</Button>
-        </PageSection>} />
+        </PageSection></>} />
         <ContactForm open={enquiryOpen} onOpenChange={setEnquiryOpen} context="Insights contributor enquiry" enquirySubject="Insights article proposal" />
       </main>
 

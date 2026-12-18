@@ -1,0 +1,70 @@
+{
+  "agree": [
+    "Strongly agree",
+    "Agree",
+    "Neutral",
+    "Disagree",
+    "Strongly disagree"
+  ],
+  "values": [
+    "Networking and making new connections",
+    "Reconnecting with industry colleagues",
+    "Panel discussions and expert perspectives",
+    "Industry insights and market trends",
+    "Practical learning and knowledge sharing",
+    "Meeting potential customers and business partners",
+    "Connecting with industry decision-makers",
+    "Diversity of people and perspectives",
+    "A safe space for open conversations",
+    "A welcoming and inclusive community",
+    "Relaxed social experiences",
+    "Complimentary attendance"
+  ],
+  "topics": [
+    "Advertising, monetisation and measurement",
+    "Streaming profitability and operational efficiency",
+    "Live sport and premium content delivery",
+    "Audience engagement and attracting younger viewers",
+    "AI, automation and workflow transformation",
+    "AI security threats, cybersecurity and content protection",
+    "Personalised television",
+    "Product innovation and viewer experience",
+    "The future role of broadcasters in a streaming-first market",
+    "Other"
+  ],
+  "formats": [
+    "Panel discussions and networking",
+    "Film screenings",
+    "Coffee mornings",
+    "Niche discussion groups and roundtables",
+    "Interactive workshops",
+    "Online learning and webinars",
+    "Product demonstrations and technology showcases",
+    "Trade show networking and social events",
+    "Informal networking evenings",
+    "Industry parties",
+    "Quiz nights",
+    "City boat trips",
+    "Industry dinners",
+    "Studio and technology facility visits",
+    "Other"
+  ],
+  "channels": [
+    "Email",
+    "LinkedIn posts",
+    "LinkedIn newsletter",
+    "WhatsApp",
+    "Eventbrite",
+    "The Media Collective website"
+  ],
+  "roles": [
+    "Speaking on a panel",
+    "Hosting or moderating discussions",
+    "Sharing industry knowledge or case studies",
+    "Demonstrating products or technologies",
+    "Helping organise or host events",
+    "Supporting diversity and inclusion",
+    "Exploring sponsorship and partnership opportunities",
+    "Simply attending future events"
+  ]
+}
