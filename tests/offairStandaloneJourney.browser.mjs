@@ -12,7 +12,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  if(path.endsWith('offair_replay_submit')){assert.equal(body.p_answers.fullName,'Synthetic Guest');assert.deepEqual(body.p_answers.values,[0]);assert.equal(body.p_answers.overall,0);assert.equal(body.p_answers.ack,true);assert.equal(body.p_answers.marketing,false);if(failSave){failSave=false;return json({},500);}completed=true;return json({eligible:true,completed:true,panels:['the-debrief']});}
  if(path.endsWith('/speaker_public'))return json([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);return route.abort();});
  await page.goto(origin+'/off-air-survey/');
- await page.getByRole('heading',{name:'Help shape what comes next.',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'Help shape our next events',exact:true}).waitFor();
  const reject=page.getByRole('button',{name:'Reject analytics',exact:true});if(await reject.isVisible())await reject.click();
  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);
  await page.getByRole('button',{name:'Start questionnaire'}).click();

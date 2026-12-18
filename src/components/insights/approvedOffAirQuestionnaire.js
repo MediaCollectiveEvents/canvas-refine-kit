@@ -23,7 +23,7 @@ const benefits=[
  ['A guaranteed place','Register before the pre-release deadline.'],
  ['Bring a friend','Share the experience with a friend or industry colleague.'],
 ];
-const headings=['Help shape what comes next.','Your OFF AIR experience','What matters to you','Areas of interest','Future Media Collective events','Staying connected','Your next OFF AIR starts here.','Thank you.'];
+const headings=['Help shape our next events','Your OFF AIR experience','What matters to you','Areas of interest','Future Media Collective events','Staying connected','Your next OFF AIR starts here.','Thank you.'];
 const subtitles=['','Tell us how we did.','Help us understand what you value most.','Help shape our future industry discussions.','What would you like us to organise?','Choose how you would like to hear from us.','Complete your details to receive your early-access invitation.',''];
 
 const answers={};
