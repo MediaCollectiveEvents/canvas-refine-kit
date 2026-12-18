@@ -36,7 +36,9 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  await page.getByRole('heading',{name:'Help shape our next events',exact:true}).waitFor();
  const reject=page.getByRole('button',{name:'Reject analytics',exact:true});if(await reject.isVisible())await reject.click();
  assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);
- await page.getByRole('button',{name:'Start questionnaire'}).click();
+ const start=page.getByRole('button',{name:'Start questionnaire'});for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:360,height:640}]){await page.setViewportSize(viewport);await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>document.fonts.ready);const box=await start.boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=viewport.height,'Start CTA outside initial viewport: '+JSON.stringify({viewport,box}));}
+ await page.setViewportSize({width:1440,height:900});
+ await start.click();
  for(const g of ['overall','welcome','safe'])await page.locator('input[name="'+g+'"]').first().check();
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="values"]').count(),8);await page.locator('input[name="values"]').first().check();
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="topics"]').count(),8);

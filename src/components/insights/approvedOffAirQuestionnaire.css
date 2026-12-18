@@ -45,3 +45,20 @@
  .question legend{font-size:16px}
  .benefits{gap:10px}
 }
+
+/* Keep the opening action above the benefits and within easy reach on small screens. */
+.welcome-page .intro.welcome h1{max-width:100%}
+.welcome-page .sheet{padding-block:32px}
+.welcome-page .hero{padding-top:8px}
+.welcome-page .intro{margin-bottom:18px}
+.welcome-page .welcome-actions{margin-top:18px}
+@media(min-width:651px) and (min-height:651px){
+ .welcome-page .intro.welcome h1{font-size:clamp(36px,4.6vw,58px)}
+}
+@media(max-width:650px),(max-height:650px){
+ .welcome-page{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+ .welcome-page .sheet{padding-block:22px}
+ .welcome-page .welcome-actions{position:fixed;z-index:30;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#0a151e}
+ .welcome-page .welcome-actions .primary{margin:0}
+ .welcome-page .welcome-actions .quiet{font-size:13px}
+}

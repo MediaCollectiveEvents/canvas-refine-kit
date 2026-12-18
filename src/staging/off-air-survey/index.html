@@ -53,6 +53,24 @@
  .question legend{font-size:16px}
  .benefits{gap:10px}
 }
+
+/* Keep the opening action above the benefits and within easy reach on small screens. */
+.welcome-page .intro.welcome h1{max-width:100%}
+.welcome-page .sheet{padding-block:32px}
+.welcome-page .hero{padding-top:8px}
+.welcome-page .intro{margin-bottom:18px}
+.welcome-page .welcome-actions{margin-top:18px}
+@media(min-width:651px) and (min-height:651px){
+ .welcome-page .intro.welcome h1{font-size:clamp(36px,4.6vw,58px)}
+}
+@media(max-width:650px),(max-height:650px){
+ .welcome-page{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+ .welcome-page .sheet{padding-block:22px}
+ .welcome-page .welcome-actions{position:fixed;z-index:30;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#0a151e}
+ .welcome-page .welcome-actions .primary{margin:0}
+ .welcome-page .welcome-actions .quiet{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -99,7 +117,7 @@ function benefitCards(list=benefits){
 }
 function content(i){
  switch(i){
- case 0:return `<div class="copy"><p>Thank you for attending OFF AIR and being part of The Media Collective community.</p><p>We want to create welcoming, inclusive events that bring together diverse people and perspectives, encouraging open conversations, new ideas and connections.</p><p>Please take two minutes to complete this questionnaire and tell us what you would like to see at our future events.</p></div><h2 class="subhead">Two minutes. Three benefits.</h2>${benefitCards()}`;
+ case 0:return `<div class="copy"><p>Thank you for attending OFF AIR and being part of The Media Collective community.</p><p>We want to create welcoming, inclusive events that bring together diverse people and perspectives, encouraging open conversations, new ideas and connections.</p><p>Please take two minutes to complete this questionnaire and tell us what you would like to see at our future events.</p></div><div class="actions welcome-actions"><button type="submit" class="primary">Start questionnaire ${icon('right')}</button><span class="quiet">Approximately two minutes</span></div><h2 class="subhead">Two minutes. Three benefits.</h2>${benefitCards()}`;
  case 1:return `${question('overall','How would you rate your overall experience?',['Excellent','Very good','Good','Fair','Poor',unable],{required:true})}<div class="questions" data-attendee-only>${question('welcome','I felt welcome and included among a diverse range of people and perspectives.',agree,{required:true})}${question('safe','OFF AIR encouraged open and honest conversations.',agree,{required:true})}<div class="feedback-pair"><label class="question"><strong>Is there anything we could improve?</strong><span class="instruction" style="display:block">Optional</span><textarea class="response" name="feedback" placeholder="Your feedback…" rows="1" maxlength="1200"></textarea></label><label class="question"><strong>If you were telling a friend what it was like to attend OFF AIR, what would you say in one sentence?</strong><span class="instruction" style="display:block">Optional</span><textarea class="response" name="friendSummary" placeholder="Your one-sentence answer…" rows="1" maxlength="500"></textarea></label></div></div>`;
  case 2:return question('values','Which three things do you value most about Media Collective events?',values,{multiple:true,max:3});
  case 3:return question('topics','Which discussion topics would you most like us to explore?',topics,{multiple:true,max:3});
@@ -124,8 +142,8 @@ function screen(i){
  const section=i>0&&i<7;
  const progress=Math.round((i-1)/6*100);
  const step=section?`<div class="progress"><div class="progress-info"><span>Section ${i} of 6</span><span>${i===6?'Final step':progress+'% complete'}</span></div><div class="rail" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${i-1}" style="--progress:${progress}%"><span></span></div></div>`:'';
- const actions=i===0?`<div class="actions"><button type="submit" class="primary">Start questionnaire ${icon('right')}</button><span class="quiet">Approximately two minutes</span></div>`:i===7?'':`<div class="actions"><button type="button" data-back class="secondary">${icon('left')} Back</button><button type="submit" class="primary">${i===6?'Submit feedback &amp; unlock early access':'Continue'} ${icon('right')}</button></div>`;
- return `<div class="page"><header class="mast"><div class="shell"><div class="brands"><a class="site-logo" href="/" aria-label="The Media Collective home"><picture><source srcset="/uploads/optimised/header-logo-320.webp" type="image/webp"><img src="./media-collective.svg" alt="The Media Collective"></picture></a><svg class="off-air-logo" role="img" aria-label="OFF AIR" viewBox="24 60 439 200" width="439" height="200"><image href="./off-air-logo-transparent.png" width="487" height="325"/></svg></div><div class="strap">Inspire. Connect. Thrive.</div></div></header>
+ const actions=i===0?``:i===7?'':`<div class="actions"><button type="button" data-back class="secondary">${icon('left')} Back</button><button type="submit" class="primary">${i===6?'Submit feedback &amp; unlock early access':'Continue'} ${icon('right')}</button></div>`;
+ return `<div class="page ${i===0?'welcome-page':''}"><header class="mast"><div class="shell"><div class="brands"><a class="site-logo" href="/" aria-label="The Media Collective home"><picture><source srcset="/uploads/optimised/header-logo-320.webp" type="image/webp"><img src="./media-collective.svg" alt="The Media Collective"></picture></a><svg class="off-air-logo" role="img" aria-label="OFF AIR" viewBox="24 60 439 200" width="439" height="200"><image href="./off-air-logo-transparent.png" width="487" height="325"/></svg></div><div class="strap">Inspire. Connect. Thrive.</div></div></header>
  <div class="canvas"><main class="shell sheet"><div class="${i===0||i===7?'hero':''}">${step}<div class="intro ${i===0?'welcome':''}"><h1 tabindex="-1">${headings[i]}</h1>${subtitles[i]?'<p>'+subtitles[i]+'</p>':''}</div><form autocomplete="off"><div class="${i>0&&i<7?'questions':''}">${content(i)}</div>${actions}</form></div></main>
  <footer class="foot"><div class="shell"><strong>Inspire. Connect. Thrive.</strong><span>Staging preview · Use sample details. No responses are sent or saved.</span></div></footer></div></div>`;
 }
