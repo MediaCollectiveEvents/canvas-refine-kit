@@ -9,6 +9,13 @@ export class AttendeeReplayClient {
   if(!response.ok)throw Error('Access could not be verified. Please try again.');
   return response;
  }
+ async link(email:string,answers?:object){await this.request('/functions/v1/offair-replay',{action:'link',email,answers:answers??null});}
+ async redeem(tokenHash:string){
+  const result=await (await this.request('/auth/v1/verify',{token_hash:tokenHash,type:'email'})).json();
+  if(typeof result.access_token!=='string'||!Number.isFinite(result.expires_in))throw Error('Link verification failed.');
+  this.token=result.access_token;this.expiry=Date.now()+result.expires_in*1000;
+ }
+ async finalize(request:string|null):Promise<ReplayStatus>{return (await this.request('/rest/v1/rpc/offair_replay_finalize',{p_request:request},true)).json();}
  async available(){return await (await this.request('/rest/v1/rpc/offair_replay_available',{})).json()===true;}
  async code(email:string){await this.request('/functions/v1/offair-replay',{action:'code',email});}
  async verify(email:string,code:string){

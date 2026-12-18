@@ -13,7 +13,7 @@ const nameKey=(name:string)=>name.trim().replace(/\s+/g,' ').toLocaleLowerCase('
 function logos(title:string,items:{name?:string;src:string}[]){return items.length?<div className="min-w-0 lg:[grid-column:span_var(--logo-count)]" style={{'--logo-count':items.length} as CSSProperties}><h3 className="mb-2 whitespace-nowrap text-xs font-medium text-white/70">{title}</h3><ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:[grid-template-columns:repeat(var(--logo-count),minmax(0,1fr))]">{items.map(item=><li key={item.name||item.src} className="flex h-16 min-w-0 items-center justify-center rounded-lg bg-white p-2"><img src={contentImage(item.src)} alt={item.name||''} loading="lazy" className="max-h-full max-w-full object-contain"/></li>)}</ul></div>:null;}
 export function OffAirEventOverview(){if(!event||!participants)return null;return <div className="space-y-5 pb-4">
  <p className="site-eyebrow text-[#8FC7C1]">{formatEventDate(event.date)} · {event.venue}, {event.location}</p>
- <h1 className="site-heading">{event.title}</h1>
+ <h1 className="site-heading">Revisit {event.title}</h1>
  <p className="max-w-[68ch] leading-relaxed text-white/80">{event.description}</p>
  <div className="pb-2" role="region" aria-label="Event producer, sponsor and media partner logos">
  <div className="grid grid-cols-1 gap-4 lg:gap-2 lg:[grid-template-columns:repeat(var(--logo-total),minmax(0,1fr))]" style={{'--logo-total':1+(event.partners??[]).filter(p=>p.logo).length+participants.sponsors.length+participants.mediaPartners.length} as CSSProperties}>

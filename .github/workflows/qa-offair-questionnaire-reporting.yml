@@ -1,7 +1,7 @@
 name: OFF AIR owner questionnaire reporting regression
 on:
   push:
-    branches: ["qa/offair-cta-visible-20261218"]
+    branches: ["qa/offair-email-link-launch-20261218"]
 permissions:
   contents: read
 jobs:

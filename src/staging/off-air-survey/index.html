@@ -98,7 +98,7 @@ const roles=['Speaking on a panel','Hosting or moderating discussions','Sharing 
 const benefits=[
  ['Early access','Tickets for our next OFF AIR event before general release.'],
  ['A guaranteed place','Register before the pre-release deadline.'],
- ['Bring a friend','Share the experience with a friend or industry colleague.'],
+ ['Bring a guest','Share the experience with a guest.'],
 ];
 const headings=['Help shape our next events','Your OFF AIR experience','What matters to you','Areas of interest','Future Media Collective events','Staying connected','Your next OFF AIR starts here.','Thank you.'];
 const subtitles=['','Tell us how we did.','Help us understand what you value most.','Help shape our future industry discussions.','What would you like us to organise?','Choose how you would like to hear from us.','Complete your details to receive your early-access invitation.',''];
@@ -135,7 +135,7 @@ function content(i){
  <label class="check"><input type="checkbox" name="ack" required><span>I confirm that I have read and understood how The Media Collective will use my data. <strong>(Required)</strong></span></label>
  <label class="check"><input type="checkbox" name="marketing"><span>I would like to receive updates, invitations and news about future Media Collective events. (Optional)</span></label>
  <p class="quiet">You can unsubscribe at any time. Your early-access benefits are not conditional on marketing consent.</p></div>`;
- case 7:return `<h2 class="subhead">You're on the early-access list.</h2><p class="quiet">Preview confirmation. No invitation has been issued.</p><p class="copy">Your feedback will help shape our future events, discussions and experiences.</p><section class="end-panel"><h2 class="subhead">Your next OFF AIR</h2>${benefitCards([['Early access','Access to tickets before general release.'],['A guaranteed place','A guaranteed place when you register before the pre-release deadline.'],['Bring a friend','Bring a friend or industry colleague.']])}<p class="copy">Together, we're building a more connected, diverse and inclusive media industry community.</p><p class="copy">We look forward to seeing you again.</p></section><p class="copy">Bringing the media industry together.</p>`;
+ case 7:return `<h2 class="subhead">You're on the early-access list.</h2><p class="quiet">Preview confirmation. No invitation has been issued.</p><p class="copy">Your feedback will help shape our future events, discussions and experiences.</p><section class="end-panel"><h2 class="subhead">Your next OFF AIR</h2>${benefitCards([['Early access','Access to tickets before general release.'],['A guaranteed place','A guaranteed place when you register before the pre-release deadline.'],['Bring a guest','Bring a guest.']])}<p class="copy">Together, we're building a more connected, diverse and inclusive media industry community.</p><p class="copy">We look forward to seeing you again.</p></section><p class="copy">Bringing the media industry together.</p>`;
  }
 }
 function screen(i){
