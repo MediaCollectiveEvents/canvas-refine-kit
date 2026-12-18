@@ -10,6 +10,7 @@ const Team = lazy(() => import("@/pages/Team"));
 const InsightsComparison = lazy(() => import("@/pages/InsightsComparison"));
 const InsightsSubmit = lazy(() => import("@/pages/InsightsSubmit"));
 const Blog = lazy(() => import("@/pages/Blog"));
+const OffAirStandalone = lazy(() => import("@/pages/OffAirStandalone"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Events = lazy(() => import("@/pages/Events"));
 const EventPlanner = lazy(() => import("@/pages/EventPlanner"));
@@ -122,6 +123,7 @@ const App = () => {
 
               {/* Insights and legacy article links */}
               <Route path="/media-library" element={window.location.hostname === "staging.mediacollective.events" ? <MediaLibrary /> : <NotFound />} />
+              <Route path="/off-air-survey/*" element={<OffAirStandalone />} />
               <Route path="/insights" element={<Blog />} />
               <Route path="/insights/design-comparison" element={import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events" ? <InsightsComparison /> : <NotFound />} />
               <Route path="/insights/submit" element={import.meta.env.DEV || window.location.hostname === "staging.mediacollective.events" ? <InsightsSubmit /> : <NotFound />} />

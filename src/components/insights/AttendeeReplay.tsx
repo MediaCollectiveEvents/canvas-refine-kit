@@ -26,7 +26,7 @@ function Questionnaire({a,set,step,setStep,email,setEmail,onSubmit,busy}:{a:Answ
   <div className="flex flex-wrap gap-3">{step>0&&<Button type="button" variant="outline" disabled={busy} onClick={()=>setStep(step-1)}>Back</Button>}<Button type="submit" variant="brand" disabled={busy}>{busy?'Saving…':step===5?'Complete questionnaire and verify email':'Continue'}</Button></div>
  </form>;
 }
-function Panel({client,slug,title}:{client:AttendeeReplayClient;slug:string;title:string}){
+export function Panel({client,slug,title}:{client:AttendeeReplayClient;slug:string;title:string}){
  const [audio,setAudio]=useState('');const [transcript,setTranscript]=useState<string[]|null>(null);const [busy,setBusy]=useState('');const [error,setError]=useState('');const urls=useRef<string[]>([]);const mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;urls.current.forEach(URL.revokeObjectURL);urls.current=[];};},[]);
  async function open(format:'m4a'|'docx',read=false){

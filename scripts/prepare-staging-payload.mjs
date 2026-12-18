@@ -1,4 +1,4 @@
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -48,14 +48,9 @@ export function prepareStagingPayload(root = process.cwd(), payload = "dist", ta
   );
   writeFileSync(file, expected);
   writeFileSync(cmsFile, cmsHtml);
-  cpSync(new URL("../src/staging/off-air-survey/", import.meta.url), resolve(root, payload, "off-air-survey"), { recursive: true });
-  cpSync(new URL("../src/assets/off-air-logo-transparent.png", import.meta.url), resolve(root, payload, "off-air-survey/off-air-logo-transparent.png"));
-  const surveyFile=resolve(root,payload,"off-air-survey/index.html");
-  const surveyHtml=readFileSync(surveyFile,"utf8");
-  const replayKey=process.env.VITE_EVENT_HUB_STAGING_PUBLISHABLE_KEY??"";
-  if(replayKey&&!/^sb_publishable_[A-Za-z0-9_-]+$/.test(replayKey))throw new Error("Invalid rehearsal publishable key.");
-  if(!surveyHtml.includes("__OFFAIR_REPLAY_PUBLISHABLE_KEY__"))throw new Error("Missing attendee survey entry marker.");
-  writeFileSync(surveyFile,surveyHtml.replace("__OFFAIR_REPLAY_PUBLISHABLE_KEY__",replayKey));
+  // The approved standalone layout now runs in the protected SPA route. Avoid
+  // reintroducing the legacy non-saving static preview during deployment.
+
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

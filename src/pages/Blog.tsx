@@ -1,5 +1,4 @@
-import AttendeeReplay from "@/components/insights/AttendeeReplay";
-import {useLocation} from "react-router-dom";
+import {useLocation,Navigate} from "react-router-dom";
 import { usePublishedInsights } from "@/lib/publishedInsights";
 import { getArticles } from "@/lib/articles";
 import { useState } from "react";
@@ -22,10 +21,7 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const posts = [...usePublishedInsights().articles, ...getArticles()];
   const {search}=useLocation();
-  if(new URLSearchParams(search).get('offair-survey')==='1')return <div className="min-h-screen bg-background">
-    <Seo title="OFF AIR questionnaire — The Media Collective" description="Share your feedback and unlock the OFF AIR recordings." noindex/>
-    <Header/><main id="main-content" tabIndex={-1} className="site-header-clearance"><AttendeeReplay/></main><Footer/>
-  </div>;
+  if(new URLSearchParams(search).get('offair-survey')==='1')return <Navigate to="/off-air-survey/" replace/>;
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,7 +48,7 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
         <BlogPageRenderer sections={sections} posts={posts} beforeClosing={<><PageSection id="off-air-replay" className="border-t border-white/10 site-section-compact">
           <p className="site-eyebrow text-[#8FC7C1]">ATTENDEE EXCLUSIVE</p><h2 className="site-heading">OFF AIR — listen again</h2>
           <p className="mt-3 max-w-[65ch] text-white/80">Verified attendees can complete the questionnaire to access the audio recordings and transcripts.</p>
-          <Button asChild variant="brand" className="mt-4"><a href="/insights?offair-survey=1">Open OFF AIR questionnaire</a></Button>
+          <Button asChild variant="brand" className="mt-4"><a href="/off-air-survey/">Open OFF AIR questionnaire</a></Button>
         </PageSection><PageSection id="contribute-to-insights" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact">
           <p className="site-eyebrow mb-4 text-[#8FC7C1]">SHARE YOUR PERSPECTIVE</p>
           <h2 className="site-heading">Contribute to the conversation</h2>

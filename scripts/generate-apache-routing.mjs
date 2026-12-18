@@ -79,6 +79,7 @@ export function generateApacheRouting(content) {
     "# Staging-only landing pages and the Decap launcher use the client shell.",
     "RewriteCond %{HTTP_HOST} ^staging[.]mediacollective[.]events$ [NC]",
     "RewriteRule ^(?:media-library|communication-preferences)/?$ /index.html [END,NC]",
+    "RewriteRule ^off-air-survey(?:/content)?/?$ /index.html [END,NC]",
     "RewriteRule ^(?:about|insights(?:/[^/]+)?|manage)/?$ /index.html [END,NC]",
     "",
     "# Leave real assets and directories (including /admin/) to Apache.",
