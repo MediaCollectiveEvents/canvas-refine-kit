@@ -11,7 +11,20 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  if(path.endsWith('offair_replay_status'))return json({eligible:true,completed,panels:completed?['the-debrief']:[]});
  if(path.endsWith('offair_replay_submit')){assert.equal(body.p_answers.fullName,'Synthetic Guest');assert.deepEqual(body.p_answers.values,[0]);assert.equal(body.p_answers.overall,0);assert.equal(body.p_answers.ack,true);assert.equal(body.p_answers.marketing,false);if(failSave){failSave=false;return json({},500);}completed=true;return json({eligible:true,completed:true,panels:['the-debrief']});}
  if(path.endsWith('/speaker_public'))return json([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);return route.abort();});
- await page.goto(origin+'/off-air-survey/');
+ await page.goto(origin+'/off-air-survey/content/?utm_source=chatgpt.com');
+ await page.getByRole('heading',{name:'Sign in to recordings',exact:true}).waitFor();
+ const consent=page.getByRole('button',{name:'Reject analytics',exact:true});if(await consent.isVisible())await consent.click();
+ assert.equal(new URL(page.url()).pathname,'/off-air-survey/content/');
+ assert.equal(await page.getByRole('heading',{name:'Help shape our next events',exact:true}).count(),0);
+ await page.getByLabel('Email address').fill('synthetic@example.invalid');
+ await page.getByRole('button',{name:'Send verification code'}).click();
+ await page.getByLabel('Email verification code').fill('123456');
+ await page.getByRole('button',{name:'Verify email',exact:true}).click();
+ await page.getByRole('heading',{name:'Complete the questionnaire to unlock the recordings'}).waitFor();
+ assert.equal(new URL(page.url()).pathname,'/off-air-survey/content/');
+ assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),0);
+ await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();
+ calls.length=0;
  await page.getByRole('heading',{name:'Help shape our next events',exact:true}).waitFor();
  const reject=page.getByRole('button',{name:'Reject analytics',exact:true});if(await reject.isVisible())await reject.click();
  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);
