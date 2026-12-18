@@ -9,6 +9,7 @@ test('dedicated event questionnaire, verification after answers, safe retry and 
   await server.listen();const origin='http://127.0.0.1:'+server.httpServer.address().port;
   browser=await chromium.launch({headless:true});const page=await browser.newPage();
   const calls=[];let completed=false,failSave=true;
+  const headshot=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=20;return c.toDataURL('image/jpeg');});
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url()),req=route.request();
    if(url.origin===origin)return route.continue();
@@ -18,6 +19,7 @@ test('dedicated event questionnaire, verification after answers, safe retry and 
    calls.push({path,body});
    const response=(json,status=200)=>route.fulfill({status,json,headers:{'access-control-allow-origin':'*'}});
    if(path.endsWith('offair_replay_available'))return response(true);
+   if(path.endsWith('/speaker_public')){assert.equal(body.p_event,'4');return response([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);}
    if(path.endsWith('/offair-replay'))return response({accepted:true});
    if(path.endsWith('/verify'))return body.token==='123456'?response({access_token:'synthetic',expires_in:3600}):response({},400);
    if(path.endsWith('offair_replay_status'))return response({eligible:true,completed,panels:completed?['the-debrief']:[]});
@@ -28,11 +30,14 @@ test('dedicated event questionnaire, verification after answers, safe retry and 
   await page.getByText('Section 1 of 6',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Reject analytics',exact:true}).click();
   await page.locator('#analytics-cookie-preferences').waitFor({state:'hidden'});
-  assert.equal(await page.getByRole('heading',{name:'OFF AIR: The Unfiltered Future of Media',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'OFF AIR questionnaire',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'OFF AIR: The Unfiltered Future of Media',exact:true}).count(),0);
+  const firstQuestion=await page.getByText('How would you rate your overall experience?',{exact:true}).boundingBox();
+  assert.ok(firstQuestion&&firstQuestion.y<await page.evaluate(()=>innerHeight),'first question must be visible without scrolling');
   assert.equal(await page.getByRole('heading',{name:'Contribute to the conversation',exact:true}).count(),0);
-  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),1);
-  assert.equal(await page.getByRole('heading',{name:'AI Survival Guide',exact:true}).count(),1);
-  assert.equal(await page.getByRole('heading',{name:'Faultline Futures',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);
+  assert.equal(await page.getByRole('heading',{name:'AI Survival Guide',exact:true}).count(),0);
+  assert.equal(await page.getByRole('heading',{name:'Faultline Futures',exact:true}).count(),0);
   assert.equal(calls.filter(x=>/offair_replay_submit|\/offair-replay$|\/verify$/.test(x.path)).length,0);
   assert.equal(await page.getByLabel('Email used to attend OFF AIR').count(),0);
   for(const group of ['overall','welcome','safe'])await page.locator('input[name="'+group+'"]').first().check();
@@ -59,7 +64,18 @@ test('dedicated event questionnaire, verification after answers, safe retry and 
   await page.getByRole('button',{name:'Retry saving feedback'}).click();
   await page.getByRole('button',{name:'Listen to panel'}).waitFor();
   assert.equal(calls.filter(x=>x.path.endsWith('offair_replay_submit')).length,2);
+  await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();
+  assert.equal(await page.getByRole('heading',{name:'OFF AIR questionnaire',exact:true}).count(),0);
+  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'OFF AIR: The Unfiltered Future of Media',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'AI Survival Guide',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Faultline Futures',exact:true}).count(),1);
+  const bio=page.getByRole('link',{name:'Read Stuart Thomson biography (opens in a new tab)'});
+  await bio.waitFor();assert.equal(await bio.getAttribute('href'),'/eventhub/speakers/0157bd8d-9135-47ad-8fbc-ea7eab16fa8c');
+  assert.equal(await page.getByRole('link',{name:'Stuart Thomson on LinkedIn (opens in a new tab)'}).getAttribute('href'),'https://www.linkedin.com/in/stuart-robert-thomson/');
+  const photo=page.getByRole('img',{name:'Stuart Thomson',exact:true});await photo.scrollIntoViewIfNeeded();await page.waitForFunction(()=>Array.from(document.images).some(i=>i.alt==='Stuart Thomson'&&i.naturalWidth>0));
   await page.getByRole('button',{name:'Sign out of attendee access'}).click();
+  assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),0);
   await page.getByRole('button',{name:'Already completed? Sign in to recordings'}).click();
   await page.getByLabel('Email used to attend OFF AIR').fill('synthetic@example.invalid');
   await page.getByRole('button',{name:'Send verification code'}).click();

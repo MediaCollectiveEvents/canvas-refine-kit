@@ -3,7 +3,8 @@ import {Button} from '@/components/ui/button';
 import PageSection from '@/components/shared/PageSection';
 import {AttendeeReplayClient,type ReplayStatus} from '@/lib/insights/attendee-replay';
 import questions from '@/content/offairReplayQuestions.json';
-import {OffAirPanelProgramme} from './OffAirQuestionnaireContext';
+import {OffAirEventOverview,OffAirPanelProgramme} from './OffAirQuestionnaireContext';
+import offAirLogo from '@/assets/off-air-logo-transparent.png';
 const panels=[['the-debrief','The Debrief'],['ai-survival-guide','AI Survival Guide'],['faultline-futures','Faultline Futures']];
 const input='mt-2 block w-full rounded border border-white/25 bg-[#102630] p-3';
 const initial=()=>({fullName:'',ack:false,marketing:false,overall:-1,welcome:-1,safe:-1,feedback:'',friendSummary:'',values:[] as number[],topics:[] as number[],formats:[] as number[],channels:[] as number[],roles:[] as number[],topicsOther:'',formatsOther:''});
@@ -55,7 +56,7 @@ function Panel({client,slug,title}:{client:AttendeeReplayClient;slug:string;titl
 export default function AttendeeReplay(){
  const client=useRef(new AttendeeReplayClient()).current;
  const requested=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('offair-survey')==='1';
- const [checked,setChecked]=useState(false);
+ const [checked,setChecked]=useState(false);const contentHeading=useRef<HTMLHeadingElement>(null);
  const [answers,setAnswers]=useState(initial);const [step,setStep]=useState(0);const [mode,setMode]=useState<'survey'|'verify'|'returning'>('survey');const [message,setMessage]=useState('');
  const [available,setAvailable]=useState(false);const [email,setEmail]=useState('');const [code,setCode]=useState('');const [sent,setSent]=useState(false);const [status,setStatus]=useState<ReplayStatus|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  useEffect(()=>{let active=true;client.available().then(v=>{if(active)setAvailable(v);}).catch(()=>{}).finally(()=>{if(active)setChecked(true);});return()=>{active=false;client.clear();};},[client]);
@@ -65,12 +66,13 @@ export default function AttendeeReplay(){
  async function saveVerified(){const result=await client.submit(answers);setStatus(result);if(result.eligible&&result.completed){setAnswers(initial());setMessage('');}}
  function beginVerification(){setMode('verify');setMessage('');setStatus(null);setSent(false);setCode('');client.clear();void run(async()=>{await client.code(email.trim());setSent(true);});}
  async function verifyOrSend(){if(!sent){await client.code(email.trim());setSent(true);return;}const result=await client.verify(email.trim(),code.trim());setStatus(result);if(!result.eligible)return;if(result.completed){setAnswers(initial());return;}if(mode==='verify'){await saveVerified();return;}client.clear();setStatus(null);setSent(false);setCode('');setMode('survey');setMessage('Please complete the questionnaire first. You can then verify your email to access the recordings.');}
+ const unlocked=!!(status?.eligible&&status.completed);
+ useEffect(()=>{if(unlocked)requestAnimationFrame(()=>{contentHeading.current?.focus({preventScroll:true});contentHeading.current?.scrollIntoView({block:'start'});});},[unlocked]);
  useEffect(()=>{if(requested&&checked&&window.location.hash==='#off-air-replay')requestAnimationFrame(()=>document.getElementById('off-air-replay')?.scrollIntoView({block:'start'}));},[requested,checked]);
  if(!available&&!requested)return null;
  if(!available)return <PageSection id="off-air-replay" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact"><h2 className="site-heading">OFF AIR — listen again</h2><p role="status" className="mt-4 text-white/80">{checked?'Attendee questionnaire and recordings are not open yet.':'Checking attendee access…'}</p></PageSection>;
- return <PageSection id="off-air-replay" className="scroll-mt-28 lg:scroll-mt-48 border-t border-white/10 site-section-compact"><div className="space-y-5">
- <p className="site-eyebrow text-[#8FC7C1]">ATTENDEE EXCLUSIVE</p><h2 className="site-heading">OFF AIR questionnaire</h2>
- <p className="max-w-2xl text-white/80">Help shape future Media Collective events. Complete the questionnaire, then verify your email to unlock the recordings and transcripts.</p>
+ return <PageSection id="off-air-replay" className="scroll-mt-28 lg:scroll-mt-48 !py-5 md:!py-8" containerClassName={unlocked?'':'max-w-4xl'}><div className="space-y-4">
+ {!unlocked&&<div className="flex items-center gap-4"><img src={offAirLogo} alt="OFF AIR" className="w-24 shrink-0 object-contain sm:w-32"/><div><h1 className="font-display text-2xl sm:text-3xl">OFF AIR questionnaire</h1><p className="mt-1 text-sm text-white/80">Share your feedback, then verify your email to access the recordings.</p></div></div>}
  {message&&<p role="status" className="text-white/80">{message}</p>}
  {mode==='survey'&&!(status?.eligible&&status.completed)&&<>
  <Questionnaire a={answers} set={setAnswers} step={step} setStep={setStep} email={email} setEmail={setEmail} busy={busy} onSubmit={beginVerification}/>
@@ -84,9 +86,12 @@ export default function AttendeeReplay(){
  <div className="flex flex-wrap gap-3"><Button type="submit" variant="brand" disabled={busy}>{busy?'Checking…':sent?'Verify email':'Send verification code'}</Button>{sent&&<Button type="button" variant="outline" disabled={busy} onClick={()=>void run(async()=>{await client.code(email.trim());setCode('');})}>Resend code</Button>}<Button type="button" variant="outline" disabled={busy} onClick={editAnswers}>{mode==='verify'?'Edit questionnaire or email':'Back to questionnaire'}</Button></div></form>}
  {status&&!status.eligible&&<><p role="status">We could not verify attendance for this email address. Contact The Media Collective if you attended using a different email.</p><Button variant="outline" disabled={busy} onClick={editAnswers}>Edit questionnaire or email</Button></>}
  {mode==='verify'&&status?.eligible&&!status.completed&&<div className="space-y-3"><p role="status">Your email is verified. Your answers have not yet been saved.</p><Button variant="brand" disabled={busy} onClick={()=>void run(saveVerified)}>Retry saving feedback</Button><Button variant="outline" disabled={busy} onClick={editAnswers}>Edit questionnaire or email</Button></div>}
- {status?.eligible&&status.completed&&<p role="status" className="text-primary">Questionnaire completed. Your attendee access is unlocked.</p>}
- <OffAirPanelProgramme renderRecording={(title)=>{const panel=panels.find(([,name])=>name===title);return panel&&status?.eligible&&status.completed&&status.panels.includes(panel[0])?<Panel key={panel[0]} slug={panel[0]} title={title} client={client}/>:null;}}/>
- {status?.eligible&&status.completed&&!status.panels.length&&<p>Recordings are not yet available.</p>}
- {status?.eligible&&status.completed&&<Button variant="outline" disabled={busy} onClick={reset}>Sign out of attendee access</Button>}{error&&<p role="alert" className="text-amber-200">{error}</p>}
+ {unlocked&&<>
+ <h1 ref={contentHeading} tabIndex={-1} className="site-heading scroll-mt-32 lg:scroll-mt-48">OFF AIR — listen again</h1>
+ <p role="status" className="text-primary">Questionnaire completed. Your attendee access is unlocked.</p>
+ <OffAirEventOverview/>
+ <OffAirPanelProgramme renderRecording={(title)=>{const panel=panels.find(([,name])=>name===title);return panel&&status?.panels.includes(panel[0])?<Panel key={panel[0]} slug={panel[0]} title={title} client={client}/>:<p className="text-sm text-white/60">Recording not currently available.</p>;}}/>
+ <Button variant="outline" disabled={busy} onClick={reset}>Sign out of attendee access</Button>
+ </>}{error&&<p role="alert" className="text-amber-200">{error}</p>}
  </div></PageSection>;
 }

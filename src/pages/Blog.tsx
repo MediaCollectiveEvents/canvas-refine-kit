@@ -1,5 +1,4 @@
 import AttendeeReplay from "@/components/insights/AttendeeReplay";
-import {OffAirEventOverview} from "@/components/insights/OffAirQuestionnaireContext";
 import {useLocation} from "react-router-dom";
 import { usePublishedInsights } from "@/lib/publishedInsights";
 import { getArticles } from "@/lib/articles";
@@ -25,7 +24,7 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
   const {search}=useLocation();
   if(new URLSearchParams(search).get('offair-survey')==='1')return <div className="min-h-screen bg-background">
     <Seo title="OFF AIR questionnaire — The Media Collective" description="Share your feedback and unlock the OFF AIR recordings." noindex/>
-    <Header/><main id="main-content" tabIndex={-1} className="site-header-clearance"><OffAirEventOverview/><AttendeeReplay/></main><Footer/>
+    <Header/><main id="main-content" tabIndex={-1} className="site-header-clearance"><AttendeeReplay/></main><Footer/>
   </div>;
 
   return (

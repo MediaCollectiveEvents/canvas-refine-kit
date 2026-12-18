@@ -1,26 +1,49 @@
-import type {ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {getEventById,formatEventDate} from '@/lib/events';
 import {getEventParticipants} from '@/lib/eventParticipants';
 import {contentImage} from '@/lib/contentImages';
 import {headerLogoImage} from '@/lib/imageDelivery';
-import PageSection from '@/components/shared/PageSection';
+import {speakerRpc,safeSpeakerLink,type SpeakerBio} from '@/lib/speakers/profiles';
+import type {Contributor} from '@/lib/contentMetadata';
 
 const event=getEventById(4);
 const participants=event?getEventParticipants(event):null;
+type PublicSpeaker={id:string;events:string[];profile:SpeakerBio};
+const nameKey=(name:string)=>name.trim().replace(/\s+/g,' ').toLocaleLowerCase('en-GB');
 function logos(title:string,items:{name?:string;src:string}[]){return items.length?<div><h3 className="text-sm font-medium text-white/70 mb-3">{title}</h3><ul className="flex flex-wrap gap-3">{items.map(item=><li key={item.name||item.src} className="flex h-16 w-32 items-center justify-center rounded-lg bg-white p-3"><img src={contentImage(item.src)} alt={item.name||''} loading="lazy" className="max-h-full max-w-full object-contain"/></li>)}</ul></div>:null;}
-export function OffAirEventOverview(){if(!event||!participants)return null;return <PageSection className="site-section-compact"><div className="space-y-5">
+export function OffAirEventOverview(){if(!event||!participants)return null;return <div className="space-y-5 pb-4">
  <p className="site-eyebrow text-[#8FC7C1]">{formatEventDate(event.date)} · {event.venue}, {event.location}</p>
- <h1 className="site-heading">{event.title}</h1>
- <p className="max-w-[68ch] leading-relaxed text-white/85">{event.description}</p>
+ <h2 className="font-display text-2xl sm:text-3xl">{event.title}</h2>
+ <p className="max-w-[68ch] leading-relaxed text-white/80">{event.description}</p>
  <div className="flex flex-wrap gap-6">
  {logos('Event producers',[{name:'The Media Collective',src:headerLogoImage.src},...(event.partners??[]).flatMap(p=>p.logo?[{name:p.name,src:p.logo}]:[])])}
  {logos('Sponsors',participants.sponsors)}
  {logos('Media partner',participants.mediaPartners)}
  </div>
- </div></PageSection>;}
-export function OffAirPanelProgramme({renderRecording}:{renderRecording?:(title:string)=>ReactNode}){if(!event||!participants)return null;return <section aria-label="Panel discussions" className="space-y-5 border-t border-white/15 pt-6"><h2 className="site-heading">The panel discussions</h2><p className="text-sm text-white/70">Session descriptions and speakers from the published event programme.</p><div className="grid gap-4">{participants.panels.map((panel,index)=>{
+ </div>;}
+function Speaker({person,moderator,profile}:{person:Contributor;moderator:boolean;profile?:PublicSpeaker}){
+ const p=profile?.profile;
+ const headshot=p&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.headshot)?p.headshot:contentImage(person.image);
+ const linkedin=safeSpeakerLink(p?.linkedinUrl||person.linkedinUrl||'',true);
+ const profileUrl=profile&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(profile.id)?'/eventhub/speakers/'+profile.id:undefined;
+ const name=p?.name||person.displayName;
+ return <li className="flex min-w-0 items-start gap-4">
+ {headshot&&(profileUrl?<a href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label={'View '+name+' speaker profile (opens in a new tab)'} className="shrink-0"><img src={headshot} alt={name} width={80} height={80} loading="lazy" className="size-16 rounded-full object-cover sm:size-20"/></a>:<img src={headshot} alt={name} width={80} height={80} loading="lazy" className="size-16 shrink-0 rounded-full object-cover sm:size-20"/>)}
+ <div className="min-w-0"><p className="font-medium">{profileUrl?<a href={profileUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{name}</a>:name}{moderator&&<span className="ml-2 text-xs text-white/60">Moderator</span>}</p>
+ <p className="mt-1 text-sm text-white/70">{[p?.jobTitle||person.role,p?.company||person.organisation].filter(Boolean).join(' · ')}</p>
+ <div className="mt-2 flex flex-wrap gap-3 text-xs text-primary">{profileUrl&&<a href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label={'Read '+name+' biography (opens in a new tab)'} className="underline">Speaker profile</a>}{linkedin&&<a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={name+' on LinkedIn (opens in a new tab)'} className="underline">LinkedIn</a>}</div></div></li>;
+}
+export function OffAirPanelProgramme({renderRecording}:{renderRecording?:(title:string)=>ReactNode}){
+ const [published,setPublished]=useState<PublicSpeaker[]>([]);const [profileState,setProfileState]=useState<'loading'|'ready'|'failed'>('loading');
+ useEffect(()=>{let active=true;speakerRpc<PublicSpeaker[]>('speaker_public',{p_event:'4'}).then(rows=>{if(active){setPublished(Array.isArray(rows)?rows.filter(row=>row?.events?.includes('4')&&typeof row.profile?.name==='string'):[]);setProfileState('ready');}}).catch(()=>{if(active)setProfileState('failed');});return()=>{active=false;};},[]);
+ if(!event||!participants)return null;
+ const find=(person:Contributor)=>{const matches=published.filter(row=>nameKey(row.profile.name)===nameKey(person.displayName));return matches.length===1?matches[0]:undefined;};
+ return <section aria-label="Panel discussions" className="space-y-5 border-t border-white/15 pt-6"><h2 className="site-heading">The panel discussions</h2><p className="text-sm text-white/70">Session descriptions and speakers from the published event programme.</p>
+ {profileState==='loading'&&<p role="status" className="text-sm text-white/60">Loading published speaker profiles…</p>}
+ {profileState==='failed'&&<p role="status" className="text-sm text-white/60">Speaker profiles could not be loaded. The programme remains available.</p>}
+ <div className="grid gap-5">{participants.panels.map((panel,index)=>{
  const programme=event.programme?.[index]?.description?.split(/\n\s*\n/).slice(1).join('\n\n');
- return <article key={panel.title} className="space-y-4 rounded-xl border border-white/15 p-5"><h3 className="font-display text-xl">{panel.title}</h3>{(panel.description||programme)&&<p className="max-w-[65ch] whitespace-pre-line text-white/80">{panel.description||programme}</p>}
- <ul aria-label={panel.title+' programme speakers'} className="grid gap-3 sm:grid-cols-2">{[...(panel.moderator?[{person:panel.moderator,moderator:true}]:[]),...panel.speakers.map(person=>({person,moderator:false}))].map(({person,moderator})=><li key={person.id} className="flex min-w-0 items-center gap-3">{person.image&&<img src={contentImage(person.image)} alt="" loading="lazy" className="size-12 shrink-0 rounded-full object-cover"/>}<div><p className="font-medium">{person.displayName}{moderator&&<span className="ml-2 text-xs text-white/60">Moderator</span>}</p>{(person.role||person.organisation)&&<p className="text-xs text-white/65">{[person.role,person.organisation].filter(Boolean).join(' · ')}</p>}</div></li>)}</ul>
+ return <article key={panel.title} className="space-y-5 rounded-xl border border-white/15 p-5"><h3 className="font-display text-xl sm:text-2xl">{panel.title}</h3>{(panel.description||programme)&&<p className="max-w-[65ch] whitespace-pre-line text-white/80">{panel.description||programme}</p>}
+ <ul aria-label={panel.title+' programme speakers'} className="grid gap-5 sm:grid-cols-2">{[...(panel.moderator?[{person:panel.moderator,moderator:true}]:[]),...panel.speakers.map(person=>({person,moderator:false}))].map(({person,moderator})=><Speaker key={person.id} person={person} moderator={moderator} profile={find(person)}/>)}</ul>
  {renderRecording?.(panel.title)}
  </article>;})}</div></section>;}
