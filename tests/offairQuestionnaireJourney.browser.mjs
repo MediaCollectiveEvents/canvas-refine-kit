@@ -26,6 +26,8 @@ test('dedicated event questionnaire, verification after answers, safe retry and 
   });
   await page.goto(origin+'/insights?offair-survey=1');
   await page.getByText('Section 1 of 6',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reject analytics',exact:true}).click();
+  await page.locator('#analytics-cookie-preferences').waitFor({state:'hidden'});
   assert.equal(await page.getByRole('heading',{name:'OFF AIR: The Unfiltered Future of Media',exact:true}).count(),1);
   assert.equal(await page.getByRole('heading',{name:'Contribute to the conversation',exact:true}).count(),0);
   assert.equal(await page.getByRole('heading',{name:'The panel discussions',exact:true}).count(),1);
