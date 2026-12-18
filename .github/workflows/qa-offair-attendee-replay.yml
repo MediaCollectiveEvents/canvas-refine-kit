@@ -1,0 +1,30 @@
+name: OFF AIR attendee replay gate regression
+on:
+  push:
+    branches: ["qa/offair-attendee-replay-integration-20261218"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: node tests/sponsor-portal/offair-replay.test.mjs
+      - run: npm run build
+      - name: Verify staging questionnaire entry
+        run: |
+          node scripts/prepare-staging-payload.mjs
+          grep -q "offair_replay_available" dist/off-air-survey/index.html
+          grep -q "/insights?offair-survey=1#off-air-replay" dist/off-air-survey/index.html
+          ! grep -q "__OFFAIR_REPLAY_PUBLISHABLE_KEY__" dist/off-air-survey/index.html
