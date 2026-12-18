@@ -11,6 +11,12 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  if(path.endsWith('offair_replay_status'))return json({eligible:true,completed,panels:completed?['the-debrief']:[]});
  if(path.endsWith('offair_replay_submit')){assert.equal(body.p_answers.fullName,'Synthetic Guest');assert.deepEqual(body.p_answers.values,[0]);assert.equal(body.p_answers.overall,0);assert.equal(body.p_answers.ack,true);assert.equal(body.p_answers.marketing,false);if(failSave){failSave=false;return json({},500);}completed=true;return json({eligible:true,completed:true,panels:['the-debrief']});}
  if(path.endsWith('/speaker_public'))return json([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);return route.abort();});
+ await page.goto(origin+'/off-air-survey/content/?preview=1');
+ await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'The panel discussions',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),3);
+ for(const b of await page.getByRole('button',{name:'Listen to panel'}).all())assert.ok(await b.isDisabled());
+ assert.equal(calls.filter(x=>/offair-replay$|offair_replay_submit|\/verify$/.test(x.path)).length,0);
  await page.goto(origin+'/off-air-survey/content/?utm_source=chatgpt.com');
  await page.getByRole('heading',{name:'Sign in to recordings',exact:true}).waitFor();
  const consent=page.getByRole('button',{name:'Reject analytics',exact:true});if(await consent.isVisible())await consent.click();
