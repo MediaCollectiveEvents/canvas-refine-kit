@@ -10,15 +10,17 @@ const event=getEventById(4);
 const participants=event?getEventParticipants(event):null;
 type PublicSpeaker={id:string;events:string[];profile:SpeakerBio};
 const nameKey=(name:string)=>name.trim().replace(/\s+/g,' ').toLocaleLowerCase('en-GB');
-function logos(title:string,items:{name?:string;src:string}[]){return items.length?<div><h3 className="text-sm font-medium text-white/70 mb-3">{title}</h3><ul className="flex flex-wrap gap-3">{items.map(item=><li key={item.name||item.src} className="flex h-16 w-32 items-center justify-center rounded-lg bg-white p-3"><img src={contentImage(item.src)} alt={item.name||''} loading="lazy" className="max-h-full max-w-full object-contain"/></li>)}</ul></div>:null;}
+function logos(title:string,items:{name?:string;src:string}[]){return items.length?<div className="min-w-0" style={{gridColumn:'span '+items.length}}><h3 className="mb-2 whitespace-nowrap text-xs font-medium text-white/70">{title}</h3><ul className="grid gap-2" style={{gridTemplateColumns:'repeat('+items.length+', minmax(0,1fr))'}}>{items.map(item=><li key={item.name||item.src} className="flex h-16 min-w-0 items-center justify-center rounded-lg bg-white p-2"><img src={contentImage(item.src)} alt={item.name||''} loading="lazy" className="max-h-full max-w-full object-contain"/></li>)}</ul></div>:null;}
 export function OffAirEventOverview(){if(!event||!participants)return null;return <div className="space-y-5 pb-4">
  <p className="site-eyebrow text-[#8FC7C1]">{formatEventDate(event.date)} · {event.venue}, {event.location}</p>
  <h2 className="font-display text-2xl sm:text-3xl">{event.title}</h2>
  <p className="max-w-[68ch] leading-relaxed text-white/80">{event.description}</p>
- <div className="flex flex-wrap gap-6">
+ <div className="overflow-x-auto pb-2" role="region" aria-label="Event producer, sponsor and media partner logos" tabIndex={0}>
+ <div className="grid min-w-[800px] gap-2" style={{gridTemplateColumns:'repeat('+(1+(event.partners??[]).filter(p=>p.logo).length+participants.sponsors.length+participants.mediaPartners.length)+', minmax(0,1fr))'}}>
  {logos('Event producers',[{name:'The Media Collective',src:headerLogoImage.src},...(event.partners??[]).flatMap(p=>p.logo?[{name:p.name,src:p.logo}]:[])])}
  {logos('Sponsors',participants.sponsors)}
  {logos('Media partner',participants.mediaPartners)}
+ </div>
  </div>
  </div>;}
 function Speaker({person,moderator,profile}:{person:Contributor;moderator:boolean;profile?:PublicSpeaker}){

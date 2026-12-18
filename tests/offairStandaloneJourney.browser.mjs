@@ -14,6 +14,11 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  await page.goto(origin+'/off-air-survey/content/?preview=1');
  await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();
  await page.getByRole('region',{name:'Panel discussions',exact:true}).waitFor();
+ const logoRow=page.getByRole('region',{name:'Event producer, sponsor and media partner logos'});
+ const tiles=await logoRow.locator('li').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
+ assert.ok(tiles.length>=8,'Expected all event logos');
+ assert.ok(tiles.every(t=>Math.abs(t.top-tiles[0].top)<1),'Logo tiles must share one row');
+ assert.ok(tiles.every(t=>Math.abs(t.width-tiles[0].width)<1),'Logo tiles must have equal widths');
  assert.equal(await page.getByRole('contentinfo').count(),0);
  assert.equal(await page.getByText('Want to attend our next event?',{exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),3);
