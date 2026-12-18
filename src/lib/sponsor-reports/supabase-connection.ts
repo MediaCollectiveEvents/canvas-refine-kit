@@ -13,6 +13,10 @@ import {isEventHubRehearsalReady,isEventHubStaging,projectUrl,publishableKey} fr
 export {isEventHubRehearsalReady,projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
+  async offAirQuestionnaireResults(): Promise<import('../insights/questionnaire-results').QuestionnaireReport> {
+    return await this.call('/rest/v1/rpc/portal_owner_offair_questionnaire_results', {}) as unknown as import('../insights/questionnaire-results').QuestionnaireReport;
+  }
+
   async communicationsPreferences(choices?: Partial<Record<CommunicationPurpose, boolean>>, requestId?: string) {
     return await this.call('/rest/v1/rpc/portal_communications_preferences', choices
       ? { p_request: requestId, p_choices: choices, p_version: consentVersion }

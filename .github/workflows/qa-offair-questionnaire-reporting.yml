@@ -1,0 +1,25 @@
+name: OFF AIR owner questionnaire reporting regression
+on:
+  push:
+    branches: ["qa/offair-questionnaire-reporting-20261218"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_EVENT_HUB_STAGING: 'true'
+      DEPLOY_TARGET: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: node tests/sponsor-portal/offair-replay.test.mjs
+      - run: node tests/sponsor-portal/offair-questionnaire-reporting.test.mjs
+      - run: npm run build
