@@ -8,7 +8,7 @@ export interface QuestionnaireReport {
 export const groups=[
  {key:'overall',title:'Overall event experience',options:['Excellent','Very good','Good','Fair','Poor'],multiple:false},
  {key:'welcome',title:'Welcoming and inclusive experience',options:questions.agree,multiple:false},
- {key:'safe',title:'Safe space for open and honest conversations',options:questions.agree,multiple:false},
+ {key:'safe',title:'Open and honest conversations',options:questions.agree,multiple:false},
  {key:'values',title:'Most valued aspects',options:questions.values,multiple:true},
  {key:'topics',title:'Preferred discussion topics',options:questions.topics,multiple:true},
  {key:'formats',title:'Future event formats',options:questions.formats,multiple:true},
