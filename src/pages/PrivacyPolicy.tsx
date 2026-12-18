@@ -57,7 +57,7 @@ const PrivacyPolicy = () => {
               Privacy Policy
             </h1>
             <p className="text-muted-foreground font-display text-sm uppercase tracking-widest">
-              Last Updated: 30 November 2026
+              Last Updated: 18 December 2026
             </p>
           </motion.div>
         </div>
@@ -146,6 +146,7 @@ const PrivacyPolicy = () => {
                     <tr><th scope="row">Respond to general enquiries</th><td>Legitimate interests in answering messages and managing correspondence.</td></tr>
                     <tr><th scope="row">Review an invitation request or a partnership enquiry</th><td>Legitimate interests in assessing the request, responding to you and following up about that request.</td></tr>
                     <tr><th scope="row">Manage a confirmed registration or provide an agreed service</th><td>Contract, where the information is needed to fulfil an agreement with you.</td></tr>
+                    <tr><th scope="row">Verify attendance, administer attendee-only content and evaluate event feedback</th><td>Legitimate interests in managing secure access, improving events and understanding audience preferences, subject to our assessment of necessity and your rights.</td></tr>
                     <tr><th scope="row">Send event-update emails</th><td>Consent you give when you sign up. You can unsubscribe at any time.</td></tr>
                     <tr><th scope="row">Measure website use and performance</th><td>Consent you give in Cookie settings.</td></tr>
                     <tr><th scope="row">Protect website forms against spam and abuse</th><td>Legitimate interests in protecting the website and its users.</td></tr>
@@ -241,6 +242,14 @@ const PrivacyPolicy = () => {
               </div>
             </div>
 
+            <div className="mb-12" id="event-questionnaires">
+              <h2 className="font-display text-2xl font-medium text-foreground mb-4">Event questionnaires and attendee-only content</h2>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">For OFF AIR, we use your verified email and our reviewed registration and attendance records to confirm that you attended. We collect your name, questionnaire answers, privacy acknowledgement, optional marketing choice and submission date. We use these to administer access to the recordings and transcripts, evaluate our events and plan future programmes. We use Supabase for authentication and secure storage and our configured email service to deliver verification codes.</p>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">Individual answers are restricted to authorised staff and the service providers needed to operate the service. Event partners do not have access to identifiable questionnaire results. We may share genuinely anonymised aggregate findings, after assessing the risk of identifying individuals. Please do not include sensitive personal details about yourself or others in free-text responses.</p>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">Completion of the questionnaire is required to access these recordings; you can choose not to submit it and forgo access. Agreeing to marketing emails is optional and does not affect access. An unticked marketing box does not alter existing email preferences. Contact us if you cannot verify your email, believe your attendance record is incorrect, or want to discuss an objection to this processing.</p>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">We retain identifiable answers for up to 12 months after submission, unless longer retention is required by law. A separate, minimal completion record (verified email, account identifier, completion date and privacy notice version) is kept while it is needed to provide access, and removed when that purpose ends. Anonymous statistical findings may be kept for longer. We retain only the minimum evidence of any marketing consent we actually rely on, separately from feedback, and honour withdrawals. Verification-request rate-limit records are retained for up to 24 hours; other service security logs follow their applicable retention rules.</p>
+              <p className="text-muted-foreground font-body leading-[1.7]">You have the right to object to processing based on legitimate interests. To exercise your rights, correct your attendance record or withdraw a marketing choice, contact <PrivacyEmailLink />. See sections 8 and 9 for rights and international transfers.</p>
+            </div>
             {/* Data Retention */}
             <div className="mb-12">
               <h2 className="font-display text-2xl font-medium text-foreground mb-4">

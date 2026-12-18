@@ -15,11 +15,12 @@ export const groups=[
  {key:'channels',title:'Communication preferences',options:questions.channels,multiple:true},
  {key:'roles',title:'Interest in participating',options:questions.roles,multiple:true},
 ] as const;
-export const completed=(row:QuestionnaireAttendee)=>!!row.completedAt&&row.answers!==null&&row.questionnaireVersion==='offair-2026-v1';
+export const completed=(row:QuestionnaireAttendee)=>!!row.completedAt&&row.questionnaireVersion==='offair-2026-v1';
 export function summarize(report:QuestionnaireReport){
- const rows=report.sourceAvailable?report.attendees.filter(completed):[];
- return {eligible:report.sourceAvailable?report.attendees.length:null,responses:report.sourceAvailable?rows.length:null,
- rate:report.sourceAvailable&&report.attendees.length?Math.round(rows.length/report.attendees.length*100):null,
+ const completionRows=report.sourceAvailable?report.attendees.filter(completed):[];
+ const rows=completionRows.filter(row=>row.answers!==null);
+ return {eligible:report.sourceAvailable?report.attendees.length:null,responses:report.sourceAvailable?completionRows.length:null,availableFeedback:report.sourceAvailable?rows.length:null,
+ rate:report.sourceAvailable&&report.attendees.length?Math.round(completionRows.length/report.attendees.length*100):null,
  marketing:rows.filter(row=>row.answers?.marketing===true).length,
  groups:groups.map(group=>({...group,counts:group.options.map((label,index)=>({label,count:rows.filter(row=>{const value=row.answers?.[group.key];return group.multiple?Array.isArray(value)&&value.includes(index):value===index;}).length}))}))};
 }

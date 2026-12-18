@@ -1,7 +1,7 @@
 name: OFF AIR owner questionnaire reporting regression
 on:
   push:
-    branches: ["qa/offair-questionnaire-eight-options-20261218"]
+    branches: ["qa/offair-questionnaire-privacy-retention-20261218"]
 permissions:
   contents: read
 jobs:

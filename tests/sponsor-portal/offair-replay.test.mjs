@@ -8,6 +8,7 @@ create function auth.uid() returns uuid language sql as $$select nullif(current_
 create table portal_private.report_versions(event_id text,label text,records jsonb);
 create table portal_private.owners(user_id uuid,active boolean);
 create table storage.objects(bucket_id text,name text);
+create function portal_private.require_owner() returns void language plpgsql as $begin if not exists(select 1 from portal_private.owners where user_id=auth.uid() and active) then raise exception using errcode='42501',message='owner_access_required';end if;end$;
 create function portal_private.require_gallery_reader(uuid) returns void language plpgsql as $$begin return;end$$;
 create function portal_private.can_read_offair_recording(text) returns boolean language sql as $$select true$$;
 create function public.portal_offair_panel_recordings(uuid) returns text[] language sql as $$select array['the-debrief']$$;
@@ -16,6 +17,8 @@ insert into portal_private.report_versions values('off-air','OFF AIR final sourc
 insert into storage.objects values('offair-panel-recordings','the-debrief.m4a'),('offair-panel-recordings','the-debrief.docx');`);
 await db.exec(await fs.readFile('supabase/migrations/202612180001_offair_attendee_replay.sql','utf8'));
 await db.exec(await fs.readFile('supabase/migrations/202612180003_offair_questionnaire_eight_options.sql','utf8'));
+await db.exec(await fs.readFile('supabase/migrations/202612180002_offair_questionnaire_reporting.sql','utf8'));
+await db.exec(await fs.readFile('supabase/migrations/202612180004_offair_questionnaire_retention.sql','utf8'));
 const scalar=async(sql,args)=>(await db.query(sql,args)).rows[0].v;
 const who=async(id)=>db.query("select set_config('test.uid',$1,false)",[id]);
 const status=()=>scalar('select public.offair_replay_status() v');
@@ -38,6 +41,18 @@ assert.equal(await scalar("select portal_private.can_read_offair_recording('the-
 assert.deepEqual(await scalar("select public.portal_offair_panel_recordings('55555555-5555-4555-8555-555555555555') v"),[]);
 await db.exec("insert into portal_private.owners values('11111111-1111-4111-8111-111111111111',true)");
 assert.equal(await scalar("select portal_private.can_read_offair_recording('the-debrief.m4a') v"),true);
+assert.equal(await scalar('select count(*)::int v from portal_private.offair_replay_completions'),1);
+await db.exec("update portal_private.offair_replay_responses set completed_at=now()-interval '13 months'");
+assert.equal((await status()).completed,true);
+const before=await scalar('select public.portal_owner_offair_questionnaire_results() v');
+assert.equal(before.attendees.find(x=>x.email==='attended@example.invalid').answers,null);
+await db.exec("insert into portal_private.offair_replay_code_attempts values(repeat('a',64),repeat('b',64),now()-interval '2 days')");
+await db.exec('set role authenticated');await assert.rejects(()=>scalar('select portal_private.offair_replay_retention() v'));await assert.rejects(()=>db.query('select * from portal_private.offair_replay_completions'));await db.exec('reset role');
+assert.deepEqual(await scalar('select portal_private.offair_replay_retention() v'),{deletedFeedback:1,deletedCodeAttempts:1});
+assert.equal((await status()).completed,true);
+assert.equal(await scalar('select count(*)::int v from portal_private.offair_replay_responses'),0);
+await db.exec('set role authenticated');assert.equal((await submit(valid)).completed,true);await db.exec('reset role');
+assert.equal(await scalar('select count(*)::int v from portal_private.offair_replay_responses'),0);
 await db.exec("update portal_private.report_versions set records='[]'");
 assert.deepEqual(await status(),{eligible:false,completed:false,panels:[]});
 await db.close();console.log('PASS disabled default, verified email, attended-only, survey completion, no marketing requirement, ambiguous email denial, anonymous denial, owner-only direct media, eligibility recheck');
