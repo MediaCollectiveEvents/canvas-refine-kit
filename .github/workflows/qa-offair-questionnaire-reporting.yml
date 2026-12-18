@@ -1,7 +1,7 @@
 name: OFF AIR owner questionnaire reporting regression
 on:
   push:
-    branches: ["qa/offair-questionnaire-privacy-retention-20261218"]
+    branches: ["qa/offair-questionnaire-before-signin-20261218"]
 permissions:
   contents: read
 jobs:
@@ -24,4 +24,9 @@ jobs:
       - run: node tests/sponsor-portal/offair-questionnaire-reporting.test.mjs
       - name: Verify question choices and preview match
         run: node scripts/test-offair-questionnaire-options.mjs
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node --test tests/offairQuestionnaireJourney.browser.mjs
       - run: npm run build
