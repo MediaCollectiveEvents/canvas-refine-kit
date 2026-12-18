@@ -8,7 +8,7 @@ create function auth.uid() returns uuid language sql as $$select nullif(current_
 create table portal_private.report_versions(event_id text,label text,records jsonb);
 create table portal_private.owners(user_id uuid,active boolean);
 create table storage.objects(bucket_id text,name text);
-create function portal_private.require_owner() returns void language plpgsql as $begin if not exists(select 1 from portal_private.owners where user_id=auth.uid() and active) then raise exception using errcode='42501',message='owner_access_required';end if;end$;
+create function portal_private.require_owner() returns void language plpgsql as $$begin if not exists(select 1 from portal_private.owners where user_id=auth.uid() and active) then raise exception using errcode='42501',message='owner_access_required';end if;end$$;
 create function portal_private.require_gallery_reader(uuid) returns void language plpgsql as $$begin return;end$$;
 create function portal_private.can_read_offair_recording(text) returns boolean language sql as $$select true$$;
 create function public.portal_offair_panel_recordings(uuid) returns text[] language sql as $$select array['the-debrief']$$;
