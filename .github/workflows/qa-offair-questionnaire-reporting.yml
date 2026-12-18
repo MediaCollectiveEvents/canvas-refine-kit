@@ -1,7 +1,7 @@
 name: OFF AIR owner questionnaire reporting regression
 on:
   push:
-    branches: ["qa/offair-questionnaire-reporting-20261218"]
+    branches: ["qa/offair-questionnaire-eight-options-20261218"]
 permissions:
   contents: read
 jobs:
@@ -22,4 +22,6 @@ jobs:
       - run: npm ci
       - run: node tests/sponsor-portal/offair-replay.test.mjs
       - run: node tests/sponsor-portal/offair-questionnaire-reporting.test.mjs
+      - name: Verify question choices and preview match
+        run: node scripts/test-offair-questionnaire-options.mjs
       - run: npm run build

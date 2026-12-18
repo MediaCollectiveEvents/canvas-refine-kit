@@ -15,6 +15,7 @@ insert into auth.users values('11111111-1111-4111-8111-111111111111','attended@e
 insert into portal_private.report_versions values('off-air','OFF AIR final source report — 3 December 2026','[{"Email":"attended@example.invalid","Attendance status":"Attended"},{"Email":"noshow@example.invalid","Attendance status":"No show"},{"Email":"shared@example.invalid","Attendance status":"Attended"},{"Email":"shared@example.invalid","Attendance status":"No show"},{"Email":"unconfirmed@example.invalid","Attendance status":"Attended"}]');
 insert into storage.objects values('offair-panel-recordings','the-debrief.m4a'),('offair-panel-recordings','the-debrief.docx');`);
 await db.exec(await fs.readFile('supabase/migrations/202612180001_offair_attendee_replay.sql','utf8'));
+await db.exec(await fs.readFile('supabase/migrations/202612180003_offair_questionnaire_eight_options.sql','utf8'));
 const scalar=async(sql,args)=>(await db.query(sql,args)).rows[0].v;
 const who=async(id)=>db.query("select set_config('test.uid',$1,false)",[id]);
 const status=()=>scalar('select public.offair_replay_status() v');
@@ -27,7 +28,8 @@ await db.exec('set role anon');await assert.rejects(status);await assert.rejects
 assert.deepEqual(await status(),{eligible:true,completed:false,panels:[]});
 await assert.rejects(()=>submit({...valid,ack:false}),/incomplete_questionnaire/);
 await assert.rejects(()=>submit({...valid,topics:[0,1,2,3]}),/invalid_questionnaire/);
-assert.deepEqual(await submit(valid),{eligible:true,completed:true,panels:['the-debrief']});
+for(const field of ['values','topics','formats'])await assert.rejects(()=>submit({...valid,[field]:[8]}),/invalid_questionnaire/);
+assert.deepEqual(await submit({...valid,values:[0,7],topics:[7],formats:[0,7]}),{eligible:true,completed:true,panels:['the-debrief']});
 await assert.rejects(()=>db.query('select * from portal_private.offair_replay_responses'));
 await assert.rejects(()=>db.query("select public.offair_replay_code_route('attended@example.invalid',repeat('a',64),repeat('b',64))"));
 for(const id of ['22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333','44444444-4444-4444-8444-444444444444']){await who(id);assert.equal((await status()).eligible,false);await assert.rejects(()=>submit(valid),/attendee_access_required/);}
