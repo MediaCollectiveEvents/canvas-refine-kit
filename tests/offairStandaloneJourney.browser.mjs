@@ -12,13 +12,18 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  if(path.endsWith('offair_replay_submit')){assert.equal(body.p_answers.fullName,'Synthetic Guest');assert.deepEqual(body.p_answers.values,[0]);assert.equal(body.p_answers.overall,0);assert.equal(body.p_answers.ack,true);assert.equal(body.p_answers.marketing,false);if(failSave){failSave=false;return json({},500);}completed=true;return json({eligible:true,completed:true,panels:['the-debrief']});}
  if(path.endsWith('/speaker_public'))return json([{id:'0157bd8d-9135-47ad-8fbc-ea7eab16fa8c',events:['4'],profile:{name:'Stuart Thomson',company:'decodeTV',jobTitle:'Editorial Director',headshot,linkedinUrl:'https://www.linkedin.com/in/stuart-robert-thomson/',companyUrl:'',bio:'Test published biography'}}]);return route.abort();});
  await page.goto(origin+'/off-air-survey/content/?preview=1');
- await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();
+ await page.getByRole('heading',{name:/OFF AIR.*Unfiltered Future of Media/i}).waitFor();
  await page.getByRole('region',{name:'Panel discussions',exact:true}).waitFor();
  const logoRow=page.getByRole('region',{name:'Event producer, sponsor and media partner logos'});
  const tiles=await logoRow.locator('li').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
  assert.ok(tiles.length>=8,'Expected all event logos');
  assert.ok(tiles.every(t=>Math.abs(t.top-tiles[0].top)<1),'Logo tiles must share one row');
  assert.ok(tiles.every(t=>Math.abs(t.width-tiles[0].width)<1),'Logo tiles must have equal widths');
+ await page.setViewportSize({width:390,height:844});
+ const mobile=await logoRow.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,tiles:[...el.querySelectorAll('li')].map(x=>x.getBoundingClientRect().top)}));
+ assert.ok(mobile.scroll<=mobile.width+1,'Logo section must not scroll horizontally');
+ assert.ok(new Set(mobile.tiles).size>1,'Logo tiles should wrap on mobile');
+ await page.setViewportSize({width:1440,height:900});
  assert.equal(await page.getByRole('contentinfo').count(),0);
  assert.equal(await page.getByText('Want to attend our next event?',{exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Listen to panel'}).count(),3);
@@ -54,7 +59,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();await page.getByLabel('Email verification code').fill('000000');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('alert').filter({hasText:'We could not verify or save'}).waitFor();assert.equal(calls.filter(x=>x.path.endsWith('offair_replay_submit')).length,0);
  await page.getByLabel('Email verification code').fill('123456');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('button',{name:'Retry saving feedback'}).click();await page.getByRole('heading',{name:'Thank you.',exact:true}).waitFor();
  assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);assert.equal(new URL(page.url()).pathname,'/off-air-survey/');
- await page.getByRole('button',{name:'Access event content'}).click();await page.getByRole('heading',{name:'OFF AIR — listen again',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/off-air-survey/content/');
+ await page.getByRole('button',{name:'Access event content'}).click();await page.getByRole('heading',{name:/OFF AIR.*Unfiltered Future of Media/i}).waitFor();assert.equal(new URL(page.url()).pathname,'/off-air-survey/content/');
  await page.getByRole('button',{name:'Listen to panel'}).waitFor();await page.getByRole('link',{name:'Read Stuart Thomson biography (opens in a new tab)'}).waitFor();assert.equal(await page.getByRole('heading',{name:'Thank you.',exact:true}).count(),0);
  await page.getByRole('button',{name:'Sign out of attendee access'}).click();await page.getByLabel('Email address').fill('synthetic@example.invalid');await page.getByRole('button',{name:'Send verification code'}).click();await page.getByLabel('Email verification code').fill('123456');await page.getByRole('button',{name:'Verify email',exact:true}).click();await page.getByRole('button',{name:'Listen to panel'}).waitFor();assert.equal(calls.filter(x=>x.path.endsWith('offair_replay_submit')).length,2);
  }finally{await browser?.close();await server?.close();}
