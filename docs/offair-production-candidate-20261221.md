@@ -4,7 +4,8 @@ This branch applies only the approved standalone questionnaire, email-link atten
 
 ## Acceptance and release gates
 
-- [x] Confirm one authoritative reviewed OFF AIR report, 103 uniquely eligible attendee emails, no missing/shared email exclusions among attended rows, and three audio/transcript pairs in non-public storage. No attendee data exported.
+- [x] Confirm one authoritative reviewed OFF AIR report, 103 attended source rows, and three audio/transcript pairs in non-public storage. Aggregate-only production check; no raw production data exported.
+- [ ] Reconcile six attended rows containing multiple email addresses. Only 97 rows currently contain one valid mailbox; the existing exact-email gate would reject the other six. Resolve each to a single evidence-backed address in a private, audited mapping, without publishing personal addresses to GitHub or overwriting source evidence. Retest all 103 unique eligible addresses and ambiguity/denial cases. The mailout CSV is not an entitlement write.
 - [x] Local production build and payload validation; synthetic SQL and mocked browser checks; eight-option agreement.
 - [ ] Rehearsal: apply only missing email-link migration and deploy the matching gateway. Confirm retention job, approved test-only mail recipient, provider delivery and access link expiry; test actual emailed link, eligible and ineligible identities, completed and not-completed states, audio and transcripts. Never use actual attendee data in tests.
 - [ ] Controller approves privacy/retention assessment, provider configuration and release, including access limitation and separate optional marketing choice.
