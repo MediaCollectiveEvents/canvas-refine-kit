@@ -29,11 +29,11 @@ function Questionnaire({a,set,step,setStep,email,setEmail,onSubmit,busy}:{a:Answ
 export function Panel({client,slug,title}:{client:AttendeeReplayClient;slug:string;title:string}){
  const [audio,setAudio]=useState('');const [transcript,setTranscript]=useState<string[]|null>(null);const [busy,setBusy]=useState('');const [error,setError]=useState('');const urls=useRef<string[]>([]);const mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;urls.current.forEach(URL.revokeObjectURL);urls.current=[];};},[]);
- async function open(format:'m4a'|'docx',read=false){
+ async function open(format:'m4a'|'docx'){
   if(busy)return;setBusy(format);setError('');
   try{
    const blob=await client.file(slug,format);if(!mounted.current)return;
-   if(format==='docx'&&read){
+   if(format==='docx'){
     const {default:JSZip}=await import('jszip');const zip=await JSZip.loadAsync(blob);
     const xml=await zip.file('word/document.xml')?.async('string');if(!xml||xml.length>8_000_000)throw Error('Transcript cannot be displayed.');
     const doc=new DOMParser().parseFromString(xml,'application/xml');
@@ -42,15 +42,14 @@ export function Panel({client,slug,title}:{client:AttendeeReplayClient;slug:stri
     if(!paragraphs.length)throw Error('Transcript cannot be displayed.');if(mounted.current)setTranscript(paragraphs);return;
    }
    const url=URL.createObjectURL(blob);urls.current.push(url);
-   if(format==='m4a')setAudio(url);
-   else{const a=document.createElement('a');a.href=url;a.download=slug+'.docx';a.click();}
+   setAudio(url);
   }catch{if(mounted.current)setError('The file could not be opened. Try again or sign in again.');}
   finally{if(mounted.current)setBusy('');}
  }
  return <div className="space-y-4 border-t border-white/15 pt-4" aria-label={title+' recordings'}>
  {audio?<audio aria-label={'Recording of '+title} controls preload="metadata" src={audio} className="w-full" onError={()=>{setAudio('');setError('Playback unavailable. Try loading the recording again.');}}/>:<Button variant="brand" disabled={!!busy} onClick={()=>void open('m4a')}>{busy==='m4a'?'Loading recording…':'Listen to panel'}</Button>}
- <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={!!busy} onClick={()=>transcript?setTranscript(null):void open('docx',true)}>{transcript?'Hide transcript':busy==='docx'?'Opening transcript…':'Read transcript'}</Button><Button variant="outline" disabled={!!busy} onClick={()=>void open('docx')}>Download transcript (Word)</Button></div>
- {transcript&&<div tabIndex={0} aria-label={title+' transcript'} className="max-h-[28rem] space-y-3 overflow-auto rounded border border-white/15 p-4 text-sm leading-relaxed">{transcript.map((p,i)=><p key={i}>{p}</p>)}</div>}
+ <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={!!busy} onClick={()=>transcript?setTranscript(null):void open('docx')}>{transcript?'Hide transcript':busy==='docx'?'Opening transcript…':'Read transcript'}</Button></div>
+ {transcript&&<><p className="text-xs text-white/65">For the personal reference of verified attendees. Please do not reproduce or share this transcript without permission.</p><div tabIndex={0} aria-label={title+' transcript'} className="max-h-[28rem] space-y-3 overflow-auto rounded border border-white/15 p-4 text-sm leading-relaxed">{transcript.map((p,i)=><p key={i}>{p}</p>)}</div></>}
  {error&&<p role="alert" className="text-amber-200">{error}</p>}</div>;
 }
 export default function AttendeeReplay(){

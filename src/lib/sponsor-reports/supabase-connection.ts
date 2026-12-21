@@ -14,6 +14,10 @@ export class FrankfurtOwnerClient {
     return await this.call('/rest/v1/rpc/portal_owner_offair_questionnaire_results', {}) as unknown as import('../insights/questionnaire-results').QuestionnaireReport;
   }
 
+  async offAirNextEventInterest(): Promise<import('../insights/questionnaire-results').NextEventInterestRow[]> {
+    return await this.call('/rest/v1/rpc/portal_owner_offair_next_event_interest', {}) as unknown as import('../insights/questionnaire-results').NextEventInterestRow[];
+  }
+
   async audience(action: 'read'|'save'|'remove', data: Record<string,unknown>) {
     return await this.call('/rest/v1/rpc/portal_owner_audience', {p_action:action,p_data:data}) as unknown as AudienceResponse;
   }

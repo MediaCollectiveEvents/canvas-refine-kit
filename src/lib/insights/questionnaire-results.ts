@@ -2,6 +2,7 @@ import questions from '@/content/offairReplayQuestions.json';
 export interface QuestionnaireAttendee {
  email:string; name:string; company:string; completedAt:string|null; questionnaireVersion:string|null; answers:Record<string,unknown>|null;
 }
+export interface NextEventInterestRow {email:string;attend:boolean;guest:boolean;updatedAt:string;}
 export interface QuestionnaireReport {
  sourceAvailable:boolean; enabled:boolean; attendees:QuestionnaireAttendee[]; excludedAttendedRows:number|null; unmatchedResponses:number|null;
 }
