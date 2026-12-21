@@ -351,19 +351,20 @@ test("upcoming detail pages keep event context beside the attendance action", ()
 });
 
 
-test("Community places the verified 2026 seniority snapshot between organisations and FAQ", () => {
+test("Community places the verified 2026 attendance snapshot before organisations", () => {
   const markup = render(<PreviewProviders route="/community"><Community /></PreviewProviders>);
   const start = markup.indexOf('id="community-audience-snapshot"');
-  assert.ok(markup.indexOf('id="community-organisations"') < start);
-  assert.ok(start < markup.indexOf('id="community-faq"'));
+  assert.ok(start >= 0);
+  assert.ok(start < markup.indexOf('id="community-organisations"'));
   const snapshot = markup.slice(start, markup.indexOf('</section>', start));
   for (const text of [community.sections.find(section => section.id === "community-audience-snapshot")!.eyebrow!, "630", "unique guests", "804", "attendances across 8 events", "107", "returning guests", "17% of guests attended two or more events in 2026."]) assert.ok(snapshot.includes(text));
-  assert.doesNotMatch(snapshot, /%|620\+/);
+  assert.doesNotMatch(snapshot, /661|620\+/);
 });
 
 test("Community organisation introduction precedes the company list", () => {
   const markup = render(<PreviewProviders route="/community"><Community /></PreviewProviders>);
-  const section = markup.slice(markup.indexOf('id="community-organisations"'), markup.indexOf('id="community-audience-snapshot"'));
+  const start = markup.indexOf('id="community-organisations"');
+  const section = markup.slice(start, markup.indexOf('</section>', start));
   const body = community.sections.find(section => section.id === "community-organisations")!.body!;
   const renderedBody = body.replaceAll("'", "&#x27;");
   assert.ok(section.indexOf(renderedBody) >= 0);

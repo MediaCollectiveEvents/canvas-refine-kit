@@ -36,8 +36,8 @@ test("empty authority strips disappear and shared Home testimonials replace the 
   const ids = partners.sections.map(section => section.id);
   assert.equal(ids[ids.indexOf("benefits") + 1], "partner-authority");
   const authority = partners.sections.find(section => section.id === "partner-authority")!;
-  if (authority.hidden) assert.doesNotMatch(html, /AT A GLANCE/);
-  else assert.match(html, /AT A GLANCE/);
+  if (authority.hidden) assert.doesNotMatch(html, /2026 AUDIENCE SNAPSHOT/);
+  else assert.match(html, /2026 AUDIENCE SNAPSHOT/);
 });
 
 test("CTA correction preserves action, destination and approved typography", () => {
