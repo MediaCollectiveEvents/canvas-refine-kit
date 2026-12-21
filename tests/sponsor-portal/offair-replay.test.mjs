@@ -67,4 +67,29 @@ await db.exec('set role authenticated');assert.equal((await submit(valid)).compl
 assert.equal(await scalar('select count(*)::int v from portal_private.offair_replay_responses'),0);
 await db.exec("update portal_private.report_versions set records='[]'");
 assert.deepEqual(await status(),{eligible:false,completed:false,panels:[]});
+// The reviewed report remains unchanged; only a selected, source-bound
+// and unambiguous email is accepted. Prove the owner report uses the same cohort.
+await db.exec("update portal_private.offair_replay_settings set enabled=false");
+await db.exec(await fs.readFile('supabase/migrations/20261221093923_offair_replay_email_resolution.sql','utf8'));
+const dual={Email:'attended@example.invalid; alternate@example.invalid','Attendance status':'Attended','First name':'Synthetic','Last name':'Guest'};
+const single={Email:'single@example.invalid','Attendance status':'Attended','First name':'Single'};
+const setSource=async(rows)=>db.query('update portal_private.report_versions set records=$1::jsonb',[JSON.stringify(rows)]);
+const approve=async(row,email)=>db.query("insert into portal_private.offair_replay_email_resolutions(source_row_sha256,canonical_email,resolution_evidence) values(encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex'),$2,'Synthetic reviewed registration')",[JSON.stringify(row),email]);
+const eligible=async(email)=>scalar('select portal_private.offair_replay_attended($1) v',[email]);
+await setSource([dual,single]);await db.exec("update portal_private.offair_replay_settings set enabled=true");
+assert.equal(await eligible('attended@example.invalid'),false);
+assert.equal(await eligible('alternate@example.invalid'),false);
+assert.equal(await eligible('single@example.invalid'),true);
+await approve(dual,'attended@example.invalid');
+assert.equal(await eligible('attended@example.invalid'),true);
+assert.equal(await eligible('alternate@example.invalid'),false);
+assert.equal((await status()).completed,true);
+let corrected=await scalar('select public.portal_owner_offair_questionnaire_results() v');
+assert.equal(corrected.attendees.length,2);assert.equal(corrected.excludedAttendedRows,0);
+await db.exec("set role authenticated");await assert.rejects(()=>db.query('select * from portal_private.offair_replay_email_resolutions'));await assert.rejects(()=>db.query('select * from portal_private.offair_replay_cohort()'));await db.exec('reset role');
+await setSource([dual,single,{Email:'attended@example.invalid','Attendance status':'No show'}]);assert.equal(await eligible('attended@example.invalid'),false);
+await setSource([{...dual,Company:'Changed source'},single]);assert.equal(await eligible('attended@example.invalid'),false);
+await setSource([dual,single]);await db.exec("update portal_private.offair_replay_email_resolutions set canonical_email='unrelated@example.invalid'");assert.equal(await eligible('unrelated@example.invalid'),false);assert.equal(await eligible('attended@example.invalid'),false);
+await db.exec("update portal_private.offair_replay_email_resolutions set canonical_email='attended@example.invalid'; update portal_private.offair_replay_settings set enabled=false");assert.equal(await eligible('attended@example.invalid'),false);
+console.log('PASS selected address only, unmapped exclusion, changed source and ambiguous alias denied, owner cohort parity');
 await db.close();console.log('PASS disabled default, verified email, attended-only, survey completion, no marketing requirement, ambiguous email denial, anonymous denial, owner-only direct media, eligibility recheck');
