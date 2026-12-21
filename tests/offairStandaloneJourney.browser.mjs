@@ -53,6 +53,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="topics"]').count(),8);
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="formats"]').count(),8);
  await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('heading',{name:'Stay connected with OFF AIR',exact:true}).waitFor();
  await page.getByLabel(/Full name/).fill('Synthetic Guest');await page.getByLabel(/Email address/).fill('wrong@example.invalid');await page.getByLabel(/I acknowledge that I have read/).check();
  assert.equal(calls.filter(x=>/offair_replay_submit|\/offair-replay$|\/verify$|speaker_public/.test(x.path)).length,0);
  await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();
@@ -60,6 +61,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  assert.equal(await page.getByLabel('Email verification code').count(),0);
  assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);
  assert.ok(!pending&&!completed,'Unmatched address must not create a pending response');
+ await page.getByRole('heading',{name:'Looking ahead to OFF AIR 2027',exact:true}).waitFor();
  await page.getByText(/No email received\?/).waitFor();
  const firstPayload=calls.filter(x=>x.path.endsWith('/offair-replay')&&x.body.answers).at(-1).body;
  assert.equal(firstPayload.email,'wrong@example.invalid');
