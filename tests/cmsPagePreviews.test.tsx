@@ -357,7 +357,7 @@ test("Community places the verified 2026 seniority snapshot between organisation
   assert.ok(markup.indexOf('id="community-organisations"') < start);
   assert.ok(start < markup.indexOf('id="community-faq"'));
   const snapshot = markup.slice(start, markup.indexOf('</section>', start));
-  for (const text of [community.sections.find(section => section.id === "community-audience-snapshot")!.eyebrow!, "321", "senior leaders*", "75", "C-suite guests", "661", "guests across 6 events", "* Founder, Executive, President, Director, Head of Function or equivalent senior leadership titles."]) assert.ok(snapshot.includes(text));
+  for (const text of [community.sections.find(section => section.id === "community-audience-snapshot")!.eyebrow!, "630", "unique guests", "804", "attendances across 8 events", "107", "returning guests", "17% of guests attended two or more events in 2026."]) assert.ok(snapshot.includes(text));
   assert.doesNotMatch(snapshot, /%|620\+/);
 });
 

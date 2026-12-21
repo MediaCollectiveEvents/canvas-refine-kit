@@ -26,6 +26,7 @@ interface BaseSection {
   eyebrow?: string;
   heading?: string;
   body?: string;
+  metrics?: { value: string; label: string }[];
   blocks?: { title: string; description?: string; opportunity?: string }[];
   cta?: { label: string; url: string };
 }
@@ -120,6 +121,16 @@ export default function PartnersPageRenderer({ sections, onRegister, onOpportuni
           case "authorityStrip":
             return <PageSection key={section.id ?? section.type} id={section.id} className="site-section-compact border-b border-white/10">
               <JourneyHeading title="Connect with the right people" description="Our invitation-only events bring together industry peers across broadcasting, streaming, studios, sports and media technology." className="mb-4" />
+              {section.metrics?.length ? <div className="mb-6">
+                <p className="site-eyebrow mb-6 text-[#8FC7C1]">2026 AUDIENCE SNAPSHOT</p>
+                <dl className="grid md:grid-cols-3 md:gap-x-8">
+                  {section.metrics.map(({ value, label }) => <div key={label} className="grid min-w-0 grid-cols-[128px_minmax(0,1fr)] items-center gap-x-5 border-t border-white/10 py-5 first:border-t-0 md:flex md:flex-col md:items-start md:gap-3 md:border-0 md:py-0">
+                    <dt className="order-2 font-body text-base font-medium leading-[1.4] text-[#f7f3eb] md:text-xl">{label}</dt>
+                    <dd className="order-1 font-display text-[48px] font-medium leading-none text-[#35C5BB] md:text-[64px]">{value}</dd>
+                  </div>)}
+                </dl>
+                <p className="mt-5 max-w-3xl font-body text-sm leading-[1.6] text-white/65">Seniority is based on recorded job titles. C-suite guests are included in the senior leader count.</p>
+              </div> : null}
               <a href="/community" className="site-secondary-action min-h-11">Explore the community</a>
             </PageSection>;
           case "partnerProcess":

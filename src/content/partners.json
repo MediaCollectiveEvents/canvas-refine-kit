@@ -107,12 +107,16 @@
       "eyebrow": "AT A GLANCE",
       "metrics": [
         {
-          "value": "300+",
-          "label": "Companies Represented"
+          "value": "320+",
+          "label": "Organisations represented"
         },
         {
-          "value": "5",
-          "label": "Event Formats"
+          "value": "311",
+          "label": "Senior leaders"
+        },
+        {
+          "value": "84",
+          "label": "C-suite guests"
         }
       ],
       "locations": [

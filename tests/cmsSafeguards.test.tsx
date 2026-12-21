@@ -20,9 +20,9 @@ import faqs from "../src/content/faq.json";
 const snapshot = community.sections.find(section => section.id === AUDIENCE_SNAPSHOT_ID)!;
 
 test("snapshot preserves current figures, order and labels and tolerates ordinary whitespace", () => {
-  const expected = [{ value: "75", label: "C-suite guests" }, { value: "321", label: "senior leaders*" }, { value: "661", label: "guests across 6 events" }];
+  const expected = [{ value: "630", label: "unique guests" }, { value: "804", label: "attendances across 8 events" }, { value: "107", label: "returning guests" }];
   assert.deepEqual(parseAudienceSnapshot(snapshot.heading), { stats: expected, issues: [] });
-  assert.deepEqual(parseAudienceSnapshot(" 75  —  C-suite guests\r\n\r\n321—senior leaders*\r\n661 — guests across 6 events ").stats, expected);
+  assert.deepEqual(parseAudienceSnapshot(" 630  —  unique guests\r\n\r\n804—attendances across 8 events\r\n107 — returning guests ").stats, expected);
   assert.deepEqual(getAudienceSnapshotIssues(community), []);
 });
 
@@ -43,9 +43,9 @@ test("invalid snapshot drafts show a useful preview warning and last saved figur
   const html = renderToStaticMarkup(<CommunityPreview entry={{ getIn: () => ({ toJS: () => draft }) }} />);
   assert.match(html, /role="alert"/);
   assert.match(html, /last saved figures/);
-  assert.match(html, />75</);
-  assert.match(html, />321</);
-  assert.match(html, />661</);
+  assert.match(html, />630</);
+  assert.match(html, />804</);
+  assert.match(html, />107</);
   assert.doesNotMatch(html, /undefined/);
 });
 

@@ -50,3 +50,13 @@ test("CTA correction preserves action, destination and approved typography", () 
   assert.match(html, /h-\[7\.8rem\] w-\[14\.3rem\]/);
   assert.match(html, /id="partner-community"[^>]*site-section-compact/);
 });
+
+
+test("Partners shows the approved 2026 audience statistics and preserves the community link", () => {
+  const html = renderPartners();
+  const start = html.indexOf('id="partner-authority"');
+  const section = html.slice(start, html.indexOf('</section>', start));
+  for (const value of ["320+", "311", "84", "Organisations represented", "Senior leaders", "C-suite guests", "2026 AUDIENCE SNAPSHOT"]) assert.ok(section.includes(value), value);
+  assert.ok(section.includes('href="/community"'));
+  assert.match(section, /C-suite guests are included in the senior leader count/);
+});

@@ -36,5 +36,5 @@ test("Community reduces its figures, matches label typography and keeps snapshot
   assert.match(snapshot, /grid-cols-\[112px_minmax\(0,1fr\)\]/);
   assert.match(snapshot, /mt-6 max-w-3xl font-body text-sm/);
   assert.doesNotMatch(snapshot, /text-8xl|text-6xl|site-section-compact/);
-  for (const value of ['75', '321', '661', 'C-suite guests', 'senior leaders*', 'guests across 6 events']) assert.ok(snapshot.includes(value));
+  for (const value of ['630', '804', '107', 'unique guests', 'attendances across 8 events', 'returning guests', '17% of guests attended two or more events in 2026']) assert.ok(snapshot.includes(value));
 });
