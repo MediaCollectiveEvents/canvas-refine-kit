@@ -7,6 +7,7 @@ import { focusMainContent, focusPublicFragment } from "@/lib/navigationFocus";
 // Pages
 import Home from "@/pages/Home";
 const Team = lazy(() => import("@/pages/Team"));
+const OffAirStandalone = lazy(() => import("@/pages/OffAirStandalone"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const Events = lazy(() => import("@/pages/Events"));
@@ -109,6 +110,7 @@ const App = () => {
               <Route path="/events/:id" element={<EventDetails />} />
 
               {/* Approved public static Insights. */}
+              <Route path="/off-air-survey/*" element={<OffAirStandalone />} />
               <Route path="/insights" element={<Blog />} />
               <Route path="/insights/:slug" element={<BlogPost />} />
               <Route path="/blog" element={<LegacyBlogRedirect />} />

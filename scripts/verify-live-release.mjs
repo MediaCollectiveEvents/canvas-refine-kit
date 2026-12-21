@@ -9,6 +9,7 @@ const entries = [
   ['/admin/cms.bundle.js', 'admin/cms.bundle.js'], ['/eventhub/', 'eventhub/index.html'],
   ['/eventhub/owner/', 'eventhub/owner/index.html'],
   ['/eventhub/mpts-reception-2027', 'eventhub/index.html'],
+  ['/off-air-survey/', 'index.html'], ['/off-air-survey/content/', 'index.html'],
 ];
 await Promise.all(entries.map(async ([route, file]) => {
   const url = new URL(route, base);

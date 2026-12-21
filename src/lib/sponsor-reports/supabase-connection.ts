@@ -10,6 +10,10 @@ import {projectUrl,publishableKey} from '../event-hub-backend';
 export {projectUrl,publishableKey};
 export type OwnerState={current:number;versions:Version[];introductions:{guestName:string;sponsor:string;requester:string;requestedAt:number;status:string}[]};
 export class FrankfurtOwnerClient {
+  async offAirQuestionnaireResults(): Promise<import('../insights/questionnaire-results').QuestionnaireReport> {
+    return await this.call('/rest/v1/rpc/portal_owner_offair_questionnaire_results', {}) as unknown as import('../insights/questionnaire-results').QuestionnaireReport;
+  }
+
   async audience(action: 'read'|'save'|'remove', data: Record<string,unknown>) {
     return await this.call('/rest/v1/rpc/portal_owner_audience', {p_action:action,p_data:data}) as unknown as AudienceResponse;
   }

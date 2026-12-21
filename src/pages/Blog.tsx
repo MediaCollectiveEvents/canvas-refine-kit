@@ -1,3 +1,4 @@
+import {useLocation,Navigate} from "react-router-dom";
 import { getArticles } from "@/lib/articles";
 import { useState } from "react";
 import { ContactForm } from "@/components/shared/LazyEnquiryForms";
@@ -18,6 +19,8 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
   const { hero, sections } = content;
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const posts = getArticles();
+  const {search}=useLocation();
+  if(new URLSearchParams(search).get("offair-survey")==="1")return <Navigate to="/off-air-survey/" replace/>;
 
   return (
     <div className="min-h-screen bg-background">
