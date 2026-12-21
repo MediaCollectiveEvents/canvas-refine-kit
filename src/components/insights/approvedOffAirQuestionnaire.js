@@ -28,6 +28,7 @@ const subtitles=['','Tell us how we did.','Help us understand what you value mos
 
 const answers={};
 let completed=false;
+let correcting=false;
 let page=0;
 function question(id,title,items,{multiple=false,max=0,required=false}={}){
  const hint=max?'Select up to '+max:multiple?'Select all that apply':'Select one';
@@ -47,19 +48,19 @@ function content(i){
  case 3:return question('topics','Which discussion topics would you most like us to explore?',topics,{multiple:true,max:3});
  case 4:return question('formats','Which event formats interest you?',formats,{multiple:true});
  case 5:return question('channels','How would you like to be kept informed about future events?',channels,{multiple:true})+question('roles','Would you be interested in getting more involved with The Media Collective?',roles,{multiple:true});
- case 6:return `<div class="contact"><label>Full name <span aria-hidden="true">*</span><input name="fullName" required placeholder="Full name" autocomplete="off" maxlength="160"></label><label>Email address <span aria-hidden="true">*</span><input name="email" type="email" required placeholder="Email address" autocomplete="off" maxlength="254"></label></div>
+ case 6:return `<div class="contact"><label>Full name <span aria-hidden="true">*</span><input name="fullName" required placeholder="Full name" autocomplete="off" maxlength="160"></label><label>Email address <span aria-hidden="true">*</span><input name="email" type="email" required placeholder="Email address" autocomplete="email" maxlength="254" aria-describedby="registered-email-hint"></label></div><p class="quiet" id="registered-email-hint">Use the email address you registered with for OFF AIR.</p>
  <div class="privacy"><h2>${icon('lock')} Data usage &amp; privacy</h2><p>We use your responses to improve our events, understand audience interests and manage access to exclusive event content.</p><p>Your individual responses remain confidential. Anonymised, aggregated findings may be shared with event partners and sponsors.</p><p>For details about how we use, protect and retain your personal information, and your data protection rights, please read our <a href="/privacy-policy#event-questionnaires" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Please avoid sharing sensitive personal details in written feedback.</p>
  <label class="check"><input type="checkbox" name="ack" required><span>I acknowledge that I have read the privacy information. <strong>(Required)</strong></span></label>
  <label class="check"><input type="checkbox" name="marketing"><span>I would like to receive emails about future events, industry insights and community initiatives from The Media Collective. (Optional)</span></label>
  <p class="quiet">You can unsubscribe at any time. Access to exclusive event content is not conditional on marketing consent.</p></div><p class="quiet">We will email an access link to your registered address. Your pending feedback expires after 24 hours and is confirmed when you open the link.</p>`;
- case 7:return `<h2 class="subhead">Check your email.</h2><p class="quiet">If your email matches our attendee records, you will receive a personal link to confirm your feedback and access the recordings.</p><p class="copy">Your feedback will help shape our future events, discussions and experiences.</p><section class="end-panel"><h2 class="subhead">Your next OFF AIR</h2>${benefitCards([['Early access','Access to tickets before general release.'],['A guaranteed place','A guaranteed place when you register before the pre-release deadline.'],['Bring a guest','Bring a guest.']])}<p class="copy">Together, we're building a more connected, diverse and inclusive media industry community.</p><p class="copy">We look forward to seeing you again.</p></section><p class="copy">Bringing the media industry together.</p>`;
+ case 7:return `<h2 class="subhead">Check your email.</h2><p class="quiet">If your email matches our attendee records, you will receive a personal link to confirm your feedback and access the recordings.</p><p class="quiet">No email received? Check your junk folder and make sure you used the address you registered with for OFF AIR. You can correct the address or resend the link without answering the questions again, as long as you keep this page open.</p><p class="copy">Your feedback will help shape our future events, discussions and experiences.</p><section class="end-panel"><h2 class="subhead">Your next OFF AIR</h2>${benefitCards([['Early access','Access to tickets before general release.'],['A guaranteed place','A guaranteed place when you register before the pre-release deadline.'],['Bring a guest','Bring a guest.']])}<p class="copy">Together, we're building a more connected, diverse and inclusive media industry community.</p><p class="copy">We look forward to seeing you again.</p></section><p class="copy">Bringing the media industry together.</p>`;
  }
 }
 function screen(i){
  const section=i>0&&i<7;
  const progress=Math.round((i-1)/6*100);
  const step=section?`<div class="progress"><div class="progress-info"><span>Section ${i} of 6</span><span>${i===6?'Final step':progress+'% complete'}</span></div><div class="rail" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${i-1}" style="--progress:${progress}%"><span></span></div></div>`:'';
- const actions=i===0?`<p class="quiet"><a href="/off-air-survey/content/" data-returning>Already completed the questionnaire? Access the recordings</a></p>`:i===7?`<div class="actions"><button type="button" data-content class="primary">Request another access link ${icon('right')}</button></div>`:`<div class="actions"><button type="button" data-back class="secondary">${icon('left')} Back</button><button type="submit" class="primary">${i===6?'Complete questionnaire':'Continue'} ${icon('right')}</button></div>`;
+ const actions=i===0?`<p class="quiet"><a href="/off-air-survey/content/" data-returning>Already completed the questionnaire? Access the recordings</a></p>`:i===7?`<div class="actions"><button type="button" data-correct class="primary">Correct email or resend link ${icon('right')}</button><button type="button" data-content class="secondary">Access recordings</button></div>`:`<div class="actions"><button type="button" data-back class="secondary">${icon('left')} Back</button><button type="submit" class="primary">${i===6?(correcting?'Send access link':'Complete questionnaire'):'Continue'} ${icon('right')}</button></div>`;
  return `<div class="page ${i===0?'welcome-page':''}"><header class="mast"><div class="shell"><div class="brands"><a class="site-logo" href="/" aria-label="The Media Collective home"><picture><source srcset="/uploads/optimised/header-logo-320.webp" type="image/webp"><img src="${logo}" alt="The Media Collective"></picture></a><svg class="off-air-logo" role="img" aria-label="OFF AIR" viewBox="24 60 439 200" width="439" height="200"><image href="${offAirLogo}" width="487" height="325"/></svg></div><div class="strap">Inspire. Connect. Thrive.</div></div></header>
  <div class="canvas"><main class="shell sheet"><div class="${i===0||i===7?'hero':''}">${step}<div class="intro ${i===0?'welcome':''}"><h1 tabindex="-1">${headings[i]}</h1>${subtitles[i]?'<p>'+subtitles[i]+'</p>':''}</div><form autocomplete="off"><div class="${i>0&&i<7?'questions':''}">${content(i)}</div>${actions}</form></div></main>
  <footer class="foot"><div class="shell"><strong>Inspire. Connect. Thrive.</strong><span>OFF AIR · Feedback questionnaire</span></div></footer></div></div>`;
@@ -118,10 +119,12 @@ function render(focus=false){
  });
  form.querySelector('[data-back]')?.addEventListener('click',()=>{save(form);page--;render(true);});
  form.querySelector('[data-returning]')?.addEventListener('click',e=>{e.preventDefault();onReturning();});
+ form.querySelector('[data-correct]')?.addEventListener('click',()=>{completed=false;correcting=true;page=6;render(true);app.querySelector('input[name="email"]').focus();});
  form.querySelector('[data-content]')?.addEventListener('click',()=>onContent());
  if(focus){window.scrollTo(0,0);app.querySelector('h1').focus({preventScroll:true});}
 }
 
 render();
-return {complete(){if(completed)return;completed=true;for(const key of Object.keys(answers))delete answers[key];page=7;render(true);},reset(){completed=false;for(const key of Object.keys(answers))delete answers[key];page=0;render(true);}};
+// Answers remain only in the current page's in-memory form until it is closed or reset, allowing an address correction without collecting feedback twice.
+return {complete(){if(completed)return;completed=true;page=7;render(true);},reset(){completed=false;correcting=false;for(const key of Object.keys(answers))delete answers[key];page=0;render(true);}};
 }

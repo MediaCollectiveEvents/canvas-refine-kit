@@ -6,7 +6,7 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  const headshot=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=20;return c.toDataURL('image/jpeg');});
  await page.route('**/*',async route=>{const u=new URL(route.request().url()),r=route.request();if(u.origin===origin)return route.continue();if(r.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*'}});if(r.method()!=='POST')return route.abort();const body=r.postDataJSON(),path=u.pathname;calls.push({path,body});const json=(data,status=200)=>route.fulfill({status,json:data,headers:{'access-control-allow-origin':'*'}});
  if(path.endsWith('offair_replay_available'))return json(true);
- if(path.endsWith('/offair-replay')){assert.equal(body.action,'link');if(body.answers){assert.equal(body.answers.fullName,'Synthetic Guest');assert.deepEqual(body.answers.values,[0]);assert.equal(body.answers.ack,true);pending=true;}return json({accepted:true});}
+ if(path.endsWith('/offair-replay')){assert.equal(body.action,'link');if(body.answers){assert.equal(body.answers.fullName,'Synthetic Guest');assert.deepEqual(body.answers.values,[0]);assert.equal(body.answers.ack,true);if(body.email==='synthetic@example.invalid')pending=true;}return json({accepted:true});}
  if(path.endsWith('/verify'))return body.token_hash==='a'.repeat(64)?json({access_token:'synthetic',expires_in:3600}):json({},400);
  if(path.endsWith('offair_replay_status'))return json({eligible:true,completed,panels:completed?['the-debrief']:[]});
  if(path.endsWith('offair_replay_finalize')){if(pending&&body.p_request==='12345678-1234-4123-8123-123456789012'){if(failSave){failSave=false;return json({},500);}completed=true;pending=false;}return json({eligible:true,completed,panels:completed?['the-debrief']:[]});}
@@ -53,12 +53,26 @@ test('approved standalone questionnaire, six sections, separate content URL, ver
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="topics"]').count(),8);
  await page.getByRole('button',{name:'Continue',exact:true}).click();assert.equal(await page.locator('input[name="formats"]').count(),8);
  await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Continue',exact:true}).click();
- await page.getByLabel(/Full name/).fill('Synthetic Guest');await page.getByLabel(/Email address/).fill('synthetic@example.invalid');await page.getByLabel(/I acknowledge that I have read/).check();
+ await page.getByLabel(/Full name/).fill('Synthetic Guest');await page.getByLabel(/Email address/).fill('wrong@example.invalid');await page.getByLabel(/I acknowledge that I have read/).check();
  assert.equal(calls.filter(x=>/offair_replay_submit|\/offair-replay$|\/verify$|speaker_public/.test(x.path)).length,0);
  await page.getByRole('button',{name:'Complete questionnaire',exact:true}).click();
  await page.getByRole('heading',{name:'Thank you.',exact:true}).waitFor();
  assert.equal(await page.getByLabel('Email verification code').count(),0);
  assert.equal(await page.getByRole('region',{name:'Panel discussions',exact:true}).count(),0);
+ assert.ok(!pending&&!completed,'Unmatched address must not create a pending response');
+ await page.getByText(/No email received\?/).waitFor();
+ const firstPayload=calls.filter(x=>x.path.endsWith('/offair-replay')&&x.body.answers).at(-1).body;
+ assert.equal(firstPayload.email,'wrong@example.invalid');
+ await page.getByRole('button',{name:'Correct email or resend link'}).click();
+ assert.equal(await page.getByLabel(/Full name/).inputValue(),'Synthetic Guest');
+ assert.equal(await page.getByLabel(/Email address/).inputValue(),'wrong@example.invalid');
+ assert.ok(await page.getByLabel(/I acknowledge that I have read/).isChecked());
+ await page.getByLabel(/Email address/).fill('synthetic@example.invalid');
+ await page.getByRole('button',{name:'Send access link',exact:true}).click();
+ await page.getByRole('heading',{name:'Thank you.',exact:true}).waitFor();
+ const correctedPayload=calls.filter(x=>x.path.endsWith('/offair-replay')&&x.body.answers).at(-1).body;
+ assert.equal(correctedPayload.email,'synthetic@example.invalid');
+ assert.deepEqual(correctedPayload.answers,firstPayload.answers,'Correction must preserve all six sections');
  assert.ok(pending&&!completed);
  await page.goto(origin+'/off-air-survey/content/#offair_token='+'a'.repeat(64)+'&request=12345678-1234-4123-8123-123456789012');
  await page.getByRole('button',{name:'Retry',exact:true}).click();
