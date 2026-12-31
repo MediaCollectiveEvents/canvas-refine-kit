@@ -431,6 +431,7 @@ const EventRegistrationForm = ({
                       {eventUpdatesOnly ? "We use your details to record your request for emails announcing new Media Collective events." : "We use the details you provide to handle your enquiry and any relevant event follow-up."} Contact information is not automatically shared with all partners. Any sharing remains subject to explicit consent and our Privacy Policy. You can withdraw your consent at any time by contacting us. For full details, please review our{" "}
                       <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
                     </p>
+                    <p className="mt-3">This form uses Google reCAPTCHA to prevent spam. If you prefer not to use the form or cannot complete verification, email <a href="mailto:chris@mediacollective.events" className="text-primary underline underline-offset-4">chris@mediacollective.events</a>.</p>
                   </div>
 
                   <FormField control={form.control} name="gdprConsent" render={({

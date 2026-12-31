@@ -40,6 +40,7 @@ export default function Footer({ hideAttendanceCTA = false }: { hideAttendanceCT
           {!isAdmin && <CookieSettingsButton className={linkClassName} />}
         </nav>
       </div>
+      <p className="site-container pb-4 text-sm leading-relaxed text-white/80 sm:text-center">The Media Collective is operated by Modula Media Ltd. Registered in England and Wales, company no. 12965776. Registered office: 10 Heathfield Terrace, London W4 4JE.</p>
     </footer>
     </>
   );

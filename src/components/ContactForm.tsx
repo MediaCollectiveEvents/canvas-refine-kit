@@ -140,7 +140,7 @@ export default function ContactForm({ open, onOpenChange, context, enquirySubjec
               </FormItem>
             )} />
             <p className="text-base leading-relaxed text-muted-foreground">
-              We use your details to respond to your enquiry. Read our <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
+              We use your details to respond to your enquiry. This form uses Google reCAPTCHA to prevent spam. If you prefer not to use the form, email <a href="mailto:chris@mediacollective.events" className="text-primary underline underline-offset-4">chris@mediacollective.events</a>. Read our <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
             </p>
             {verification.siteKey && <ReCAPTCHA
               key={verification.attempt}

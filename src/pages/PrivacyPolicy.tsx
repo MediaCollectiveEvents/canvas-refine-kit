@@ -57,7 +57,7 @@ const PrivacyPolicy = () => {
               Privacy Policy
             </h1>
             <p className="text-muted-foreground font-display text-sm uppercase tracking-widest">
-              Last Updated: 21 December 2026
+              Last updated: 31 December 2026
             </p>
           </motion.div>
         </div>
@@ -81,7 +81,7 @@ const PrivacyPolicy = () => {
                 This Privacy Policy explains how {controllerName} ("we", "our" or "us") handles personal data when you use The Media Collective website, register for our events, or interact with our services.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                This policy complies with the General Data Protection Regulation (GDPR) (EU) 2016/679 and the UK GDPR. By using our services, you acknowledge that you have read and understood this Privacy Policy.
+                This notice explains your rights under UK data protection law and, where applicable, EU data protection law. Reading this notice or using our website does not itself give us your consent to marketing, analytics or any other optional processing.
               </p>
             </div>
 
@@ -96,7 +96,8 @@ const PrivacyPolicy = () => {
               <div className="bg-muted/50 p-6 rounded-lg">
                 <p className="text-foreground font-body">
                   <strong>Email:</strong> <PrivacyEmailLink /><br />
-                  <strong>Address:</strong> {controllerName}, {controllerAddress}
+                  <strong>Registered office:</strong> {controllerName}, {controllerAddress}<br />
+                  <strong>Company number:</strong> <a href="https://find-and-update.company-information.service.gov.uk/company/12965776" className="text-primary underline underline-offset-4">12965776</a> (England and Wales)
                 </p>
               </div>
             </div>
@@ -114,9 +115,9 @@ const PrivacyPolicy = () => {
                 3.1 Information You Provide Directly
               </h3>
               <ul className="list-disc pl-6 text-muted-foreground font-body space-y-2 mb-4">
-                <li><strong>Identity Data:</strong> Full name, job title, company name</li>
+                <li><strong>Identity Data:</strong> Full name, job title, company name and, where relevant, professional profile details</li>
                 <li><strong>Contact Data:</strong> Email address, phone number, business address</li>
-                <li><strong>Event Preferences:</strong> Events you wish to attend, sponsorship interests, speaking opportunities</li>
+                <li><strong>Event Preferences:</strong> Events you wish to attend, invitation and attendance status, sponsorship interests, speaking opportunities</li>
                 <li><strong>Communications:</strong> Correspondence with us, feedback, and survey responses</li>
               </ul>
 
@@ -127,6 +128,10 @@ const PrivacyPolicy = () => {
                 <li><strong>Technical Data:</strong> IP address, browser type, device information, operating system</li>
                 <li><strong>Cookie Data:</strong> Information collected through cookies and similar technologies (see the <a href="#cookies" className="text-primary underline underline-offset-4">Cookies section</a> below)</li>
               </ul>
+              <h3 className="font-display text-lg uppercase tracking-wide text-foreground mb-3 mt-6">3.3 Information from other sources</h3>
+              <p className="text-muted-foreground font-body leading-[1.7]">
+                We also receive information from Eventbrite registrations and check-in records, event collaborators and guest bookings, and professional sources such as LinkedIn connections and publicly available company or professional profiles. These may include your name, business contact details, employer, job title, profile link and registration or attendance history. We use these records to administer events, reconcile attendance and keep professional information accurate; their availability does not by itself permit marketing or disclosure to a sponsor. If we receive information about you indirectly, you can ask us about its source and how it is being used.
+              </p>
             </div>
 
             {/* Legal Basis */}
@@ -135,41 +140,29 @@ const PrivacyPolicy = () => {
                 4. Legal Basis for Processing
               </h2>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We process your personal data based on the following legal grounds under GDPR Article 6:
+                The basis for processing depends on why we need your information. The following explains our purposes and the relevant lawful grounds.
               </p>
-              <ul className="list-disc pl-6 text-muted-foreground font-body space-y-3">
-                <li>
-                  <strong>Consent (Article 6(1)(a)):</strong> When you explicitly consent to receive marketing communications or register for events
-                </li>
-                <li>
-                  <strong>Contract (Article 6(1)(b)):</strong> When processing is necessary to fulfill our contractual obligations, such as event registration
-                </li>
-                <li>
-                  <strong>Legitimate Interests (Article 6(1)(f)):</strong> For business operations, improving our services, and networking facilitation, where such interests are not overridden by your rights
-                </li>
-                <li>
-                  <strong>Legal Obligation (Article 6(1)(c)):</strong> When we are required to process data to comply with legal requirements
-                </li>
-              </ul>
+              <dl className="space-y-4 text-muted-foreground font-body leading-[1.7]">
+                <div><dt className="font-semibold text-foreground">Enquiries and invitations</dt><dd>We use your details to respond to your request and review invitations. Our legitimate interests are responding to enquiries and organising events. Where you ask us to take steps towards a booking or agreement, we use the information necessary for those steps.</dd></div>
+                <div><dt className="font-semibold text-foreground">Registration, attendance and event administration</dt><dd>We process information needed for an event booking or agreement (contract). For check-in, reconciling records and arranging event logistics where not required by a contract, our legitimate interests are accurate attendance records and effective event administration.</dd></div>
+                <div><dt className="font-semibold text-foreground">Event feedback, recordings and future-event interest</dt><dd>Our legitimate interests are improving our programmes, understanding guest feedback and limiting attendee-only content to eligible guests. We distinguish these activities from optional marketing. See the event questionnaire section for details and retention.</dd></div>
+                <div><dt className="font-semibold text-foreground">Professional and partner relationships</dt><dd>Our legitimate interests are keeping relevant business contacts accurate, arranging event participation and facilitating introductions. Where an agreement requires processing, we rely on contract for the necessary information. We require explicit consent to share identifiable guest details with event partners for networking. Registering for an event or agreeing to its booking terms does not, on its own, give that permission.</dd></div>
+                <div><dt className="font-semibold text-foreground">Event updates and optional analytics</dt><dd>We rely on consent for event-update subscriptions and optional website analytics. We record subscription preferences, honour withdrawals and retain limited suppression information to avoid contacting people who have opted out. Event registration alone is not consent to marketing.</dd></div>
+                <div><dt className="font-semibold text-foreground">Security and legal obligations</dt><dd>Our legitimate interests are protecting the website, verifying submissions, managing access and preventing misuse. We rely on legal obligation where law requires us to keep or disclose records.</dd></div>
+              </dl>
+              <p className="mt-4 text-muted-foreground font-body leading-[1.7]">
+                When we rely on legitimate interests, we take account of the impact on you and your right to object. Where we rely on consent, you may withdraw it at any time. See sections 6–11 for information about sharing, retention and choices.
+              </p>
             </div>
 
-            {/* How We Use Your Data */}
             <div className="mb-12">
-              <h2 className="font-display text-2xl font-medium text-foreground mb-4">
-                5. How We Use Your Data
-              </h2>
+              <h2 className="font-display text-2xl font-medium text-foreground mb-4">5. Required and optional information</h2>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We use your personal data for the following purposes:
+                We mark required fields on our forms. The confirmation on an enquiry form relates only to handling that request; it is not permission to send unrelated marketing or to share your information with sponsors. If you do not give us the details needed to respond, assess an invitation, confirm a booking or verify eligibility, we may not be able to complete that request. Marketing subscriptions and analytics are separate, optional choices and are not conditions of registering or attending.
               </p>
-              <ul className="list-disc pl-6 text-muted-foreground font-body space-y-2">
-                <li>To process event registrations and manage your attendance</li>
-                <li>To communicate about upcoming events, industry news, and opportunities</li>
-                <li>To facilitate networking between members and attendees</li>
-                <li>To process sponsorship and speaking inquiries</li>
-                <li>To improve our website and services</li>
-                <li>To comply with legal and regulatory requirements</li>
-                <li>To send marketing communications (with your consent)</li>
-              </ul>
+              <p className="text-muted-foreground font-body leading-[1.7]">
+                We use automated checks to identify possible spam, verify email and attendance eligibility, and control access to restricted content. If a check prevents you from accessing a service, contact us so a person can review your case. You can also ask us about any profiling or automated decisions affecting you and request a review where applicable.
+              </p>
             </div>
 
             {/* Data Sharing */}
@@ -182,15 +175,15 @@ const PrivacyPolicy = () => {
               </p>
               <ul className="list-disc pl-6 text-muted-foreground font-body space-y-2 mb-4">
                 <li><strong>Event Venues:</strong> To facilitate event logistics and attendance management</li>
-                <li><strong>Service Providers:</strong> Trusted third parties who assist with email delivery and website hosting (under strict data processing agreements)</li>
-                <li><strong>Event Sponsors:</strong> Only with your explicit consent and for networking purposes</li>
+                <li><strong>Service Providers:</strong> IONOS (website hosting), Supabase (event records and authentication), Google (forms, verification and optional analytics), Resend (email delivery), HubSpot (event updates and contact management), Eventbrite (ticketing and registration) and Cloudflare (optional web analytics)</li>
+                <li><strong>Event partners:</strong> Approved event partners may use event-specific guest information to arrange participation, relevant introductions and follow-up. Sharing identifiable guest information requires explicit consent; permission to share is separate from consent to receive marketing.</li>
                 <li><strong>Legal Authorities:</strong> When required by law or to protect our legal rights</li>
               </ul>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                All third-party processors are required to implement appropriate security measures and process data only on our instructions.
+                Service providers may act as our processors or, depending on the service, as separate controllers for their own purposes. Our event-partner terms restrict access to authorised teams and prohibit unrelated marketing, resale and onward sharing. The Event Hub may display guest names, companies, roles, professional profile links and registration or attendance information to authorised partners; contact details are subject to separate event-specific permissions. Event partners do not receive identifiable questionnaire answers.
               </p>
               <p className="mt-4 text-muted-foreground font-body leading-[1.7]">
-                We use {contactEnquiriesOnSupabase ? "Supabase" : "Google Apps Script and Google Sheets"} for contact enquiries. We use Google reCAPTCHA to help prevent automated submissions.
+                We use {contactEnquiriesOnSupabase ? "Supabase" : "Google Apps Script and Google Sheets"} for contact enquiries. We use Google reCAPTCHA to help prevent automated submissions. When speakers or partners provide profile, logo, biography, headshot and contact information for event administration, we use the details to coordinate their participation. Where publication is agreed, approved public speaker or partner information may appear on our website and event materials.
               </p>
               <p className="mt-4 text-muted-foreground font-body leading-[1.7]">
                 Requesting an event invitation does not subscribe you to event updates.
@@ -216,7 +209,7 @@ const PrivacyPolicy = () => {
                     </tr>
                     <tr>
                       <th scope="row">{aboutEnquiriesOnSupabase ? "Partnership enquiries" : "Partnership and other event enquiries"}</th>
-                      <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
+                      <td>Name, email address, company, event or series of interest, how you want to take part and the confirmation required by the form.</td>
                       <td>{partnershipEnquiriesEnabled
                         ? "We record partnership enquiries in Supabase so we can review your interests and follow up. Resend uses your email address to send an acknowledgement."
                         : "We record the enquiry in Google Sheets via Google Apps Script so we can review your interests and follow up."}</td>
@@ -224,13 +217,13 @@ const PrivacyPolicy = () => {
                     </tr>
                     {aboutEnquiriesOnSupabase && <tr>
                       <th scope="row">About page enquiry</th>
-                      <td>Name, email address, company, event or series of interest, how you want to take part and consent to process the request.</td>
+                      <td>Name, email address, company, event or series of interest, how you want to take part and the confirmation required by the form.</td>
                       <td>We record the enquiry in Supabase so we can review it and follow up.</td>
                       <td>Generally up to 12 months after the enquiry closes.</td>
                     </tr>}
                     <tr>
                       <th scope="row">Event invitation request</th>
-                      <td>Name, email address, company, event of interest, attendance choice and consent to process the request.</td>
+                      <td>Name, email address, company, event of interest, attendance choice and the confirmation required by the form.</td>
                       <td>We record the request in {usesSupabaseEventEnquiries ? "Supabase" : "Google Sheets via Google Apps Script"} to review it and contact you about the outcome.</td>
                       <td>Generally up to 12 months after the event or final decision, whichever is later.</td>
                     </tr>
@@ -244,7 +237,7 @@ const PrivacyPolicy = () => {
                           <td>{usesSupabaseEventEnquiries
                             ? "We keep evidence of your consent in Supabase."
                             : "We record the request and consent evidence in Google Sheets via Google Apps Script."} We use HubSpot to manage event updates and unsubscribe preferences.</td>
-                          <td>We review subscriptions after 12 months without meaningful engagement. We keep consent evidence while we rely on it and review what we need to retain after you unsubscribe.</td>
+                          <td>We review subscriptions after 12 months without engagement. We keep consent evidence while we rely on it and review what we need to retain after you unsubscribe.</td>
                         </>
                       )}
                     </tr>
@@ -255,7 +248,7 @@ const PrivacyPolicy = () => {
 
             <div className="mb-12" id="event-questionnaires">
               <h2 className="font-display text-2xl font-medium text-foreground mb-4">Event questionnaires and attendee-only content</h2>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">For OFF AIR, we use your verified email and our reviewed registration and attendance records to confirm that you attended. We collect your name, questionnaire answers, privacy acknowledgement, optional marketing choice and submission date. We use these to administer access to the recordings and transcripts, evaluate our events and plan future programmes. We use Supabase for authentication and secure storage and our configured email service to deliver personal access links. Pending questionnaire answers expire after 24 hours if you do not confirm your email by opening the link; expired drafts are removed by scheduled cleanup.</p>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">For OFF AIR, we use your verified email and our reviewed registration and attendance records to confirm that you attended. We collect your name, questionnaire answers, privacy acknowledgement, optional marketing choice and submission date. We use these to administer access to the recordings and transcripts, evaluate our events and plan future programmes. We use Supabase for authentication and storage and Resend to deliver personal access links. Pending questionnaire answers expire after 24 hours if you do not confirm your email by opening the link; expired drafts are removed by scheduled cleanup.</p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">You may optionally record interest in attending the next OFF AIR event or bringing a guest on the recordings page. We use your selections to plan the event and administer early access; they do not reserve tickets, send invitations, collect guest personal details or change your marketing preferences. Authorised staff can view your choices. You can change or withdraw them on the recordings page; we retain them for up to 12 months after the last update and remove them when you withdraw.</p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">Individual answers are restricted to authorised staff and the service providers needed to operate the service. Event partners do not have access to identifiable questionnaire results. We may share genuinely anonymised aggregate findings, after assessing the risk of identifying individuals. Please do not include sensitive personal details about yourself or others in free-text responses.</p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">Completion of the questionnaire is required to access these recordings; you can choose not to submit it and forgo access. Agreeing to marketing emails is optional and does not affect access. An unticked marketing box does not alter existing email preferences. Contact us if you cannot verify your email, believe your attendance record is incorrect, or want to discuss an objection to this processing.</p>
@@ -273,19 +266,19 @@ const PrivacyPolicy = () => {
               <ul className="list-disc pl-6 text-muted-foreground font-body space-y-2">
                 <li><strong>Enquiries:</strong> We generally keep them for up to 12 months after they close.</li>
                 <li><strong>Event and invitation requests:</strong> We generally keep them for up to 12 months after the event or final decision, whichever is later.</li>
-                <li><strong>Event updates:</strong> We review subscriptions after 12 months without meaningful engagement, such as a reply, link click or event registration. We keep evidence of consent while we rely on it to send you updates. After you unsubscribe, we review what evidence we still need to keep and retain the minimum information needed to respect your choice.</li>
-                <li><strong>Google Analytics:</strong> Event-data and user-data retention are both set to 2 months, with reset on new user activity disabled. These controls concern detailed data associated with identifiers and do not limit most standard aggregated reports.</li>
-                <li><strong>Cloudflare Web Analytics:</strong> Published reporting and aggregation periods are described below. Total deletion timing remains unverified.</li>
+                <li><strong>Event updates:</strong> We review subscriptions after 12 months without engagement, such as a reply, link click or event registration. We keep evidence of consent while we rely on it to send you updates. After you unsubscribe, we review what evidence we still need to keep and retain the minimum information needed to respect your choice.</li>
+                <li><strong>Event Hub and professional records:</strong> We retain records while needed for current event administration, managing our professional relationships and keeping attendance history accurate. Event partner access and downloads must be limited to the agreed event and the period necessary for that purpose.</li>
+                <li><strong>Questionnaire answers and analytics:</strong> See the event questionnaire section and <a href="#cookies" className="text-primary underline underline-offset-4">section 11</a> for their specific retention periods.</li>
               </ul>
             </div>
 
             {/* Your Rights */}
             <div className="mb-12">
               <h2 className="font-display text-2xl font-medium text-foreground mb-4">
-                8. Your Rights Under GDPR
+                8. Your data protection rights
               </h2>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Under GDPR, you have the following rights regarding your personal data:
+                Depending on the circumstances, you have the following rights regarding your personal data:
               </p>
               <ul className="list-disc pl-6 text-muted-foreground font-body space-y-3">
                 <li>
@@ -304,7 +297,7 @@ const PrivacyPolicy = () => {
                   <strong>Right to Data Portability (Article 20):</strong> Receive your data in a structured, machine-readable format
                 </li>
                 <li>
-                  <strong>Right to Object (Article 21):</strong> Object to processing based on legitimate interests or for direct marketing
+                  <strong>Right to Object (Article 21):</strong> You can object to processing based on legitimate interests. You can object to direct marketing at any time, and we must stop using your information for that purpose.
                 </li>
                 <li>
                   <strong>Right to Withdraw Consent:</strong> Withdraw consent at any time without affecting the lawfulness of prior processing. For event updates, use the unsubscribe link in any update email or contact us at <PrivacyEmailLink />.
@@ -321,8 +314,17 @@ const PrivacyPolicy = () => {
                 9. International Data Transfers
               </h2>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                The service providers described in this notice may process personal data outside the UK. You can contact us for details about where your information is processed and the safeguards that apply to any international transfer.
+                Our main Event Hub database is hosted by Supabase in Frankfurt, Germany. Some providers may process personal data outside the UK or European Economic Area (EEA), including in the United States. The location of a database does not necessarily determine where support, email delivery or other services process data. For restricted transfers, the applicable safeguards may include adequacy regulations, approved contractual clauses and the UK International Data Transfer Addendum. You can contact us for details of the applicable arrangements, countries and copies of relevant safeguards.
               </p>
+              <ul className="mt-4 list-disc pl-6 text-muted-foreground font-body space-y-2">
+                <li><a className="text-primary underline" href="https://supabase.com/legal/customer-resources/data-processing-addendum">Supabase</a> describes its international transfer clauses and UK addendum in its data processing terms.</li>
+                <li><a className="text-primary underline" href="https://resend.com/legal/dpa">Resend</a> publishes contractual safeguards for its email service.</li>
+                <li><a className="text-primary underline" href="https://legal.hubspot.com/dpa">HubSpot</a> describes its transfer mechanisms, including approved clauses.</li>
+                <li><a className="text-primary underline" href="https://business.safety.google/adsdatatransfers/">Google</a> describes transfer mechanisms for analytics; its <a className="text-primary underline" href="https://policies.google.com/privacy">privacy policy</a> explains other Google services.</li>
+                <li><a className="text-primary underline" href="https://www.cloudflare.com/trust-hub/gdpr/">Cloudflare</a> describes its international transfer safeguards in its GDPR information.</li>
+                <li><a className="text-primary underline" href="https://www.ionos.co.uk/help/index.php?id=3212">IONOS</a> describes its hosting data processing agreements; <a className="text-primary underline" href="https://www.eventbrite.co.uk/help/en-gb/articles/891292/">Eventbrite</a> publishes its registration service sub-processors.</li>
+              </ul>
+              <p className="mt-4 text-muted-foreground font-body leading-[1.7]">These links describe providers' published arrangements; the safeguards applicable to particular records depend on the service, location and agreement in use.</p>
             </div>
 
             {/* Security */}
@@ -380,34 +382,23 @@ const PrivacyPolicy = () => {
               </div>
               <h3 className="font-display text-lg text-foreground mb-3 mt-6">Analytics and preferences</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                With your permission, we use Google Analytics and Cloudflare Web Analytics to understand site usage and performance and improve the website. Neither analytics script loads or sends measurement requests until you accept analytics. Rejecting analytics leaves both services off. Google Analytics uses first-party _ga and _ga_… cookies; Cloudflare documents its beacon as not using cookies or browser storage. That description does not decide its privacy classification.
+                With your permission, we use Google Analytics and Cloudflare Web Analytics to understand site usage and performance. Neither analytics script loads or sends measurement requests until you accept. Rejecting analytics leaves both services off. Advertising consent stays denied and advertising personalisation is disabled. We do not replay visits made before acceptance.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Google Consent Mode defaults analytics and advertising consent to denied. Acceptance grants analytics only before GA4 configuration. Advertising consent stays denied; Google signals and advertising personalisation signals are disabled. Route visits begin with the page you are viewing when you accept; earlier visits are not replayed.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We remember your choice in this browser's local storage under tmc.analytics-consent.v2, with the choice, format version and time it was saved. It applies to both analytics services. The saved choice expires after 180 days, for both acceptance and rejection, or sooner if changed or cleared by you or your browser. Expiry is evaluated on the next document load or cross-tab preference update, so a long-open form is not abruptly reloaded solely because time passes. Choices are separate between browsers and between production and staging origins. Invalid or expired stored records are discarded. Clearing storage or an invalid/expired preference brings the choice interface back and keeps analytics blocked. The earlier GA-only preference is not treated as permission for Cloudflare.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Use Cookie settings to review or change your choice. Withdrawing acceptance requires a reload to unload both analytics runtimes. The interface warns that unfinished registration/enquiry entries will be lost and offers Keep current choice or Reject and reload. Dirty forms also request a browser warning on document unload, including when another tab withdraws analytics. Cancelling the interface warning retains the existing choice and form values. Form values are not stored across reloads. Accessible GA cookies are cleared on withdrawal; this does not erase data providers have already received. Requests already sent before withdrawal cannot be recalled.
+                {preferenceDays === null ? "We remember your choice until you change it or clear browser storage." : `Your saved choice expires after ${preferenceDays} days.`} You can change it sooner using Cookie settings. If you withdraw acceptance, the page reloads to stop analytics; finish any unfinished forms first. Choose Keep current choice or Reject and reload. Cancelling the warning keeps your choice and form values. We clear accessible Google Analytics cookies on withdrawal; this does not erase data already received by the providers.
               </p>
               <h3 className="font-display text-lg text-foreground mb-3 mt-6">Provider retention</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                In our Google Analytics property, event-data and user-data retention are both set to 2 months, with reset on new user activity disabled. These provider controls concern detailed data associated with identifiers and do not limit most standard aggregated reports. They are separate from the 180-day browser preference.
+                In Google Analytics, event-data and user-data retention are both set to 2 months, with reset on new user activity disabled. These settings apply to detailed data, not most aggregated reports.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                According to Cloudflare's published Web Analytics documentation, unsampled beacon data is retained for 7 days and is then aggregated for longer-term storage; reports provide access to the previous six months. These are provider-published details, not independently verified account settings or a promise of complete deletion after either period. The reviewed site settings expose no retention control. Cloudflare's total deletion timing, backend retention and any alternative account controls remain unverified.
+                According to <a className="text-primary underline" href="https://developers.cloudflare.com/web-analytics/faq/">Cloudflare's documentation</a>, unsampled beacon data is retained for 7 days, then aggregated for longer-term storage; reports cover the previous six months. These periods do not mean all data is deleted at those times. We have not established a total deletion deadline.
               </p>
-              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Fonts and verification, separate from analytics</h3>
+              <h3 className="font-display text-lg text-foreground mb-3 mt-6">Fonts and form verification</h3>
               <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                We serve Montserrat, Source Sans 3 and Satisfy directly from this website.
+                We serve Montserrat, Source Sans 3 and Satisfy directly from this website. We use Google reCAPTCHA to protect forms against automated submissions. It starts when you open a contact form or reach verification in an invitation or subscription form, not just from browsing the website. It may continue to run after the form is closed until the page is reloaded. Google may process device and connection information; see its <a className="text-primary underline" href="https://policies.google.com/privacy">privacy policy</a>. Form verification operates independently of your analytics choice. If you prefer not to use it or cannot complete the verification, contact us at <PrivacyEmailLink />.
               </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Google reCAPTCHA helps assess automated form submissions and is independent of the analytics choice. No reCAPTCHA script is loaded by the closed lazy forms on initial Home/event load. Registration first loads its form on opening, and mounts reCAPTCHA at the consent/verification step. The contact form needs verification for its one-page submission flow and mounts reCAPTCHA on first opening. Once opened, form components remain mounted to preserve values; closing them does not unload third-party code that has already loaded. Google documents _GRECAPTCHA for its risk analysis, and other Google/partitioned storage depends on the browser and existing Google session. This description does not classify these services as legally necessary or exempt.
-              </p>
-              <p className="text-muted-foreground font-body leading-[1.7] mb-4">
-                Section 6 explains which services receive your data when you submit an enquiry, request an invitation or sign up for event updates.
-              </p>
+              <p className="text-muted-foreground font-body leading-[1.7] mb-4">Section 6 explains which services receive data from website forms.</p>
             </div>
 
             {/* Children */}
@@ -439,7 +430,7 @@ const PrivacyPolicy = () => {
                 If you have concerns about how we handle your personal data, you can contact us at <PrivacyEmailLink />.
               </p>
               <p className="text-muted-foreground font-body leading-[1.7]">
-                You also have the right to lodge a complaint with a supervisory authority. In the UK, this is the Information Commissioner's Office (ICO): <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">ico.org.uk</a>
+                You also have the right to complain to the <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Information Commissioner’s Office (ICO)</a>. Where EU GDPR applies, you can complain to the relevant EU data protection authority, including in the country where you live or work.
               </p>
             </div>
 
@@ -447,7 +438,7 @@ const PrivacyPolicy = () => {
         </div>
       </section>
 
-      <ClosingCTA heading="Contact Us"
+      <ClosingCTA heading="Contact us"
         support={<><p>For any questions or concerns about this Privacy Policy or your personal data, please contact:</p><p><strong>{controllerName}</strong><br />{controllerAddress}</p></>}
         action={<Button variant="brand" size="lg" asChild><a href={`mailto:${privacyEmail}`}>Email: {privacyEmail}</a></Button>} />
       </main>
