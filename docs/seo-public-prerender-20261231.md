@@ -18,3 +18,9 @@ Google guidance: https://developers.google.com/search/docs/crawling-indexing/jav
 3. Confirm CI completion before release. Confirm main and staging are unchanged until explicit approval. No credentials, real form submissions or new mail.
 4. After approved deployment, verify the exact live HTML content, canonical URLs, distinct titles, BlogPosting, robots metadata on OFF AIR survey/content, and private access. Then use Search Console's URL Inspection on Home, Events, Partners and Insights and submit the existing sitemap if needed. Indexing/ranking is not guaranteed.
 5. Rebuild when public CMS content or event status changes (same regular deployment workflow). Preserve numeric URLs for existing links; readable slugs can be a separate approved redirect migration.
+
+## Local validation recorded
+- Production-target build and payload passed for 17 canonical public routes; initial HTML contains one public H1 on each route. A separate local HTML pass verified all image URLs resolve and the private shell is empty and noindex.
+- Staging-target build and payload passed; staging noindex header and client-only private entry retained.
+- TypeScript application check passed after a type-only annotation for the existing legacy keyword removal in article normalisation. 43 focused SEO, routing, consent and payload tests and 31 isolated portal/walk-in/prerender test cases passed.
+- Actual interactive browser run could not run on the local computer because its Chromium executable was unavailable and the browser download was blocked. The isolated GitHub workflow installs the project's previously pinned Playwright version and must pass the browser checks before release.

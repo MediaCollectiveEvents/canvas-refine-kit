@@ -35,8 +35,11 @@ export function checkDeployPayload(root = process.cwd(), payload = "dist", targe
       assert.doesNotMatch(body, /<script\b|<form\b|<iframe\b|name="captchaToken"|\/off-air-survey\/content\//i, `Unexpected interactive or gated content in static HTML: ${route.file}`);
       // A content-identical asset can have a different emitted file name in
       // the SSR compilation. The static markup must use the client payload.
-      for (const [, value] of body.matchAll(/\b(?:src|srcset)="([^"]*)"/gi)) {
-        for (const [, url] of value.matchAll(/(?:^|[ ,])(\/assets\/[^,\s"]+)/g)) {
+      for (const [, attr, value] of body.matchAll(/\b(src|srcset)="([^"]*)"/gi)) {
+        // src can contain a literal space in established filenames. srcset
+        // descriptors, if present, must be stripped from each candidate.
+        const urls = attr.toLowerCase() === "srcset" ? value.split(",").map(item => item.trim().replace(/\s+[\d.]+[wx]$/, "")) : [value];
+        for (const url of urls.filter(item => item.startsWith("/assets/"))) {
           assert.ok(existsSync(resolve(root, payload, decodeURIComponent(url.slice(1)))), `Missing prerender asset ${url} in ${route.file}`);
         }
       }
