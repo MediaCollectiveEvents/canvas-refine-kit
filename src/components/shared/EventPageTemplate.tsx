@@ -14,6 +14,7 @@ import { formatEventDate, getEventCapacity, isPastEvent, type EventItem } from "
 import { getEventImage } from "@/lib/eventImages";
 import { getEventTimeZoneLabel } from "@/lib/eventTimeZone";
 import type { ReactNode } from "react";
+import { getArticlesForEvent } from "@/lib/articles";
 
 export const DEFAULT_EVENT_ATTENDANCE = "Free to attend. Places are limited and invitations are carefully curated.";
 export const DEFAULT_EVENT_CTA_COPY = "If you would like to attend, please submit a request for an invitation.\n\nAttendance is free, with guest numbers intentionally limited to maintain a welcoming and balanced environment.";
@@ -29,8 +30,9 @@ function CopySection({ title, children }: { title: string; children: ReactNode }
   </section>;
 }
 
-export default function EventPageTemplate({ event, onRequest, context, participantSources }: {
-  event: EventItem; onRequest: () => void; context?: ReactNode; participantSources?: EventParticipantSources;
+export default function EventPageTemplate({ event, onRequest, onEventUpdates, context, participantSources }: {
+  event: EventItem; onRequest: () => void; onEventUpdates?: (trigger: HTMLButtonElement) => void;
+  context?: ReactNode; participantSources?: EventParticipantSources;
 }) {
   const party = isDecompressionParty(event);
   const mpts = isMptsReception(event);
@@ -39,6 +41,10 @@ export default function EventPageTemplate({ event, onRequest, context, participa
   const highlights = !party && !!event.heroHighlights?.length;
   const dateLabel = party && Number.isFinite(Date.parse(event.date)) ? new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(event.date)) : formatEventDate(event.date);
   const past = isPastEvent(event);
+  const offAirRecap = past && isOffAir(event);
+  const offAirAnalysis = offAirRecap
+    ? getArticlesForEvent(event.id).find(article => article.slug === "off-air-2026-beyond-broadcast")
+    : undefined;
   const closed = event.statusLabel?.toLowerCase() === "registration closed";
   const image = getEventImage(event);
   const zone = getEventTimeZoneLabel(event);
@@ -58,9 +64,14 @@ export default function EventPageTemplate({ event, onRequest, context, participa
     : closed ? <p className="text-muted-foreground">Registration closed</p>
     : event.registrationLink ? <Button asChild variant="brand" size={large ? "lg" : "default"}><a href={event.registrationLink}>{actionLabel}</a></Button>
     : <Button variant="brand" size={large ? "lg" : "default"} onClick={onRequest}>{actionLabel}</Button>;
+  const updatesButton = (prominent = false) => onEventUpdates && (
+    <Button variant={prominent ? "brand" : "outline"} onClick={click => onEventUpdates(click.currentTarget)}>
+      Get updates about future events
+    </Button>
+  );
   const heading = <>
     <p className="site-eyebrow mb-5 text-primary">{past ? "Completed event" : partner ? "Partner Event" : party ? `IBC ${event.date.slice(0, 4)}` : event.statusLabel || "Upcoming Event"}</p>
-    <h1 className="site-page-h1 break-words font-display text-3xl font-light leading-tight md:text-5xl">{event.title}</h1>
+    <h1 className="site-page-h1 break-words font-display text-3xl font-light leading-tight md:text-5xl">{offAirRecap ? "OFF AIR 2026 recap" : event.title}</h1>
     {highlights && <ul aria-label="Event highlights" className="mt-4 flex flex-wrap gap-2 lg:flex-nowrap lg:gap-1 xl:gap-2">
       {event.heroHighlights!.map((label, index) => <li key={index}><Badge variant="outline" className="whitespace-nowrap border-primary/20 bg-primary/10 px-2 py-1 font-display text-xs font-medium leading-5 tracking-wide text-[#9bd3c8]">{label}</Badge></li>)}
     </ul>}
@@ -71,18 +82,27 @@ export default function EventPageTemplate({ event, onRequest, context, participa
       {partner && <div className="min-w-0 lg:col-span-2">{heading}</div>}
       <div className="min-w-0">
         {!partner && heading}
-        {event.subtitle && <p className={`mt-4 ${partner ? "" : "max-w-[60ch]"} text-lg text-foreground/80`}>{event.subtitle}</p>}
+        {!offAirRecap && event.subtitle && <p className={`mt-4 ${partner ? "" : "max-w-[60ch]"} text-lg text-foreground/80`}>{event.subtitle}</p>}
         <div className="mt-6 space-y-2 text-base text-muted-foreground">
           <p><time dateTime={event.date}>{dateLabel}</time></p>
           {time && <p>{time}</p>}
           {(event.venue || event.location || !past) && <p>{[event.venue, event.location].filter(Boolean).join(" · ") || "Location to be confirmed"}</p>}
           {capacityText && <p>Capacity: {capacityText}</p>}
         </div>
+        {offAirRecap && event.description && <div className="mt-5 max-w-[65ch] text-lg leading-relaxed text-foreground/80">
+          <Narrative text={event.description} />
+        </div>}
         {!past && <p className="mt-3 text-base text-foreground/80">{party ? "Attendance by invitation" : attendance}</p>}
-        {!highlights && <EventTags event={event} />}
-        {hasAction && <div className="mt-6">{action()}</div>}
+        {!offAirRecap && !highlights && <EventTags event={event} />}
+        {offAirAnalysis ? <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild variant="brand"><a href={`/insights/${offAirAnalysis.slug}`}>Read the OFF AIR analysis</a></Button>
+          {updatesButton()}
+        </div> : hasAction && <div className="mt-6">{action()}</div>}
       </div>
-      {image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
+      {offAirRecap ? <figure>
+        <img src="/uploads/off_air_1795614625615.jpeg" width={2048} height={1536} alt="Panellists on stage at White City House" className="w-full rounded-xl" />
+        <figcaption className="mt-3 text-sm text-foreground/75">OFF AIR 2026 at White City House, London.</figcaption>
+      </figure> : image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
     </header>
 
     {past ? isOffAir(event) ? <OffAirEditorial event={event} completed /> : <><CopySection title="Event overview"><Narrative text={event.description || event.summary || "Historical event."} /></CopySection>
@@ -117,11 +137,15 @@ export default function EventPageTemplate({ event, onRequest, context, participa
     </li>)}</ul></CopySection>}
     {context && <div className="pb-10">{context}</div>}
   </div></div>
-    <ClosingCTA
+    {offAirRecap && onEventUpdates ? <ClosingCTA
+      heading={event.ctaHeading || "Hear about future events"}
+      support={event.ctaCopy && <Narrative text={event.ctaCopy} />}
+      action={updatesButton(true)}
+    /> : <ClosingCTA
       eyebrow={party ? "IBC DECOMPRESSION PARTY" : undefined}
       heading={past ? "Explore our upcoming events" : closed ? "Registration Closed" : partner || editorial ? event.ctaHeading || "Request an Invitation" : "Want to join us?"}
       support={past ? <p>This event has finished. Discover our upcoming programme and request an invitation to a future gathering.</p> : partner || editorial ? <Narrative text={event.ctaCopy || "Please register your interest with the organisers. Paid tickets are limited and subject to availability."} /> : <p>{attendance}</p>}
       action={hasAction ? action(true) : undefined}
-    />
+    />}
   </>;
 }

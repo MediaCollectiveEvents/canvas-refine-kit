@@ -6,7 +6,8 @@ import Seo from "@/components/shared/Seo";
 import { eventSeo, errorSeo } from "@/lib/pageSeo";
 // src/pages/EventDetails.tsx
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { usesSupabaseEventEnquiries } from "@/lib/enquiryTransport";
 import { EventRegistrationForm } from "@/components/shared/LazyEnquiryForms";
 import EventPageTemplate from "@/components/shared/EventPageTemplate";
 import Header from "@/components/layout/Header";
@@ -18,6 +19,7 @@ import { getEventIndustryContext } from "@/lib/industryEvents";
 const EventDetails = () => {
   const { id } = useParams<{ id: string }>();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const updatesTrigger = useRef<HTMLButtonElement>(null);
 
   // Resolve the stable numeric ID or an explicitly registered route alias.
   const event = getEventById(id);
@@ -49,9 +51,12 @@ const EventDetails = () => {
   const industryContext = getEventIndustryContext(event.id);
   const mpts = isMptsReception(event);
   const editorialRecommendations = mpts || isDecompressionParty(event) || isNetworkingBreakfast(event);
-  const upcomingLabel = isOffAir(event) || editorialRecommendations;
+  const offAir = isOffAir(event);
+  const past = isPastEvent(event);
+  const eventUpdatesAvailable = offAir && past && usesSupabaseEventEnquiries;
+  const upcomingLabel = offAir || editorialRecommendations;
   // Apply eligibility before the helper ranks and limits candidates.
-  const relatedEvents = isOffAir(event) ? getOffAirUpcomingEvents() : getRelatedEvents(event, {
+  const relatedEvents = offAir ? getOffAirUpcomingEvents() : getRelatedEvents(event, {
     events: getUpcomingEvents().filter(candidate => Number.isFinite(Date.parse(candidate.date))),
   }).filter(related => related.id !== edition?.id);
 
@@ -59,10 +64,14 @@ const EventDetails = () => {
     <div className="min-h-screen bg-[#101d24] text-foreground">
       <Seo {...eventSeo(event)} />
       <Header />
-      {!isPastEvent(event) && !event.partnerEvent && <EventRegistrationForm attendanceOnly event={event} open={isFormOpen} onOpenChange={setIsFormOpen} />}
+      {eventUpdatesAvailable ? <EventRegistrationForm eventUpdatesOnly open={isFormOpen} onOpenChange={setIsFormOpen}
+        onCloseAutoFocus={closeEvent => { closeEvent.preventDefault(); updatesTrigger.current?.focus(); }} />
+        : !past && !event.partnerEvent && <EventRegistrationForm attendanceOnly event={event} open={isFormOpen} onOpenChange={setIsFormOpen} />}
 
       <main id="main-content" tabIndex={-1} className="site-header-clearance font-body">
-        <EventPageTemplate event={event} onRequest={() => setIsFormOpen(true)} context={<>
+        <EventPageTemplate event={event} onRequest={() => setIsFormOpen(true)}
+          onEventUpdates={eventUpdatesAvailable ? trigger => { updatesTrigger.current = trigger; setIsFormOpen(true); } : undefined}
+          context={<>
         {edition && <nav aria-label="Event editions" className="mt-10 md:mt-12">
           <Link to={`/events/${edition.id}`} className="text-base underline decoration-primary underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{editionLabel}: {edition.title}</Link>
         </nav>}

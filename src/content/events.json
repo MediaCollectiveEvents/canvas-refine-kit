@@ -207,24 +207,25 @@
       "id": 4,
       "image": "/uploads/off-air.png",
       "whoAttends": "Guests came from broadcasting, streaming, media technology, content and production, advertising, and video platforms.",
-      "description": "OFF AIR brought together industry peers at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
+      "description": "When viewers find programmes on YouTube, broadcasters gain a way to reach new audiences and give the platform more influence over what gets seen. That trade-off opened OFF AIR 2026, which brought people from across broadcast, streaming, production, advertising and media technology together at White City House.\n\nHosted by The Media Collective, Faultline and decodeTV, the afternoon moved from the economics of television to practical uses of AI and a debate about which technologies will shape the next few years.",
+      "seoTitle": "OFF AIR 2026 recap | The Media Collective",
       "seoDescription": "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026.",
       "subtitle": "The 2026 forum on broadcast, streaming and media technology.",
       "attendanceStatement": "This event has concluded.",
-      "ctaHeading": "Request an Invitation",
-      "ctaCopy": "Interested in attending OFF AIR?\n\nAttendance is limited and invitations are carefully curated to maintain the quality of the room and the connections made at every Media Collective event.",
+      "ctaHeading": "Hear about future events",
+      "ctaCopy": "We’ll email you when new Media Collective events are announced. You can request an invitation separately when a relevant event opens.",
       "programme": [
         {
-          "description": "THE DEBRIEF\n\nWhat did 2026 teach us?\n\nThe panel revisited the moments, technologies and industry shifts that defined the year, exploring what worked, what didn’t and what the industry should take forward."
+          "description": "The Debrief\n\nAs more people watch television online, broadcasters have to rethink how audiences find their programmes and who controls that relationship. The panel discussed what moving to internet delivery means for households that could be left behind, why YouTube is both an opportunity and a difficult trade-off, and how fragmented sports rights affect fans."
         },
         {
-          "description": "THE SURVIVAL GUIDE\n\nThe panel examined changes across content, production and delivery, separating what matters from what doesn’t and identifying where attention should be focused next."
+          "description": "AI Survival Guide\n\nThe panel examined where AI can help across content, production and delivery, and how teams can decide which problems are worth tackling. The discussion focused on practical choices for media teams as they weigh new tools against changes already under way in their workflows."
         },
         {
-          "description": "FAULTLINE FUTURES\n\nBold predictions, provocative thinking and an audience test of the ideas most likely and least likely to shape the future of media."
+          "description": "Faultline Futures\n\nThe panel put its predictions to the room. Speakers and guests weighed which technologies and ideas were most likely to change the way media is made, delivered and watched, and which expectations deserved a closer look."
         },
         {
-          "description": "DECODETV IMPACT AWARDS\n\nRecognising the people, ideas and initiatives making an impact across broadcast, streaming and media technology."
+          "description": "decodeTV Impact Awards\n\nThe awards recognised people, ideas and initiatives making an impact across broadcast, streaming and media technology."
         }
       ],
       "mediaPartnerIds": [
