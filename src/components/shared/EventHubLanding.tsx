@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import EventHubEventChoice from "./EventHubEventChoice";
 import { CalendarDays, ClipboardList, FolderOpen, TrendingUp, UsersRound } from "lucide-react";
 
 const features = [
@@ -29,6 +30,7 @@ export default function EventHubLanding({ passwordMode, busy, onModeChange, chil
       </section>
 
       <section aria-label="Event Hub account access" className="min-w-0 rounded-2xl border border-white/15 bg-[#122630] p-5 sm:p-6 md:col-start-2 md:row-span-2 md:row-start-1">
+        <EventHubEventChoice current="off-air" busy={busy} />
         <div role="group" aria-label="Sign-in options" className="mb-5 grid grid-cols-2 border-b border-white/15">
           {[[true, "Returning user"], [false, "First-time access"]].map(([mode, label]) => (
             <button
