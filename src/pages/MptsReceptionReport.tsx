@@ -3,6 +3,7 @@ import {isEventHubRehearsalReady} from '@/lib/event-hub-backend';
 import {isEventHubStaging} from '@/lib/event-hub-backend';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
+import EventHubEventChoice from '@/components/shared/EventHubEventChoice';
 import Header from '@/components/layout/Header';
 import SponsorPortalFooter from '@/components/shared/SponsorPortalFooter';
 import SponsorReportDashboard from '@/components/shared/SponsorReportDashboard';
@@ -35,6 +36,7 @@ export default function MptsReceptionReport(){
  const [ownerGate,setOwnerGate]=useState(false);
  const [useCode,setUseCode]=useState(isEventHubStaging);
  const [busy,setBusy]=useState(false);
+ const [codeBusy,setCodeBusy]=useState(false);
  const [error,setError]=useState('');
  const [agreed,setAgreed]=useState(false);
  const [reportRefresh,setReportRefresh]=useState(0);
@@ -140,15 +142,16 @@ export default function MptsReceptionReport(){
     {ownerGate?<OwnerMfaGate client={client} onReady={openOwner} onSignOut={()=>void logout()}/>
     :teams.length>0?<section className="mt-6 space-y-3"><h2 className="text-xl">Choose a sponsor team</h2>{teams.map(team=><Button key={team.sponsorId} variant="outline" onClick={()=>{setError('');void openTeam(team.sponsorId).catch(e=>setError(e.message));}}>{team.company}</Button>)}</section>
     :!session?<>
+     <div className="mt-6"><EventHubEventChoice current="mpts" busy={busy||codeBusy}/></div>
      {isEventHubStaging&&<p className="mt-4 max-w-lg text-sm leading-relaxed text-white/75">Use the email approved for the staging rehearsal. <a className="text-primary underline underline-offset-4" href="https://www.mediacollective.events/eventhub/mpts-reception-2027">Open the live MPTS report</a> to use your existing account.</p>}
-     {useCode?<PartnerEmailSignIn client={client} onSignedIn={openReport}/>
+     {useCode?<PartnerEmailSignIn client={client} onSignedIn={openReport} onBusyChange={setCodeBusy}/>
      :<form onSubmit={signIn} className="mt-8 max-w-lg space-y-5 rounded-xl border border-white/20 p-6">
       <h2 className="font-display text-xl">Sign in to the MPTS report</h2>
       <label className="block">Email<input name="email" type="email" required autoComplete="username" className="mt-2 block w-full rounded border border-white/25 bg-transparent p-3"/></label>
       <label className="block">Password<input name="password" type="password" required autoComplete="current-password" className="mt-2 block w-full rounded border border-white/25 bg-transparent p-3"/></label>
       <Button variant="brand" disabled={busy}>{busy?'Signing in…':'Sign in'}</Button>
      </form>}
-     <button type="button" disabled={busy} className="mt-3 min-h-11 text-primary underline" onClick={()=>{setUseCode(!useCode);setError('');}}>{useCode?'Sign in with a password':'First-time sign-in'}</button>
+     <button type="button" disabled={busy||codeBusy} className="mt-3 min-h-11 text-primary underline" onClick={()=>{setUseCode(!useCode);setError('');}}>{useCode?'Sign in with a password':'First-time sign-in'}</button>
      <PreEventReport capacity={capacity}/>
     </>:!session.state.accepted?<section className="mt-8 max-w-2xl rounded-xl border border-white/20 p-6">
      <h2 className="font-display text-xl">MPTS communication terms</h2>
