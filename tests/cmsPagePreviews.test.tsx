@@ -198,7 +198,7 @@ test("homepage event index shows all canonical upcoming events in order without 
     assert.ok(markup.includes(responsiveEventImage(`/uploads/Venue tiles/${image}`, eventImageSizes.discovery).src));
   }
   assert.ok(markup.includes("/uploads/optimised/soho-house-white-city-640.webp"));
-  assert.match(markup, /href="\/events"[^>]*>View all events/);
+  assert.match(markup, /href="\/events"[^>]*>Find events/);
   assert.ok(!markup.includes('href="/events/calendar"'));
   assert.ok(!markup.includes("aria-pressed"));
   assert.ok(!markup.includes("<button"));

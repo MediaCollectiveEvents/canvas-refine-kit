@@ -10,7 +10,7 @@
     "imagePosition": "top",
     "theme": "dark",
     "primaryCta": {
-      "label": "Explore our events",
+      "label": "Explore events",
       "url": "#events-for-you"
     },
     "imageOffset": 0,
@@ -23,7 +23,7 @@
     "image": "/uploads/website-hero-home.png",
     "description": "Bringing together the people shaping broadcasting, streaming and media technology through events, conversations and collaboration.",
     "secondaryCta": {
-      "label": "Explore partnerships",
+      "label": "Partner with us",
       "url": "/partners"
     }
   },
@@ -70,7 +70,7 @@
         "tone": "default",
         "disableEmphasis": false
       },
-      "hidden": true,
+      "hidden": false,
       "cta": {
         "label": "Learn More",
         "url": "/events"
@@ -129,7 +129,7 @@
     },
     {
       "heading": "Find an event",
-      "ctaLabel": "Show me events",
+      "ctaLabel": "Find events",
       "interests": [
         {
           "id": "networking-social",

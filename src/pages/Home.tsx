@@ -76,7 +76,7 @@ const Home = ({ content = homepageContent }: { content?: typeof homepageContent 
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="brand" size="lg" className="min-h-11 rounded-full"><Link to="/events">Attend an event</Link></Button>
             <Button asChild variant="outline" size="lg" className="min-h-11 rounded-full"><Link to="/insights#contribute-to-insights">Share your expertise</Link></Button>
-            <Button asChild variant="outline" size="lg" className="min-h-11 rounded-full"><Link to="/partners">Collaborate with us</Link></Button>
+            <Button asChild variant="outline" size="lg" className="min-h-11 rounded-full"><Link to="/partners">Partner with us</Link></Button>
           </div>
         </PageSection>
       </main>

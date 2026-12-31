@@ -12,6 +12,8 @@ const types = {'.html':'text/html; charset=utf-8','.js':'application/javascript'
 test('public prerender is readable, the SPA replaces it, and gated paths stay noindex', {timeout:240000}, async () => {
   const dist = resolve('dist');
   const events=JSON.parse(await readFile('src/content/events.json','utf8'));
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const nextEvent = events.events.filter(e=>e.type!=='past' && !e.partnerEvent && e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const routes = getCanonicalRoutes(events);
   const map = new Map(routes.map(r=>[r.path,r.file]));
   const server=createServer(async(req,res)=>{
@@ -44,6 +46,21 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         await h1.waitFor({state:'visible'});assert.ok((await h1.innerText()).trim(),item.path);
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),item.url,item.path);
         assert.equal(await page.locator('main').count(),1,item.path);
+        if(item.path === '/' && nextEvent){
+          const banner=page.locator('#next-event');
+          assert.equal(await banner.count(),1);
+          assert.ok(await banner.getByRole('heading',{name:nextEvent.title,exact:true}).isVisible());
+          assert.equal(await banner.getByRole('link',{name:'View event details'}).getAttribute('href'),'/events/'+nextEvent.id);
+          assert.equal(await banner.getByRole('link').count(),1);
+          assert.equal(await banner.locator('button,img').count(),0);
+          assert.equal(await page.locator('main header').first().getByRole('link',{name:'Explore events',exact:true}).getAttribute('href'),'#events-for-you');
+          assert.equal(await page.locator('main header').first().getByRole('link',{name:'Partner with us',exact:true}).getAttribute('href'),'/partners');
+          assert.equal(await page.locator('#events-for-you').getByRole('link',{name:'Find events',exact:true}).getAttribute('href'),'/events');
+          assert.ok(await banner.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<window.innerHeight && r.height<200;}),'compact banner above desktop fold');
+          await page.setViewportSize({width:375,height:812});
+          assert.ok(await banner.evaluate(el=>{const r=el.getBoundingClientRect();return r.width<=window.innerWidth+1 && el.scrollWidth<=el.clientWidth+1;}),'banner fits mobile viewport');
+          await page.setViewportSize({width:1366,height:900});
+        }
         if(!js){
           if(item.path === '/events'){
             assert.ok(await page.getByRole('heading',{name:'Past events',exact:true}).isVisible(),'archive readable without JavaScript');
@@ -55,6 +72,14 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         }
       }
       if(js){
+        if(nextEvent){
+          await page.goto(origin+'/');await page.locator('[data-public-prerender]').waitFor({state:'detached'});
+          const consent=page.getByRole('button',{name:'Reject analytics'});
+          if(await consent.isVisible())await consent.click();
+          await page.locator('#next-event').getByRole('link',{name:'View event details'}).click();
+          await page.getByRole('heading',{name:nextEvent.title,exact:true}).waitFor({state:'visible'});
+          assert.equal(new URL(page.url()).pathname,'/events/'+nextEvent.id);
+        }
         await page.goto(origin+'/events/5');await page.locator('[data-public-prerender]').waitFor({state:'detached'});
         const cookies=page.getByRole('button',{name:'Reject analytics'});
         if(await cookies.isVisible())await cookies.click();

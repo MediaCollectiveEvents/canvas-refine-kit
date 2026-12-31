@@ -55,7 +55,7 @@ export default function EventDiscoverySection({ section }: { section: DiscoveryC
         </div>
         {!events.length && <p className="col-start-2 md:col-start-auto font-body text-base text-[#f7f3eb]/75">New event dates will be announced here.</p>}
         <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-4 md:mt-12">
-          <Link to="/events" className={textAction}>Explore all events</Link>
+          <Link to="/events" className={textAction}>Find events</Link>
         </div>
       </SectionWrapper>
     </div>
