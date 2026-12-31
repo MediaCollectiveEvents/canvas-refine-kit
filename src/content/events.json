@@ -41,7 +41,7 @@
         "conference-aligned",
         "knowledge-discussion"
       ],
-      "summary": "A post-NAB breakfast combining networking, market intelligence, expert perspectives and practical discussion. 59 guests attended.",
+      "summary": "A post-NAB breakfast combining networking, market intelligence, expert perspectives and practical discussion.",
       "conferenceAlignment": [
         "NAB"
       ],
@@ -68,7 +68,7 @@
       "seoTitle": "Post-NAB Review Breakfast 2026 — The Media Collective",
       "description": "This breakfast at Soho House, White City, combined Caretta Research market intelligence with industry perspectives and a panel on strategy and operating reality.",
       "seoDescription": "A post-NAB breakfast at Soho House, London, on 6 May 2026, with Caretta Research market intelligence and discussion of strategy and operating challenges.",
-      "attendanceStatement": "59 guests attended."
+      "attendanceStatement": "This event has concluded."
     },
     {
       "whyAttend": [
@@ -83,7 +83,7 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "An informal, invite-only after-show drinks reception for people across broadcast, streaming and media technology. 133 guests attended.",
+      "summary": "An informal, invite-only after-show drinks reception for people across broadcast, streaming and media technology.",
       "conferenceAlignment": [
         "MPTS"
       ],
@@ -109,7 +109,7 @@
       "whoAttends": "Broadcast, streaming and media technology professionals attending MPTS.",
       "description": "The invitation-only reception took place in the private first-floor bar at The Hand & Flower after MPTS 2026.",
       "seoDescription": "The Media Collective’s MPTS after-show reception at The Hand & Flower, London, on 13 May 2026, with drinks, canapés and refreshments.",
-      "attendanceStatement": "133 guests attended."
+      "attendanceStatement": "This event has concluded."
     },
     {
       "whyAttend": [
@@ -124,7 +124,7 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "An informal networking breakfast for media, broadcast and entertainment professionals at The Traveller, Amsterdam. 107 guests attended.",
+      "summary": "An informal networking breakfast for media, broadcast and entertainment professionals at The Traveller, Amsterdam.",
       "conferenceAlignment": [
         "IBC"
       ],
@@ -147,7 +147,7 @@
       "id": 3,
       "whoAttends": "Media, broadcast and entertainment professionals attending IBC.",
       "description": "Media, broadcast and entertainment professionals met over breakfast at The Traveller during IBC 2026.",
-      "attendanceStatement": "107 guests attended."
+      "attendanceStatement": "This event has concluded."
     },
     {
       "whyAttend": [
@@ -171,7 +171,7 @@
         "networking-social",
         "knowledge-discussion"
       ],
-      "summary": "103 guests attended OFF AIR to review the shifts that shaped broadcast, streaming and media technology in 2026.",
+      "summary": "OFF AIR explored the shifts that shaped broadcast, streaming and media technology in 2026.",
       "conferenceAlignment": [],
       "partners": [
         {
@@ -197,7 +197,7 @@
         "discussion"
       ],
       "location": "London",
-      "card_summary": "103 guests attended the 2026 forum on broadcast, streaming and media technology.",
+      "card_summary": "The 2026 forum on broadcast, streaming and media technology.",
       "whatToExpect": [
         "Debate with audience participation",
         "Reception after the discussions"
@@ -207,10 +207,10 @@
       "id": 4,
       "image": "/uploads/off-air.png",
       "whoAttends": "Guests came from broadcasting, streaming, media technology, content and production, advertising, and video platforms.",
-      "description": "OFF AIR brought together 103 guests at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
+      "description": "OFF AIR brought together industry peers at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
       "seoDescription": "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026.",
       "subtitle": "The 2026 forum on broadcast, streaming and media technology.",
-      "attendanceStatement": "103 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "ctaHeading": "Request an Invitation",
       "ctaCopy": "Interested in attending OFF AIR?\n\nAttendance is limited and invitations are carefully curated to maintain the quality of the room and the connections made at every Media Collective event.",
       "programme": [
@@ -557,10 +557,10 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "70 participants travelled together to IBC by train.",
+      "summary": "A shared rail journey from London to Amsterdam for colleagues heading to IBC.",
       "description": "The Green Line gave IBC attendees an opportunity to travel together from London to Amsterdam, exchange ideas and make connections on the way to the exhibition. The Media Collective supported this independently organised initiative.",
-      "attendanceStatement": "70 participants took part.",
-      "seoDescription": "The Green Line to IBC, 10 September 2026: a shared rail journey from London to Amsterdam, with 70 participants.",
+      "attendanceStatement": "This event has concluded.",
+      "seoDescription": "The Green Line to IBC, 10 September 2026: a shared rail journey from London to Amsterdam.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
@@ -583,9 +583,9 @@
         "knowledge-discussion",
         "conference-aligned"
       ],
-      "summary": "61 guests attended a focused workshop on media and content security.",
+      "summary": "A focused workshop on media and content security at IBC.",
       "description": "The Convergent Security Workshop brought together studio security leaders, technology specialists and industry partners at IBC. The programme covered TPN remediation, security risks from AI in the workplace, continuous monitoring and testing, and the GC-SC Collective Defence initiative.",
-      "attendanceStatement": "61 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "whoAttends": "Content owners, service providers, studio security specialists and technology partners.",
       "seoDescription": "The Convergent Security Workshop at IBC 2026 on 12 September, covering content security, AI and collective defence.",
       "type": "past",
@@ -612,9 +612,9 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "39 guests joined the lunchtime mixer featuring the first IBC Standout Awards.",
+      "summary": "A lunchtime mixer for marketing leaders featuring the inaugural IBC Standout Awards.",
       "description": "Co-hosted by The Media Collective, The Hive Group and Wagada Digital, the mixer brought marketing leaders together over lunch and recognised standout campaigns from around IBC through the inaugural IBC Standout Awards.",
-      "attendanceStatement": "39 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "whoAttends": "Marketing leaders and professionals working across the media technology industry.",
       "seoDescription": "IBC Marketing Leaders Mixer, 12 September 2026 at The Traveller, Amsterdam, featuring the inaugural IBC Standout Awards.",
       "type": "past",
@@ -640,11 +640,11 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "232 guests came together for live jazz, drinks and conversation away from the show floor.",
+      "summary": "Live jazz, drinks and conversation away from the show floor.",
       "description": "The first IBC Decompression Party brought colleagues from broadcast, streaming and media technology together at the Live Amsterdam Piano Bar. The evening featured live jazz from LDN2BTN with the IBC Allstars, a drinks reception and time to unwind after the exhibition.",
-      "attendanceStatement": "232 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "whoAttends": "Broadcast, streaming, media technology and entertainment professionals.",
-      "seoDescription": "The first IBC Decompression Party at Live Amsterdam Piano Bar on 13 September 2026, with live jazz and 232 guests.",
+      "seoDescription": "The first IBC Decompression Party at Live Amsterdam Piano Bar on 13 September 2026, with live jazz, drinks and networking.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
@@ -669,11 +669,11 @@
       "conferenceAlignment": [
         "NAB"
       ],
-      "summary": "38 guests attended the post-NAB breakfast.",
+      "summary": "A breakfast gathering to review developments from NAB and exchange industry perspectives.",
       "description": "A breakfast gathering for media and technology professionals to review developments from NAB and exchange industry perspectives.",
-      "attendanceStatement": "38 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
-      "seoDescription": "38 guests attended the post-NAB breakfast. A breakfast gathering for media and technology professionals to review developments from NAB and exchange industry perspectives."
+      "seoDescription": "A breakfast gathering for media and technology professionals to review developments from NAB and exchange industry perspectives."
     },
     {
       "id": 14,
@@ -714,14 +714,14 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "77 guests attended the third annual IBC Networking Breakfast.",
+      "summary": "The third annual IBC Networking Breakfast brought media industry professionals together at The Traveller.",
       "description": "The third edition of the IBC Networking Breakfast brought professionals from across the media industry together for an informal start to the day at The Traveller.",
-      "attendanceStatement": "77 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
       ],
-      "seoDescription": "77 guests attended the third annual IBC Networking Breakfast. The third edition of the IBC Networking Breakfast brought professionals from across the media industry together for an informal start to the day at The Traveller."
+      "seoDescription": "The third edition of the IBC Networking Breakfast brought professionals from across the media industry together for an informal start to the day at The Traveller."
     },
     {
       "id": 16,
@@ -736,14 +736,14 @@
         "knowledge-discussion",
         "conference-aligned"
       ],
-      "summary": "53 guests attended the IBC Security Workshop.",
+      "summary": "A workshop on evolving threats and content-security risks during IBC.",
       "description": "ConvergentDS hosted the security workshop after the networking breakfast at IBC, focusing on evolving threats and content-security risks.",
-      "attendanceStatement": "53 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
       ],
-      "seoDescription": "53 guests attended the IBC Security Workshop. ConvergentDS hosted the security workshop after the networking breakfast at IBC, focusing on evolving threats and content-security risks."
+      "seoDescription": "ConvergentDS hosted the security workshop after the networking breakfast at IBC, focusing on evolving threats and content-security risks."
     },
     {
       "id": 17,
@@ -760,11 +760,11 @@
       "experienceCategories": [
         "networking-social"
       ],
-      "summary": "40 guests attended the festive gathering.",
+      "summary": "A festive gathering for friends and colleagues from the industry.",
       "description": "The Media Collective and Cloud Native Media hosted a Christmas gathering in Hammersmith, bringing friends and colleagues from the industry together at the end of the year.",
-      "attendanceStatement": "40 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
-      "seoDescription": "40 guests attended the festive gathering. The Media Collective and Cloud Native Media hosted a Christmas gathering in Hammersmith, bringing friends and colleagues from the industry together at the end of the year."
+      "seoDescription": "The Media Collective and Cloud Native Media hosted a Christmas gathering in Hammersmith, bringing friends and colleagues from the industry together at the end of the year."
     },
     {
       "id": 18,
@@ -784,11 +784,11 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "130 guests attended the MPTS after-show drinks reception.",
+      "summary": "An industry networking reception during MPTS 2024.",
       "description": "An industry networking reception during MPTS 2024, bringing together professionals from across media and technology.",
-      "attendanceStatement": "130 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
-      "seoDescription": "130 guests attended the MPTS after-show drinks reception. An industry networking reception during MPTS 2024, bringing together professionals from across media and technology."
+      "seoDescription": "An industry networking reception during MPTS 2024, bringing together professionals from across media and technology."
     },
     {
       "id": 19,
@@ -804,14 +804,14 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "102 guests attended the second edition of the IBC Networking Breakfast.",
+      "summary": "The second edition of the IBC Networking Breakfast.",
       "description": "The second IBC Networking Breakfast gave industry professionals an opportunity to meet and catch up before the exhibition day.",
-      "attendanceStatement": "102 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
       ],
-      "seoDescription": "102 guests attended the second edition of the IBC Networking Breakfast. The second IBC Networking Breakfast gave industry professionals an opportunity to meet and catch up before the exhibition day."
+      "seoDescription": "The second IBC Networking Breakfast gave industry professionals an opportunity to meet and catch up before the exhibition day."
     },
     {
       "id": 20,
@@ -827,14 +827,14 @@
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "70 guests attended the inaugural IBC Networking Breakfast.",
+      "summary": "The inaugural IBC Networking Breakfast brought the industry together for morning conversation and networking.",
       "description": "The first IBC Networking Breakfast brought the industry together for morning conversation and networking during IBC.",
-      "attendanceStatement": "70 guests attended.",
+      "attendanceStatement": "This event has concluded.",
       "type": "past",
       "conferenceAlignment": [
         "IBC"
       ],
-      "seoDescription": "70 guests attended the inaugural IBC Networking Breakfast. The first IBC Networking Breakfast brought the industry together for morning conversation and networking during IBC."
+      "seoDescription": "The first IBC Networking Breakfast brought the industry together for morning conversation and networking during IBC."
     }
   ]
 }

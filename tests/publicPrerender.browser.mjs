@@ -46,8 +46,9 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         assert.equal(await page.locator('main').count(),1,item.path);
         if(!js){
           if(item.path === '/events'){
-            assert.ok(await page.getByRole('heading',{name:'Completed events',exact:true}).isVisible(),'archive readable without JavaScript');
+            assert.ok(await page.getByRole('heading',{name:'Past events',exact:true}).isVisible(),'archive readable without JavaScript');
             assert.equal(await page.locator('#past-events a[href="/events/12"]').count(),1);
+            assert.doesNotMatch(await page.locator('#past-events').innerText(), /\b\d+\s+(?:guests|participants|recorded attendees)\b/i);
           }
           const visible=await h1.evaluate(el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n);if(c.opacity==='0'||c.visibility==='hidden'||c.display==='none')return false;}return true;});
           assert.ok(visible,item.path);
@@ -63,8 +64,12 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         await page.getByRole('button',{name:'Close',exact:true}).click();
         await page.goto(origin+'/events');
         await page.locator('[data-public-prerender]').waitFor({state:'detached'});
-        await page.getByRole('button',{name:'Browse completed events'}).click();
-        await page.getByRole('heading',{name:'Completed events',exact:true}).waitFor({state:'visible'});
+        await page.getByRole('button',{name:'Browse past events'}).click();
+        await page.getByRole('heading',{name:'Past events',exact:true}).waitFor({state:'visible'});
+        assert.doesNotMatch(await page.locator('#past-events').innerText(), /\b\d+\s+(?:guests|participants|recorded attendees)\b/i);
+        await page.getByRole('button',{name:'Hide past events'}).click();
+        await page.locator('#past-events').waitFor({state:'hidden'});
+        await page.getByRole('button',{name:'Browse past events'}).click();
         for(const id of [1,2,3,4,9,10,11,12,13,14,15,16,17,18,19,20]){
           const link=page.locator('#past-events a[href="/events/'+id+'"]');
           assert.equal(await link.count(),1,'archive detail '+id);

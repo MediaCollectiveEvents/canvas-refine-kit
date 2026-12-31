@@ -85,7 +85,6 @@ function HistoricalGroups({ events }: { events: EventItem[] }) {
       {historicalEventRecords.filter(record=>String(record.year)===year).map(record=><article key={record.title} className="rounded-xl border border-white/10 p-5 md:p-6">
         <p className="mb-2 text-sm text-primary">{year}</p>
         <h4 className="font-display text-xl font-medium text-white">{record.title}</h4>
-        <p className="mt-3 text-base text-muted-foreground">{record.attended} recorded attendees.</p>
         <p className="mt-2 text-sm text-muted-foreground">Exact event date not in the published archive.</p>
       </article>)}
     </div>
@@ -150,14 +149,14 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
 
         {/* PAST EVENTS */}
         {pastEvents.length > 0 && <div className="site-container py-6">
-          <button type="button" aria-expanded={showPastEvents} aria-controls="past-events" onClick={() => setShowPastEvents(value => !value)} className="site-secondary-action min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{showPastEvents ? "Hide completed events" : "Browse completed events"}</button>
+          <button type="button" aria-expanded={showPastEvents} aria-controls="past-events" onClick={() => setShowPastEvents(value => !value)} className="site-secondary-action min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{showPastEvents ? "Hide past events" : "Browse past events"}</button>
         </div>}
 
         {pastEvents.length > 0 && (
           <section id="past-events" hidden={!showPastEvents} className="site-section border-b border-white/10">
             <div className="site-container">
-              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Completed events</h2>
-              <p className="mb-8 max-w-[70ch] text-base leading-relaxed text-muted-foreground">Explore past gatherings by year, with programme details and attendance where available.</p>
+              <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Past events</h2>
+              <p className="mb-8 max-w-[70ch] text-base leading-relaxed text-muted-foreground">Explore past gatherings by year, with programme details where available.</p>
               <HistoricalGroups events={pastEvents} />
             </div>
           </section>

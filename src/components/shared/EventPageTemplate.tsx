@@ -47,7 +47,7 @@ export default function EventPageTemplate({ event, onRequest, context, participa
   const hasAction = past || !partner || !!event.registrationLink;
   const capacity = getEventCapacity(event);
   const capacityText = !past && capacity !== undefined ? `${capacity}${event.capacity_label ? ` ${event.capacity_label.toLowerCase()}` : ""}` : undefined;
-  const attendance = past ? (/attended|took part|finished|concluded/i.test(event.attendanceStatement || "") ? event.attendanceStatement! : "This event has concluded.") : event.attendanceStatement || (partner ? "Paid tickets. Places are limited and advance booking is required." : DEFAULT_EVENT_ATTENDANCE);
+  const attendance = event.attendanceStatement || (partner ? "Paid tickets. Places are limited and advance booking is required." : DEFAULT_EVENT_ATTENDANCE);
   const actionLabel = event.ctaLabel || (partner ? "Register Interest" : "Request an Invitation");
   const action = (large = false) => past
     ? <Button asChild variant="brand" size={large ? "lg" : "default"}><a href="/events#event-results">Browse upcoming events</a></Button>
@@ -78,7 +78,7 @@ export default function EventPageTemplate({ event, onRequest, context, participa
           {(event.venue || event.location || !past) && <p>{[event.venue, event.location].filter(Boolean).join(" · ") || "Location to be confirmed"}</p>}
           {capacityText && <p>Capacity: {capacityText}</p>}
         </div>
-        <p className="mt-3 text-base text-foreground/80">{party && !past ? "Attendance by invitation" : attendance}</p>
+        {!past && <p className="mt-3 text-base text-foreground/80">{party ? "Attendance by invitation" : attendance}</p>}
         {!highlights && <EventTags event={event} />}
         {hasAction && <div className="mt-6">{action()}</div>}
       </div>
@@ -104,7 +104,7 @@ export default function EventPageTemplate({ event, onRequest, context, participa
         {partner && event.departure && <div><dt className="text-muted-foreground">Departure</dt><dd className="mt-1">{event.departure}</dd></div>}
         {partner && event.destination && <div><dt className="text-muted-foreground">Destination</dt><dd className="mt-1">{event.destination}</dd></div>}
         {!(partner && event.departure) && (event.venue || event.location || !past) && <div><dt className="text-muted-foreground">Location</dt><dd className="mt-1">{party ? <div className="space-y-1"><p>{event.venue}</p>{decompressionAddress.map(line => <p key={line}>{line}</p>)}</div> : [event.venue, event.location].filter(Boolean).join(" · ") || "Location to be confirmed"}</dd></div>}
-        <div><dt className="text-muted-foreground">Attendance</dt><dd className="mt-1">{party ? <Narrative text={attendance} /> : attendance}</dd></div>
+        {!past && <div><dt className="text-muted-foreground">Attendance</dt><dd className="mt-1">{party ? <Narrative text={attendance} /> : attendance}</dd></div>}
         {capacityText && <div><dt className="inline text-muted-foreground">Capacity: </dt><dd className="inline">{capacityText}</dd></div>}
       </dl>
     </CopySection>

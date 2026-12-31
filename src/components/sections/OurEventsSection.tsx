@@ -32,12 +32,12 @@ export default function OurEventsSection({ section, content, presentation }: { s
       {items.map(({ event, capacity, title, summary }) => editorial ? <li key={event.id} className="flex min-w-0 flex-col gap-3 border-t border-white/10 pt-5 pb-2">
         <h3 className="font-display text-xl leading-snug"><a href={`/events/${event.id}`} className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{title}</a></h3>
         <p className="max-w-[65ch] font-body text-base leading-[1.6] text-[#f7f3eb]/75">{summary}</p>
-        <p className="mt-auto font-body text-sm leading-relaxed text-[#8FC7C1]">{event.id === 4 && isPastEvent(event) ? "103 guests attended in 2026" : `Capacity: ${capacity} ${event.capacity_label?.toLowerCase() === "seats" ? "seats" : "guests"}`}{section.showHistory && event.historyLabel ? ` · ${({"Annual Gathering":"Annual event","Running Since 2023":"Since 2023","Partner Event":"Partner event"} as Record<string, string>)[event.historyLabel] || event.historyLabel}` : ""}</p>
+        <p className="mt-auto font-body text-sm leading-relaxed text-[#8FC7C1]">{isPastEvent(event) ? "Past event" : `Capacity: ${capacity} ${event.capacity_label?.toLowerCase() === "seats" ? "seats" : "guests"}`}{section.showHistory && event.historyLabel ? ` · ${({"Annual Gathering":"Annual event","Running Since 2023":"Since 2023","Partner Event":"Partner event"} as Record<string, string>)[event.historyLabel] || event.historyLabel}` : ""}</p>
       </li> : <li key={event.id} className="grid gap-4 py-6 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-8 md:py-8">
-        <p className="font-display text-5xl font-semibold leading-none text-[#8FC7C1] md:text-6xl">{event.id === 4 && isPastEvent(event) ? 103 : capacity}</p>
+        <p className="font-display text-5xl font-semibold leading-none text-[#8FC7C1] md:text-6xl">{isPastEvent(event) ? event.date.slice(0, 4) : capacity}</p>
         <div className="min-w-0">
           <h3 className="font-display text-xl leading-snug md:text-2xl">{title}</h3>
-          <p className="mt-2 font-body text-sm text-[#f7f3eb]/60">{event.id === 4 && isPastEvent(event) ? "Attendees" : `${event.capacity_label || "Places"} capacity`}</p>
+          <p className="mt-2 font-body text-sm text-[#f7f3eb]/60">{isPastEvent(event) ? "Past event" : `${event.capacity_label || "Places"} capacity`}</p>
           {section.showHistory && event.historyLabel && <p className="mt-3 font-display text-xs font-medium uppercase tracking-wide text-[#8FC7C1]/80">{event.historyLabel}</p>}
         </div>
         <p className="max-w-[50ch] font-body text-base leading-[1.6] text-[#f7f3eb]/75 md:text-lg">{summary}</p>
