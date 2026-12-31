@@ -26,7 +26,7 @@
         "Meet peers over breakfast"
       ],
       "themeTags": [],
-      "details": "Wednesday 6 May 2026, 9:30 AM–12:00 PM, at Soho House, White City, London. The programme combines breakfast networking, Caretta Research market intelligence, expert perspectives, panel discussion and practical discussion, including security and organisational change.",
+      "details": "The morning combined breakfast networking with Caretta Research market intelligence, a panel discussion and practical conversation on strategy, security and organisational change.",
       "startsAt": "2026-05-06T09:30:00+01:00",
       "topics": [
         "security",
@@ -41,7 +41,7 @@
         "conference-aligned",
         "knowledge-discussion"
       ],
-      "summary": "A post-NAB breakfast combining networking, market intelligence, expert perspectives and practical discussion.",
+      "summary": "A post-NAB breakfast combining networking, market intelligence, expert perspectives and practical discussion. 59 guests attended.",
       "conferenceAlignment": [
         "NAB"
       ],
@@ -64,10 +64,11 @@
       "timeZone": "Europe/London",
       "type": "upcoming",
       "id": 1,
-      "whoAttends": "People working across media, broadcast and entertainment, with an interest in industry strategy and operating challenges.",
+      "whoAttends": "Media, broadcast and entertainment professionals with an interest in industry strategy and operating challenges.",
       "seoTitle": "Post-NAB Review Breakfast 2026 — The Media Collective",
       "description": "This breakfast at Soho House, White City, combined Caretta Research market intelligence with industry perspectives and a panel on strategy and operating reality.",
-      "seoDescription": "A post-NAB breakfast at Soho House, London, on 6 May 2026, with Caretta Research market intelligence and discussion of strategy and operating challenges."
+      "seoDescription": "A post-NAB breakfast at Soho House, London, on 6 May 2026, with Caretta Research market intelligence and discussion of strategy and operating challenges.",
+      "attendanceStatement": "59 guests attended."
     },
     {
       "whyAttend": [
@@ -76,13 +77,13 @@
         "Continue conversations away from the show floor"
       ],
       "themeTags": [],
-      "details": "Wednesday 13 May 2026, 5:00 PM–9:00 PM, at The Hand & Flower, Olympia, London. This informal, invite-only after-show reception takes place in the private first-floor bar, with complimentary Prosecco on arrival, canapés and refreshments for guests across broadcast, streaming and media technology.",
+      "details": "The informal, invitation-only reception took place in the private first-floor bar after MPTS, with refreshments and time for conversations away from Olympia.",
       "startsAt": "2026-05-13T17:00:00+01:00",
       "experienceCategories": [
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "An informal, invite-only after-show drinks reception for people across broadcast, streaming and media technology.",
+      "summary": "An informal, invite-only after-show drinks reception for people across broadcast, streaming and media technology. 133 guests attended.",
       "conferenceAlignment": [
         "MPTS"
       ],
@@ -105,9 +106,10 @@
       "timeZone": "Europe/London",
       "type": "upcoming",
       "id": 2,
-      "whoAttends": "People working across broadcast, streaming and media technology who are gathering around MPTS.",
+      "whoAttends": "Broadcast, streaming and media technology professionals attending MPTS.",
       "description": "The invitation-only reception took place in the private first-floor bar at The Hand & Flower after MPTS 2026.",
-      "seoDescription": "The Media Collective’s MPTS after-show reception at The Hand & Flower, London, on 13 May 2026, with drinks, canapés and refreshments."
+      "seoDescription": "The Media Collective’s MPTS after-show reception at The Hand & Flower, London, on 13 May 2026, with drinks, canapés and refreshments.",
+      "attendanceStatement": "133 guests attended."
     },
     {
       "whyAttend": [
@@ -115,14 +117,14 @@
         "Meet people over breakfast"
       ],
       "themeTags": [],
-      "details": "Saturday 12 September 2026, 8:00 AM–10:00 AM CEST, at The Traveller, 2 Europaplein, 1078 GZ Amsterdam. An informal networking breakfast for media, broadcast and entertainment professionals.",
+      "details": "An informal morning of networking and conversation for people attending IBC.",
       "startsAt": "2026-09-12T08:00:00+02:00",
       "imageKey": "",
       "experienceCategories": [
         "networking-social",
         "conference-aligned"
       ],
-      "summary": "An informal networking breakfast for media, broadcast and entertainment professionals at The Traveller, Amsterdam.",
+      "summary": "An informal networking breakfast for media, broadcast and entertainment professionals at The Traveller, Amsterdam. 107 guests attended.",
       "conferenceAlignment": [
         "IBC"
       ],
@@ -143,8 +145,9 @@
       "timeZone": "Europe/Amsterdam",
       "type": "past",
       "id": 3,
-      "whoAttends": "People working across media, broadcast and entertainment who are attending IBC.",
-      "description": "Media, broadcast and entertainment professionals met over breakfast at The Traveller during IBC 2026."
+      "whoAttends": "Media, broadcast and entertainment professionals attending IBC.",
+      "description": "Media, broadcast and entertainment professionals met over breakfast at The Traveller during IBC 2026.",
+      "attendanceStatement": "107 guests attended."
     },
     {
       "whyAttend": [
@@ -207,7 +210,7 @@
       "description": "OFF AIR brought together 103 guests at White City House to review the shifts that shaped 2026. Discussions covered broadcast and streaming economics, the relationship between platforms and broadcasters, practical uses of AI, and the future of media infrastructure.",
       "seoDescription": "Read the OFF AIR 2026 recap, see the programme and find the published discussion from White City House, London, on 24 November 2026.",
       "subtitle": "The 2026 forum on broadcast, streaming and media technology.",
-      "attendanceStatement": "Attendance by invitation",
+      "attendanceStatement": "103 guests attended.",
       "ctaHeading": "Request an Invitation",
       "ctaCopy": "Interested in attending OFF AIR?\n\nAttendance is limited and invitations are carefully curated to maintain the quality of the room and the connections made at every Media Collective event.",
       "programme": [
@@ -533,6 +536,305 @@
       ],
       "details": "IBC is busy by design. The Decompression Party is the opposite.\n\nIt is a chance to put the meetings and schedules aside, spend time with the people behind the industry and enjoy the final evening of the show without another presentation to get to.\n\nCome for a drink. Stay for the band.",
       "summary": "Round off IBC with live jazz from LDN2BTN featuring the IBC Allstars, drinks, canapés and good company at Live Amsterdam Piano Bar."
+    },
+    {
+      "id": 9,
+      "title": "The Green Line to IBC 2026",
+      "date": "2026-09-10",
+      "venue": "Eurostar",
+      "location": "London St Pancras to Amsterdam Centraal",
+      "time": "11:04 BST departure",
+      "timeZone": "Europe/London",
+      "partnerEvent": true,
+      "partnerEventCopy": "The Media Collective supported The Green Line as an independent partner initiative.",
+      "historyLabel": "Partner event",
+      "image": "/uploads/Venue tiles/Eurostar.png",
+      "formatTags": [
+        "networking",
+        "journey"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "70 participants travelled together to IBC by train.",
+      "description": "The Green Line gave IBC attendees an opportunity to travel together from London to Amsterdam, exchange ideas and make connections on the way to the exhibition. The Media Collective supported this independently organised initiative.",
+      "attendanceStatement": "70 participants took part.",
+      "seoDescription": "The Green Line to IBC, 10 September 2026: a shared rail journey from London to Amsterdam, with 70 participants.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "IBC Security Workshop 2026",
+      "date": "2026-09-12",
+      "venue": "The Traveller",
+      "location": "Amsterdam RAI, Amsterdam",
+      "time": "10:00–11:30 CEST",
+      "startsAt": "2026-09-12T10:00:00+02:00",
+      "endsAt": "2026-09-12T11:30:00+02:00",
+      "timeZone": "Europe/Amsterdam",
+      "formatTags": [
+        "discussion"
+      ],
+      "experienceCategories": [
+        "knowledge-discussion",
+        "conference-aligned"
+      ],
+      "summary": "61 guests attended a focused workshop on media and content security.",
+      "description": "The Convergent Security Workshop brought together studio security leaders, technology specialists and industry partners at IBC. The programme covered TPN remediation, security risks from AI in the workplace, continuous monitoring and testing, and the GC-SC Collective Defence initiative.",
+      "attendanceStatement": "61 guests attended.",
+      "whoAttends": "Content owners, service providers, studio security specialists and technology partners.",
+      "seoDescription": "The Convergent Security Workshop at IBC 2026 on 12 September, covering content security, AI and collective defence.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "IBC Marketing Leaders Mixer 2026",
+      "date": "2026-09-12",
+      "venue": "The Traveller",
+      "location": "Amsterdam RAI, Amsterdam",
+      "time": "12:00–14:00 CEST",
+      "startsAt": "2026-09-12T12:00:00+02:00",
+      "endsAt": "2026-09-12T14:00:00+02:00",
+      "timeZone": "Europe/Amsterdam",
+      "formatTags": [
+        "networking",
+        "lunch",
+        "social"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "39 guests joined the lunchtime mixer featuring the first IBC Standout Awards.",
+      "description": "Co-hosted by The Media Collective, The Hive Group and Wagada Digital, the mixer brought marketing leaders together over lunch and recognised standout campaigns from around IBC through the inaugural IBC Standout Awards.",
+      "attendanceStatement": "39 guests attended.",
+      "whoAttends": "Marketing leaders and professionals working across the media technology industry.",
+      "seoDescription": "IBC Marketing Leaders Mixer, 12 September 2026 at The Traveller, Amsterdam, featuring the inaugural IBC Standout Awards.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "IBC Decompression Party 2026",
+      "date": "2026-09-13",
+      "venue": "Live Amsterdam Piano Bar",
+      "location": "Thorbeckeplein 16, Amsterdam",
+      "time": "From 18:30 CEST",
+      "timeZone": "Europe/Amsterdam",
+      "image": "/uploads/Venue tiles/Livepiano.png",
+      "formatTags": [
+        "networking",
+        "social",
+        "reception"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "232 guests came together for live jazz, drinks and conversation away from the show floor.",
+      "description": "The first IBC Decompression Party brought colleagues from broadcast, streaming and media technology together at the Live Amsterdam Piano Bar. The evening featured live jazz from LDN2BTN with the IBC Allstars, a drinks reception and time to unwind after the exhibition.",
+      "attendanceStatement": "232 guests attended.",
+      "whoAttends": "Broadcast, streaming, media technology and entertainment professionals.",
+      "seoDescription": "The first IBC Decompression Party at Live Amsterdam Piano Bar on 13 September 2026, with live jazz and 232 guests.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Post-NAB Review Breakfast 2025",
+      "date": "2025-04-29",
+      "venue": "",
+      "location": "London",
+      "formatTags": [
+        "networking",
+        "breakfast",
+        "discussion"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned",
+        "knowledge-discussion"
+      ],
+      "conferenceAlignment": [
+        "NAB"
+      ],
+      "summary": "38 guests attended the post-NAB breakfast.",
+      "description": "A breakfast gathering for media and technology professionals to review developments from NAB and exchange industry perspectives.",
+      "attendanceStatement": "38 guests attended.",
+      "type": "past",
+      "seoDescription": "38 guests attended the post-NAB breakfast. A breakfast gathering for media and technology professionals to review developments from NAB and exchange industry perspectives."
+    },
+    {
+      "id": 14,
+      "title": "MPTS After-show Reception 2025",
+      "date": "2025-05-14",
+      "venue": "",
+      "location": "London",
+      "formatTags": [
+        "networking",
+        "reception",
+        "drinks"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "conferenceAlignment": [
+        "MPTS"
+      ],
+      "summary": "An after-show networking reception during MPTS 2025.",
+      "description": "A reception for media and broadcast professionals to meet their industry peers during MPTS.",
+      "attendanceStatement": "The event has finished.",
+      "type": "past",
+      "seoDescription": "An after-show networking reception during MPTS 2025. A reception for media and broadcast professionals to meet their industry peers during MPTS."
+    },
+    {
+      "id": 15,
+      "title": "IBC Networking Breakfast 2025",
+      "date": "2025-09-13",
+      "venue": "The Traveller",
+      "location": "Amsterdam",
+      "time": "From 08:00 CEST",
+      "formatTags": [
+        "networking",
+        "breakfast"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "77 guests attended the third annual IBC Networking Breakfast.",
+      "description": "The third edition of the IBC Networking Breakfast brought professionals from across the media industry together for an informal start to the day at The Traveller.",
+      "attendanceStatement": "77 guests attended.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ],
+      "seoDescription": "77 guests attended the third annual IBC Networking Breakfast. The third edition of the IBC Networking Breakfast brought professionals from across the media industry together for an informal start to the day at The Traveller."
+    },
+    {
+      "id": 16,
+      "title": "IBC Security Workshop 2025",
+      "date": "2025-09-13",
+      "venue": "The Traveller",
+      "location": "Amsterdam",
+      "formatTags": [
+        "discussion"
+      ],
+      "experienceCategories": [
+        "knowledge-discussion",
+        "conference-aligned"
+      ],
+      "summary": "53 guests attended the IBC Security Workshop.",
+      "description": "ConvergentDS hosted the security workshop after the networking breakfast at IBC, focusing on evolving threats and content-security risks.",
+      "attendanceStatement": "53 guests attended.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ],
+      "seoDescription": "53 guests attended the IBC Security Workshop. ConvergentDS hosted the security workshop after the networking breakfast at IBC, focusing on evolving threats and content-security risks."
+    },
+    {
+      "id": 17,
+      "title": "Christmas Party 2025",
+      "date": "2025-12-10",
+      "venue": "The Swan",
+      "location": "Hammersmith, London",
+      "formatTags": [
+        "social",
+        "networking",
+        "reception"
+      ],
+      "conferenceAlignment": [],
+      "experienceCategories": [
+        "networking-social"
+      ],
+      "summary": "40 guests attended the festive gathering.",
+      "description": "The Media Collective and Cloud Native Media hosted a Christmas gathering in Hammersmith, bringing friends and colleagues from the industry together at the end of the year.",
+      "attendanceStatement": "40 guests attended.",
+      "type": "past",
+      "seoDescription": "40 guests attended the festive gathering. The Media Collective and Cloud Native Media hosted a Christmas gathering in Hammersmith, bringing friends and colleagues from the industry together at the end of the year."
+    },
+    {
+      "id": 18,
+      "title": "MPTS After-show Drinks 2024",
+      "date": "2024-05-15",
+      "venue": "",
+      "location": "London",
+      "formatTags": [
+        "networking",
+        "reception",
+        "drinks"
+      ],
+      "conferenceAlignment": [
+        "MPTS"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "130 guests attended the MPTS after-show drinks reception.",
+      "description": "An industry networking reception during MPTS 2024, bringing together professionals from across media and technology.",
+      "attendanceStatement": "130 guests attended.",
+      "type": "past",
+      "seoDescription": "130 guests attended the MPTS after-show drinks reception. An industry networking reception during MPTS 2024, bringing together professionals from across media and technology."
+    },
+    {
+      "id": 19,
+      "title": "IBC Networking Breakfast 2024",
+      "date": "2024-09-14",
+      "venue": "",
+      "location": "Amsterdam",
+      "formatTags": [
+        "networking",
+        "breakfast"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "102 guests attended the second edition of the IBC Networking Breakfast.",
+      "description": "The second IBC Networking Breakfast gave industry professionals an opportunity to meet and catch up before the exhibition day.",
+      "attendanceStatement": "102 guests attended.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ],
+      "seoDescription": "102 guests attended the second edition of the IBC Networking Breakfast. The second IBC Networking Breakfast gave industry professionals an opportunity to meet and catch up before the exhibition day."
+    },
+    {
+      "id": 20,
+      "title": "IBC Networking Breakfast 2023",
+      "date": "2023-09-16",
+      "venue": "",
+      "location": "Amsterdam",
+      "formatTags": [
+        "networking",
+        "breakfast"
+      ],
+      "experienceCategories": [
+        "networking-social",
+        "conference-aligned"
+      ],
+      "summary": "70 guests attended the inaugural IBC Networking Breakfast.",
+      "description": "The first IBC Networking Breakfast brought the industry together for morning conversation and networking during IBC.",
+      "attendanceStatement": "70 guests attended.",
+      "type": "past",
+      "conferenceAlignment": [
+        "IBC"
+      ],
+      "seoDescription": "70 guests attended the inaugural IBC Networking Breakfast. The first IBC Networking Breakfast brought the industry together for morning conversation and networking during IBC."
     }
   ]
 }

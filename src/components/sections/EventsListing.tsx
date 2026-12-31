@@ -10,6 +10,7 @@ import OurEventsSection from "./OurEventsSection";
 import EventCategoriesSection from "./EventCategoriesSection";
 import eventsPageContent from "@/content/eventsPage.json";
 import attendanceContent from "@/content/eventAttendance.json";
+import historicalEventRecords from "@/content/historicalEventRecords.json";
 import PageSection from "@/components/shared/PageSection";
 import FAQSection from "./FAQSection";
 
@@ -57,6 +58,39 @@ const EventCard: React.FC<EventCardProps> = ({ event, index }) => {
     </motion.article>
   );
 };
+
+// The archive is intentionally compact and text-first; imagery appears only
+// where an event already has an explicitly assigned public visual asset.
+function ArchiveCard({ event }: { event: EventItem }) {
+  const image = getEventImage(event, false);
+  return <article className="min-w-0 rounded-xl border border-white/10 p-5 md:p-6">
+    <div className={image ? "grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-start gap-4" : ""}>
+      {image && <img {...responsiveEventImage(image, eventImageSizes.listing)} alt="" loading="lazy" width={1080} height={1080} className="aspect-square w-full rounded-lg object-contain" />}
+      <div className="min-w-0">
+        <p className="mb-2 text-sm font-medium text-primary"><time dateTime={event.date}>{formatEventDate(event.date)}</time></p>
+        <h4 className="font-display text-xl font-medium leading-snug text-white">{event.title}</h4>
+        {(event.venue || event.location) && <p className="mt-2 text-sm text-white/75">{[event.venue,event.location].filter(Boolean).join(" · ")}</p>}
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground">{event.summary || event.description}</p>
+        <Link to={`/events/${event.id}`} className="site-secondary-action mt-3">{isOffAir(event) ? "Read the OFF AIR recap" : "View past event"}<span className="sr-only">: {event.title}</span></Link>
+      </div>
+    </div>
+  </article>;
+}
+
+function HistoricalGroups({ events }: { events: EventItem[] }) {
+  const years = [...new Set([...events.map(event=>event.date.slice(0,4)),...historicalEventRecords.map(record=>String(record.year))])].sort((a,b)=>b.localeCompare(a));
+  return <div className="space-y-10">{years.map(year=><section key={year} aria-labelledby={`archive-year-${year}`}>
+    <h3 id={`archive-year-${year}`} className="mb-5 border-b border-white/10 pb-3 font-display text-xl font-medium text-primary">{year}</h3>
+    <div className="grid gap-4 md:grid-cols-2">{events.filter(event=>event.date.startsWith(year)).map(event=><ArchiveCard key={event.id} event={event}/>)}
+      {historicalEventRecords.filter(record=>String(record.year)===year).map(record=><article key={record.title} className="rounded-xl border border-white/10 p-5 md:p-6">
+        <p className="mb-2 text-sm text-primary">{year}</p>
+        <h4 className="font-display text-xl font-medium text-white">{record.title}</h4>
+        <p className="mt-3 text-base text-muted-foreground">{record.attended} recorded attendees.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Exact event date not in the published archive.</p>
+      </article>)}
+    </div>
+  </section>)}</div>;
+}
 
 function ChronologicalGroups({ events }: { events: EventItem[] }) {
   const years = [...new Set(events.map(event => event.date.slice(0, 4)))];
@@ -123,7 +157,8 @@ export default function EventsListing({ content, layoutContent = eventsPageConte
           <section id="past-events" hidden={!showPastEvents} className="site-section border-b border-white/10">
             <div className="site-container">
               <h2 className="mb-8 font-display text-[30px] font-light leading-tight text-white md:mb-12 md:text-4xl">Completed events</h2>
-              <ChronologicalGroups events={pastEvents} />
+              <p className="mb-8 max-w-[70ch] text-base leading-relaxed text-muted-foreground">Explore past gatherings by year, with programme details and attendance where available.</p>
+              <HistoricalGroups events={pastEvents} />
             </div>
           </section>
         )}

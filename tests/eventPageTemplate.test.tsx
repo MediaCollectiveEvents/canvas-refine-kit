@@ -3,18 +3,18 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import EventPageTemplate from "../src/components/shared/EventPageTemplate";
-import { getAllEvents, normalizeEvents } from "../src/lib/events";
+import { getAllEvents, normalizeEvents, isPastEvent } from "../src/lib/events";
 
 const render = (event: ReturnType<typeof getAllEvents>[number]) => renderToStaticMarkup(createElement(EventPageTemplate, { event, onRequest: () => {} }));
 
 test("confirmed practical information and editorial capacity appear before the first attendance action", () => {
-  for (const event of getAllEvents().filter(event => event.capacity_number !== undefined)) {
+  for (const event of getAllEvents().filter(event => !isPastEvent(event) && event.capacity_number !== undefined)) {
     const html = render(event);
     const beforeAction = html.slice(0, html.indexOf('<button') >= 0 ? html.indexOf('<button') : html.indexOf('</header>'));
     assert.match(beforeAction, new RegExp(`Capacity: ${event.capacity_number} ${event.capacity_label!.toLowerCase()}`));
     assert.ok(beforeAction.includes(event.time || 'Time to be confirmed'));
     assert.ok(beforeAction.includes(event.venue.replace(/&/g, "&amp;")));
-    assert.match(beforeAction, event.partnerEvent ? /Paid tickets/ : [4, 7].includes(event.id) ? /Attendance by invitation/ : event.id === 5 ? /By invitation and advance registration only/ : /Free to attend/);
+    assert.match(beforeAction, event.partnerEvent ? /Paid tickets/ : [4, 7].includes(event.id) ? /Attendance by invitation/ : event.id === 5 ? /Complimentary attendance by invitation and advance registration/ : /Free to attend/);
   }
 });
 
@@ -26,7 +26,7 @@ test("capacity prefers the existing capacity field and does not invent absent va
 });
 
 test("all migrated events share the section hierarchy and retain artwork without countdowns", () => {
-  for (const event of getAllEvents().filter(event => ![4, 5, 6, 7].includes(event.id))) {
+  for (const event of getAllEvents().filter(event => !isPastEvent(event) && ![4, 5, 6, 7].includes(event.id))) {
     const html = render(event);
     const titles = ['About This Event', 'Who Attends', 'Why Attend', 'What To Expect', 'Event Details'];
     let previous = -1;
@@ -70,7 +70,7 @@ test("empty optional sections stay hidden; unsafe URLs and malformed CMS arrays 
 
 test("past events and closed registration never invite visitors to a finished or closed event", () => {
   const past = normalizeEvents([{ id: 99, date: '2000-01-01', registrationLink: 'https://example.com/register' }])[0];
-  assert.match(render(past), /Register interest/);
+  assert.match(render(past), /Browse upcoming events/);
   assert.doesNotMatch(render(past), /href="https:\/\/example.com\/register"/);
   const closed = normalizeEvents([{ id: 99, date: '2099-01-01', statusLabel: 'Registration Closed' }])[0];
   assert.match(render(closed), /Registration closed/);

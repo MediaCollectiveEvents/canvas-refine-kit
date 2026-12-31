@@ -102,6 +102,10 @@ export const EVENT_INDUSTRY_CONTEXT: Readonly<Partial<Record<number, { industryE
   6: { industryEventId: "ibc-2027", label: "During IBC" },
   7: { industryEventId: "ibc-2027", label: "During IBC" },
   8: { industryEventId: "ibc-2027", label: "Travelling to IBC" },
+  9: { industryEventId: "ibc-2026", label: "Travelling to IBC" },
+  10: { industryEventId: "ibc-2026", label: "During IBC" },
+  11: { industryEventId: "ibc-2026", label: "During IBC" },
+  12: { industryEventId: "ibc-2026", label: "During IBC" },
 });
 
 export function getEventIndustryContext(eventId: number, events = getIndustryEvents()) {
@@ -129,7 +133,7 @@ export type PlannerEntry =
 
 // Explicit approved geography; never derive cities from titles or venue text.
 export const MEDIA_COLLECTIVE_PLANNER_CITIES: Readonly<Partial<Record<number, string>>> = Object.freeze({
-  1: "London", 2: "London", 3: "Amsterdam", 4: "London", 5: "London", 6: "Amsterdam", 7: "Amsterdam",
+  1: "London", 2: "London", 3: "Amsterdam", 4: "London", 5: "London", 6: "Amsterdam", 7: "Amsterdam", 10: "Amsterdam", 11: "Amsterdam", 12: "Amsterdam", 13: "London", 14: "London", 15: "Amsterdam", 16: "Amsterdam", 17: "London", 18: "London", 19: "Amsterdam", 20: "Amsterdam",
 });
 
 export type PlannerSource = "all" | "media-collective" | "external";
@@ -195,7 +199,7 @@ export function getIndustryPlannerMonths(year: number, category: EventExperience
     entries.sort((a, b) => {
       const dateA = a.kind === "media-collective" ? a.event.date : a.event.startDate!;
       const dateB = b.kind === "media-collective" ? b.event.date : b.event.startDate!;
-      return dateA.localeCompare(dateB) || (a.kind === b.kind ? String(a.event.id).localeCompare(String(b.event.id)) : a.kind === "media-collective" ? -1 : 1);
+      return dateA.localeCompare(dateB) || (a.kind === "media-collective" && b.kind === "media-collective" ? a.event.id - b.event.id : a.kind === b.kind ? String(a.event.id).localeCompare(String(b.event.id)) : a.kind === "media-collective" ? -1 : 1);
     });
     return { month: month.month, entries: filterPlannerEntriesBySource(filterPlannerEntriesByLocation(entries, city), source), announcedCount: (source === "external" ? 0 : announced.length) + (source === "media-collective" ? 0 : month.events.length) };
   });

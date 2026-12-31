@@ -53,12 +53,12 @@ test("missing optional geography/end dates stay absent; undated planned records 
 
 test("external ordering and year/month grouping remain stable", () => {
   assert.deepEqual(getIndustryEvents([...external].reverse()), external);
-  assert.deepEqual(getIndustryPlannerYears(media, external), [2026, 2027]);
+  assert.deepEqual(getIndustryPlannerYears(media, external), [2023, 2024, 2025, 2026, 2027]);
   assert.equal(getIndustryMonths(2026).flatMap(month => month.events).length, 16);
   assert.deepEqual(getIndustryMonths(2027).filter(month => month.events.length).map(month => month.month), [2, 4, 5, 9]);
 });
 
-for (const [filter, expected] of [["all", 4], ["networking-social", 4], ["conference-aligned", 3], ["knowledge-discussion", 2]] as const) {
+for (const [filter, expected] of [["all", 8], ["networking-social", 7], ["conference-aligned", 7], ["knowledge-discussion", 3]] as const) {
   test(`presentation merge: ${filter} filters only Media Collective events`, () => {
     const months = getIndustryPlannerMonths(2026, filter, media);
     const entries = months.flatMap(month => month.entries);
@@ -76,12 +76,12 @@ test("external entries retain official links and never gain internal routes; ICS
     if (entry.kind === "external") assert.ok(getPlannerEntryLink(entry).startsWith("https://"));
   }
   const snapshot = getYearCalendarSnapshot(entries.flatMap(entry => entry.kind === "media-collective" ? [entry.event] : []), 2026);
-  assert.equal(snapshot.includedCount, 4);
+  assert.equal(snapshot.includedCount, 6);
   for (const event of external) {
     assert.equal(snapshot.ics.includes(`UID:${event.id}`), false);
     assert.equal(getEventById(event.id), undefined);
   }
-  assert.equal(snapshot.ics.match(/BEGIN:VEVENT/g)?.length, 4);
+  assert.equal(snapshot.ics.match(/BEGIN:VEVENT/g)?.length, 6);
   assert.equal(getYearCalendarSnapshot(media, 2027).includedCount, 0);
 });
 
@@ -90,12 +90,12 @@ test("location filtering uses approved Media Collective IDs and verified externa
   const london = getIndustryPlannerMonths(2026, "all", media, external, "London").flatMap(month => month.entries);
   assert.deepEqual(london.filter(entry => entry.kind === "media-collective").map(entry => entry.event.id), [1, 2, 4]);
   const amsterdam = getIndustryPlannerMonths(2026, "all", media, external, "Amsterdam").flatMap(month => month.entries);
-  assert.deepEqual(amsterdam.filter(entry => entry.kind === "media-collective").map(entry => entry.event.id), [3]);
+  assert.deepEqual(amsterdam.filter(entry => entry.kind === "media-collective").map(entry => entry.event.id), [3, 10, 11, 12]);
   assert.deepEqual(amsterdam.filter(entry => entry.kind === "external").map(entry => entry.event.id).sort(), ["dpp-espresso-summit-2026", "dpp-networking-drinks-ibc-2026", "ibc-2026"]);
 });
 
 test("unknown cities remain in All locations only, including unmapped canonical IDs", () => {
-  const unmapped = {...media[0], id: 99, title: "London", venue: "London"};
+  const unmapped = {...getEventById(1)!, id: 99, title: "London", venue: "London"};
   const all = getIndustryPlannerMonths(2026, "all", [...media, unmapped], external).flatMap(month => month.entries);
   assert.ok(all.some(entry => entry.event.id === 99));
   assert.ok(all.some(entry => entry.event.id === "dtg-futuretech-2026"));
@@ -117,7 +117,7 @@ test("location options are sorted, unique and derived from the selected year's r
 });
 
 for (const [source, year, city, experience, expected] of [
-  ["media-collective", 2026, "all", "all", 4],
+  ["media-collective", 2026, "all", "all", 8],
   ["external", 2026, "all", "knowledge-discussion", 16],
   ["external", 2027, "all", "networking-social", 4],
   ["media-collective", 2027, "all", "all", 4],

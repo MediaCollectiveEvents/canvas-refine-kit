@@ -42,10 +42,10 @@ const EventDetails = () => {
     );
   }
 
-  // Only the two confirmed recurring event pairs have edition relationships.
-  const editionIds: Record<number, number> = { 2: 5, 3: 6, 5: 2, 6: 3 };
+  // Link verified recurring editions without altering any existing route.
+  const editionIds: Record<number, number> = { 2: 5, 3: 6, 5: 2, 6: 3, 7: 12, 8: 9, 9: 8, 12: 7, 13: 1, 14: 2, 15: 3, 16: 10, 18: 14, 19: 15, 20: 19 };
   const edition = getEventById(editionIds[event.id]);
-  const editionLabel = edition && edition.date > event.date ? "Next edition" : "Previous edition";
+  const editionLabel = edition && edition.date > event.date ? (isPastEvent(edition) ? "Later edition" : "Next edition") : "Previous edition";
   const industryContext = getEventIndustryContext(event.id);
   const mpts = isMptsReception(event);
   const editorialRecommendations = mpts || isDecompressionParty(event) || isNetworkingBreakfast(event);
@@ -59,7 +59,7 @@ const EventDetails = () => {
     <div className="min-h-screen bg-[#101d24] text-foreground">
       <Seo {...eventSeo(event)} />
       <Header />
-      {!event.partnerEvent && <EventRegistrationForm attendanceOnly event={event} open={isFormOpen} onOpenChange={setIsFormOpen} />}
+      {!isPastEvent(event) && !event.partnerEvent && <EventRegistrationForm attendanceOnly event={event} open={isFormOpen} onOpenChange={setIsFormOpen} />}
 
       <main id="main-content" tabIndex={-1} className="site-header-clearance font-body">
         <EventPageTemplate event={event} onRequest={() => setIsFormOpen(true)} context={<>

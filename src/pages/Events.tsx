@@ -21,7 +21,7 @@ const Events: React.FC = () => {
     <div className="min-h-screen bg-background">
       <Seo {...eventsSeo(eventContent)} />
       <Header />
-      <EventsListing />
+      <EventsListing showPastEventsInitially={typeof window === "undefined"} />
       <Footer />
     </div>
   );

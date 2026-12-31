@@ -40,7 +40,7 @@ test("attendance CTAs exclude past and unmapped events without removing historic
 });
 
 test("related events rank approved overlap, then date distance, and exclude the current event", () => {
-  const expected = [[2, 3], [1, 3], [2, 1], [1, 3]];
+  const expected = [[13, 2], [1, 9], [11, 12], [1, 13]];
   for (const id of [1, 2, 3, 4]) {
     const current = getEventById(id)!;
     assert.deepEqual(getRelatedEvents(current).map(event => event.id), expected[id - 1]);
@@ -134,16 +134,16 @@ test("calendar metadata is optional and retained without inferring timestamps", 
 
 
 test("OFF AIR is upcoming, routable and remains explicitly unmapped for registration", () => {
-  assert.equal(getAllEvents().length, 8);
+  assert.equal(getAllEvents().length, 20);
   assert.deepEqual(getUpcomingEvents(undefined, undefined, now).map(event => event.id), [4, 5, 8, 6, 7]);
-  assert.deepEqual(getPastEvents(undefined, now).map(event => event.id), [3, 2, 1]);
+  assert.deepEqual(getPastEvents(undefined, now).map(event => event.id), [12, 3, 10, 11, 9, 2, 1, 17, 15, 16, 14, 13, 19, 18, 20]);
   const event = getEventById("4")!;
   assert.equal(event.title, "OFF AIR: The Unfiltered Future of Media");
   assert.deepEqual(event.experienceCategories, ["networking-social", "knowledge-discussion"]);
   assert.equal(event.startsAt, "2026-11-24T14:00:00+00:00");
-  assert.equal(event.endsAt, "2026-11-24T18:00:00+00:00");
+  assert.equal(event.endsAt, "2026-11-24T19:00:00+00:00");
   assert.equal(event.timeZone, "Europe/London");
-  assert.equal(event.programme?.length, 5);
+  assert.equal(event.programme?.length, 4);
   assert.match(event.details!, /continue the discussion over food, drinks and networking/);
   assert.equal(getRegistrationId(4), undefined);
   assert.equal(getRegistrationOptions().some(option => option.label.includes("OFF AIR")), false);
@@ -160,10 +160,10 @@ test("approved calendar offsets and IBC display label remain consistent", () => 
 });
 
 for (const [category, expected] of [
-  ["all", [1, 2, 3, 4, 5, 8, 6, 7]],
-  ["networking-social", [1, 2, 3, 4, 5, 8, 6, 7]],
-  ["conference-aligned", [1, 2, 3, 5, 8, 6]],
-  ["knowledge-discussion", [1, 4]],
+  ["all", [20, 18, 19, 13, 14, 15, 16, 17, 1, 2, 9, 3, 10, 11, 12, 4, 5, 8, 6, 7]],
+  ["networking-social", [20, 18, 19, 13, 14, 15, 17, 1, 2, 9, 3, 11, 12, 4, 5, 8, 6, 7]],
+  ["conference-aligned", [20, 18, 19, 13, 14, 15, 16, 1, 2, 9, 3, 10, 11, 12, 5, 8, 6]],
+  ["knowledge-discussion", [13, 16, 1, 10, 4]],
 ] as const) {
   test(`experience filter ${category} preserves canonical membership and order`, () => {
     assert.deepEqual(filterEventsByExperience(getAllEvents(), category).map(event => event.id), expected);
@@ -222,9 +222,9 @@ test("2027 announcements are upcoming, ordered, routable and leave unknown detai
   assert.deepEqual(getEventIssues(), []);
   for (const event of events) {
     assert.equal(getEventById(String(event.id))?.id, event.id);
-    assert.equal(event.venue, event.id === 5 ? "The Hand & Flower" : event.id === 6 ? "The Traveller" : event.id === 8 ? "Eurostar" : "Live Amsterdam Piano Bar");
-    assert.equal(event.location, event.id === 5 ? "Olympia, London — a one-minute walk from the conference entrance" : event.id === 8 ? "St Pancras to Amsterdam Centraal" : event.id === 6 ? "a one-minute walk from the main entrance of the RAI Amsterdam" : "Amsterdam");
-    assert.equal(event.time, event.id === 7 ? "18:30–21:30" : event.id === 6 ? "08:00–10:00 CET" : event.id === 8 ? "11:04–15:30" : "");
+    assert.equal(event.venue, event.id === 5 ? "The Hand & Flower" : event.id === 6 ? "Venue to be confirmed" : event.id === 8 ? "Eurostar" : "Live Amsterdam Piano Bar");
+    assert.equal(event.location, event.id === 5 ? "Olympia, London" : event.id === 8 ? "St Pancras to Amsterdam Centraal" : "Amsterdam");
+    assert.equal(event.time, event.id === 7 ? "18:30–21:30" : event.id === 6 ? "08:00–10:00 CEST" : event.id === 8 ? "11:04–15:30" : "");
     assert.ok(event.description, "Migrated events have an introduction without inventing logistics");
     assert.equal(event.startsAt, undefined);
     assert.equal(event.endsAt, undefined);
@@ -252,7 +252,7 @@ test("public upcoming selectors sort before limiting or filtering, independent o
   assert.deepEqual(filterEventsByExperience(upcoming, "conference-aligned").map(event => event.date),
     ["2027-05-12", "2027-09-09", "2027-09-11"]);
   assert.deepEqual(getPastEvents(source, now).map(event => event.date),
-    ["2026-09-12", "2026-05-13", "2026-05-06"]);
+    ["2026-09-13","2026-09-12","2026-09-12","2026-09-12","2026-09-10","2026-05-13","2026-05-06","2025-12-10","2025-09-13","2025-09-13","2025-05-14","2025-04-29","2024-09-14","2024-05-15","2023-09-16"]);
   assert.deepEqual(source.events.map(event => event.id), originalOrder);
 });
 

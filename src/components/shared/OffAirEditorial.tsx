@@ -4,15 +4,16 @@ import { offAirHostProfiles } from "@/lib/offAirEditorial";
 import { headerLogoImage } from "@/lib/imageDelivery";
 
 /** OFF AIR's editorial layout, using existing event fields without a new schema. */
-export default function OffAirEditorial({ event }: { event: EventItem }) {
+export default function OffAirEditorial({ event, completed = false }: { event: EventItem; completed?: boolean }) {
   const hosts = [{ name: "The Media Collective", logo: headerLogoImage.src, url: "" }, ...(event.partners || [])];
   return <>
     <Section title="About OFF AIR"><Narrative text={event.description || ""} /></Section>
-    <Audience text={event.whoAttends || ""} />
+    {completed ? <Section title="Who attended"><Narrative text={event.whoAttends || ""} /></Section> : <Audience text={event.whoAttends || ""} />}
     <Programme title="The Programme" items={event.programme || []} />
-    {!!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
-    {event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
-    <Section title="Meet the Hosts" wide>
+    {completed && <Section title="From OFF AIR"><p>The opening panel examined how television can adapt as audiences, distribution and technology change.</p><p className="mt-4"><a href="/insights/off-air-2026-beyond-broadcast/" className="site-secondary-action">Read the OFF AIR analysis</a></p></Section>}
+    {!completed && !!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
+    {!completed && event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
+    <Section title={completed ? "Event producers" : "Meet the Hosts"} wide>
       <ul className="grid gap-8 lg:grid-cols-3 lg:gap-10">{hosts.map(host => {
         const profile = offAirHostProfiles[host.name];
         return <li key={host.name} className="min-w-0 border-t border-primary/30 pt-6">

@@ -9,7 +9,7 @@ import { resolve, extname } from 'node:path';
 import { getCanonicalRoutes, PRIVATE_CLIENT_SHELL_FILE } from '../src/lib/canonicalRoutes.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const types = {'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
-test('public prerender is readable, the SPA replaces it, and gated paths stay noindex', {timeout:120000}, async () => {
+test('public prerender is readable, the SPA replaces it, and gated paths stay noindex', {timeout:240000}, async () => {
   const dist = resolve('dist');
   const events=JSON.parse(await readFile('src/content/events.json','utf8'));
   const routes = getCanonicalRoutes(events);
@@ -45,6 +45,10 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),item.url,item.path);
         assert.equal(await page.locator('main').count(),1,item.path);
         if(!js){
+          if(item.path === '/events'){
+            assert.ok(await page.getByRole('heading',{name:'Completed events',exact:true}).isVisible(),'archive readable without JavaScript');
+            assert.equal(await page.locator('#past-events a[href="/events/12"]').count(),1);
+          }
           const visible=await h1.evaluate(el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n);if(c.opacity==='0'||c.visibility==='hidden'||c.display==='none')return false;}return true;});
           assert.ok(visible,item.path);
         }
@@ -61,6 +65,16 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
         await page.locator('[data-public-prerender]').waitFor({state:'detached'});
         await page.getByRole('button',{name:'Browse completed events'}).click();
         await page.getByRole('heading',{name:'Completed events',exact:true}).waitFor({state:'visible'});
+        for(const id of [1,2,3,4,9,10,11,12,13,14,15,16,17,18,19,20]){
+          const link=page.locator('#past-events a[href="/events/'+id+'"]');
+          assert.equal(await link.count(),1,'archive detail '+id);
+          await link.waitFor({state:'visible'});
+        }
+        for(const year of [2026,2025,2024,2023,2022]) await page.locator('#archive-year-'+year).waitFor({state:'visible'});
+        await page.locator('#past-events a[href="/events/12"]').click();
+        await page.getByRole('heading',{name:'IBC Decompression Party 2026',exact:true}).waitFor({state:'visible'});
+        assert.equal(await page.getByRole('button',{name:'Request an Invitation',exact:true}).count(),0);
+        assert.ok(await page.getByRole('link',{name:'Browse upcoming events',exact:true}).first().isVisible());
         assert.equal(errors.length,0,errors.join('\n'));
       }
       await context.close();
