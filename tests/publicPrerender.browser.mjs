@@ -14,6 +14,7 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
   const events=JSON.parse(await readFile('src/content/events.json','utf8'));
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const nextEvent = events.events.filter(e=>e.type!=='past' && !e.partnerEvent && e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const archivePhotos=JSON.parse(await readFile('src/content/historicalEventPhotos.json','utf8'));
   const routes = getCanonicalRoutes(events);
   const map = new Map(routes.map(r=>[r.path,r.file]));
   const server=createServer(async(req,res)=>{
@@ -61,6 +62,19 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
           assert.ok(await banner.evaluate(el=>{const r=el.getBoundingClientRect();return r.width<=window.innerWidth+1 && el.scrollWidth<=el.clientWidth+1;}),'banner fits mobile viewport');
           await page.setViewportSize({width:1366,height:900});
         }
+        const photoMatch=item.path.match(/^\/events\/(\d+)$/);
+        if(photoMatch && archivePhotos[photoMatch[1]]){
+          for(const photo of archivePhotos[photoMatch[1]]){
+            const img=page.getByRole('img',{name:photo.alt,exact:true});
+            await img.scrollIntoViewIfNeeded();
+            assert.ok(await img.isVisible(),photo.src);
+            await img.evaluate(el=>el.decode());
+            assert.ok(await img.evaluate(el=>el.naturalWidth>0 && el.naturalHeight>0),photo.src);
+            await page.setViewportSize({width:375,height:812});
+            assert.ok(await img.evaluate(el=>el.getBoundingClientRect().width<=window.innerWidth+1),photo.src);
+            await page.setViewportSize({width:1366,height:900});
+          }
+        }
         if(!js){
           if(item.path === '/events'){
             assert.ok(await page.getByRole('heading',{name:'Past events',exact:true}).isVisible(),'archive readable without JavaScript');
@@ -99,6 +113,11 @@ test('public prerender is readable, the SPA replaces it, and gated paths stay no
           const link=page.locator('#past-events a[href="/events/'+id+'"]');
           assert.equal(await link.count(),1,'archive detail '+id);
           await link.waitFor({state:'visible'});
+        }
+        for(const photos of Object.values(archivePhotos)){
+          const image=page.locator('#past-events').getByRole('img',{name:photos[0].alt,exact:true});
+          await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+          assert.ok(await image.isVisible());
         }
         for(const year of [2026,2025,2024,2023,2022]) await page.locator('#archive-year-'+year).waitFor({state:'visible'});
         await page.locator('#past-events a[href="/events/12"]').click();

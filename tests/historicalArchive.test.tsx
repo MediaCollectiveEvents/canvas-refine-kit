@@ -6,6 +6,8 @@ import { MemoryRouter } from "react-router-dom";
 import EventPageTemplate from "../src/components/shared/EventPageTemplate";
 import EventsListing from "../src/components/sections/EventsListing";
 import OurEventsSection from "../src/components/sections/OurEventsSection";
+import { existsSync } from "node:fs";
+import { getHistoricalEventPhotos } from "../src/lib/historicalEventPhotos";
 import { eventSeo } from "../src/lib/pageSeo";
 import { getAllEvents, getEventById, getEventIssues, getPastEvents, getUpcomingEvents, getRegistrationId } from "../src/lib/events";
 import history from "../src/content/historicalEventRecords.json";
@@ -69,5 +71,24 @@ test("past event overview tiles omit exact attendance or capacity numbers", () =
     const html=renderToStaticMarkup(createElement(OurEventsSection,{section:{items:[{eventId:4}]},presentation}));
     assert.match(html,/Past event/);
     assert.doesNotMatch(html,/103|Capacity:|Attendees/);
+  }
+});
+
+
+test("approved photography is shown only on its historical event edition", () => {
+  const expected = new Map([[1,1],[2,1],[4,1],[13,2],[14,1]]);
+  const archive=renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/events"]},createElement(EventsListing,{showPastEventsInitially:true})));
+  for (const event of getAllEvents()){
+    const photos=getHistoricalEventPhotos(event);
+    assert.equal(photos.length,expected.get(event.id) ?? 0,String(event.id));
+    const html=renderToStaticMarkup(createElement(EventPageTemplate,{event,onRequest:()=>{}}));
+    for (const photo of photos) {
+      assert.ok(existsSync("public"+photo.src));
+      assert.ok(existsSync("public"+photo.small));
+      assert.ok(html.includes(photo.src));
+      assert.ok(html.includes(photo.alt.replace(/&/g,"&amp;")));
+    }
+    if (photos[0]) assert.ok(archive.includes(photos[0].small));
+    else if (!isNaN(Date.parse(event.date)) && event.date >= "2027") assert.doesNotMatch(html,/uploads\/event-archive\//);
   }
 });

@@ -19,6 +19,8 @@ import { getEventCapacity, getEventContent, getUpcomingEvents, getPastEvents, fo
 import { formatEventTime } from "@/lib/eventTimeZone";
 import { isOffAir } from "@/lib/offAirEditorial";
 import { getEventImage } from "@/lib/eventImages";
+import { getHistoricalEventPhotos } from "@/lib/historicalEventPhotos";
+import HistoricalEventPhoto from "@/components/shared/HistoricalEventPhoto";
 
 interface EventCardProps {
   event: EventItem;
@@ -63,9 +65,10 @@ const EventCard: React.FC<EventCardProps> = ({ event, index }) => {
 // where an event already has an explicitly assigned public visual asset.
 function ArchiveCard({ event }: { event: EventItem }) {
   const image = getEventImage(event, false);
+  const photo = getHistoricalEventPhotos(event)[0];
   return <article className="min-w-0 rounded-xl border border-white/10 p-5 md:p-6">
-    <div className={image ? "grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-start gap-4" : ""}>
-      {image && <img {...responsiveEventImage(image, eventImageSizes.listing)} alt="" loading="lazy" width={1080} height={1080} className="aspect-square w-full rounded-lg object-contain" />}
+    <div className={photo ? "grid items-start gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : image ? "grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-start gap-4" : ""}>
+      {photo ? <HistoricalEventPhoto photo={photo} thumbnail /> : image && <img {...responsiveEventImage(image, eventImageSizes.listing)} alt="" loading="lazy" width={1080} height={1080} className="aspect-square w-full rounded-lg object-contain" />}
       <div className="min-w-0">
         <p className="mb-2 text-sm font-medium text-primary"><time dateTime={event.date}>{formatEventDate(event.date)}</time></p>
         <h4 className="font-display text-xl font-medium leading-snug text-white">{event.title}</h4>

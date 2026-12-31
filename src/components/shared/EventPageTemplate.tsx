@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import EventTags from "./EventTags";
 import { formatEventDate, getEventCapacity, isPastEvent, type EventItem } from "@/lib/events";
 import { getEventImage } from "@/lib/eventImages";
+import { getHistoricalEventPhotos } from "@/lib/historicalEventPhotos";
+import HistoricalEventPhoto from "./HistoricalEventPhoto";
 import { getEventTimeZoneLabel } from "@/lib/eventTimeZone";
 import type { ReactNode } from "react";
 import { getArticlesForEvent } from "@/lib/articles";
@@ -47,6 +49,9 @@ export default function EventPageTemplate({ event, onRequest, onEventUpdates, co
     : undefined;
   const closed = event.statusLabel?.toLowerCase() === "registration closed";
   const image = getEventImage(event);
+  const archivePhotos = getHistoricalEventPhotos(event);
+  const leadPhoto = offAirRecap ? undefined : archivePhotos[0];
+  const supportingPhotos = offAirRecap ? archivePhotos : archivePhotos.slice(1);
   const zone = getEventTimeZoneLabel(event);
   const time = event.time ? `${event.time}${zone && !event.time.includes(zone) ? ` (${zone})` : ""}` : past ? "" : "Time to be confirmed";
   const partner = event.partnerEvent;
@@ -78,7 +83,7 @@ export default function EventPageTemplate({ event, onRequest, onEventUpdates, co
   </>;
 
   return <><div className="site-gutter"><div className="site-container pt-8">
-    <header className={`grid items-start gap-8 pb-10 lg:gap-12 md:pb-14 ${!image ? "max-w-[70ch]" : highlights ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"}`}>
+    <header className={`grid items-start gap-8 pb-10 lg:gap-12 md:pb-14 ${!image && !leadPhoto ? "max-w-[70ch]" : highlights ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"}`}>
       {partner && <div className="min-w-0 lg:col-span-2">{heading}</div>}
       <div className="min-w-0">
         {!partner && heading}
@@ -102,7 +107,7 @@ export default function EventPageTemplate({ event, onRequest, onEventUpdates, co
       {offAirRecap ? <figure>
         <img src="/uploads/off_air_1795614625615.jpeg" width={2048} height={1536} alt="Panellists on stage at White City House" className="w-full rounded-xl" />
         <figcaption className="mt-3 text-sm text-foreground/75">OFF AIR 2026 at White City House, London.</figcaption>
-      </figure> : image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
+      </figure> : leadPhoto ? <HistoricalEventPhoto photo={leadPhoto} eager /> : image && <img {...responsiveEventImage(image, eventImageSizes.detail)} alt="" width={1080} height={1080} className="aspect-square w-full rounded-xl object-contain" />}
     </header>
 
     {past ? isOffAir(event) ? <OffAirEditorial event={event} completed /> : <><CopySection title="Event overview"><Narrative text={event.description || event.summary || "Historical event."} /></CopySection>
@@ -117,6 +122,11 @@ export default function EventPageTemplate({ event, onRequest, onEventUpdates, co
       {event.whatToExpect?.length ? <ul className="list-disc space-y-2 pl-5">{event.whatToExpect.map((item, i) => <li key={i}>{item}</li>)}</ul> : <Narrative text={event.details!} />}
     </CopySection>}
     </>}
+    {supportingPhotos.length > 0 && <section aria-label="Event photography" className="border-t border-white/10 py-8 md:py-10">
+      <div className={supportingPhotos.length > 1 ? "grid items-start gap-4 md:grid-cols-2" : "max-w-[960px]"}>
+        {supportingPhotos.map(photo => <HistoricalEventPhoto key={photo.src} photo={photo} />)}
+      </div>
+    </section>}
     <CopySection title="Event Details">
       <dl className="grid gap-6 sm:grid-cols-2">
         <div><dt className="text-muted-foreground">Date</dt><dd className="mt-1"><time dateTime={event.date}>{dateLabel}</time></dd></div>

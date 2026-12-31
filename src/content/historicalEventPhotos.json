@@ -1,0 +1,54 @@
+{
+  "1": [
+    {
+      "src": "/uploads/event-archive/post-nab-2026-panel-1280.webp",
+      "small": "/uploads/event-archive/post-nab-2026-panel-480.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "Panellists seated beside the Implementing Change presentation at the Post-NAB Review Breakfast in White City."
+    }
+  ],
+  "2": [
+    {
+      "src": "/uploads/event-archive/mpts-2026-reception-1280.webp",
+      "small": "/uploads/event-archive/mpts-2026-reception-480.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "Guests talking at the MPTS after-show reception in the first-floor bar of The Hand & Flower."
+    }
+  ],
+  "4": [
+    {
+      "src": "/uploads/event-archive/off-air-2026-audience-1280.webp",
+      "small": "/uploads/event-archive/off-air-2026-audience-480.webp",
+      "width": 1280,
+      "height": 448,
+      "alt": "The audience facing the AI Survival Guide panel at OFF AIR, White City House."
+    }
+  ],
+  "13": [
+    {
+      "src": "/uploads/event-archive/post-nab-2025-audience-1280.webp",
+      "small": "/uploads/event-archive/post-nab-2025-audience-480.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "Audience attending a market intelligence presentation at the Post-NAB Review Breakfast."
+    },
+    {
+      "src": "/uploads/event-archive/post-nab-2025-panel-1280.webp",
+      "small": "/uploads/event-archive/post-nab-2025-panel-480.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "Panellists seated in front of the Post-NAB Review Breakfast backdrop."
+    }
+  ],
+  "14": [
+    {
+      "src": "/uploads/event-archive/mpts-2025-reception-1280.webp",
+      "small": "/uploads/event-archive/mpts-2025-reception-480.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "Guests networking during the MPTS after-show reception at The Hand & Flower."
+    }
+  ]
+}
