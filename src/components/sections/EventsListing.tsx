@@ -85,7 +85,6 @@ function HistoricalGroups({ events }: { events: EventItem[] }) {
       {historicalEventRecords.filter(record=>String(record.year)===year).map(record=><article key={record.title} className="rounded-xl border border-white/10 p-5 md:p-6">
         <p className="mb-2 text-sm text-primary">{year}</p>
         <h4 className="font-display text-xl font-medium text-white">{record.title}</h4>
-        <p className="mt-2 text-sm text-muted-foreground">Exact event date not in the published archive.</p>
       </article>)}
     </div>
   </section>)}</div>;

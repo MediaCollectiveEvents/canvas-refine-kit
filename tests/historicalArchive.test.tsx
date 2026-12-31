@@ -60,7 +60,7 @@ test("archive is grouped by descending year with dated details and separate year
   const archive=html.slice(html.indexOf('id="past-events"'),html.indexOf('id="attending"'));
   assert.doesNotMatch(archive,/\b\d+\s+(?:guests|participants|recorded attendees)\b/i);
   assert.ok(history.every(r=>!Object.hasOwn(r,"attended")));
-  assert.match(html,/Exact event date not in the published archive/);
+  assert.doesNotMatch(html,/Exact event date not in the published archive/);
   assert.doesNotMatch(html,/1 January 2022/);
 });
 
