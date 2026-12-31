@@ -7,10 +7,14 @@ import { headerLogoImage } from "@/lib/imageDelivery";
 export default function OffAirEditorial({ event, completed = false }: { event: EventItem; completed?: boolean }) {
   const hosts = [{ name: "The Media Collective", logo: headerLogoImage.src, url: "" }, ...(event.partners || [])];
   return <>
-    <Section title="About OFF AIR"><Narrative text={event.description || ""} /></Section>
-    {completed ? <Section title="Who attended"><Narrative text={event.whoAttends || ""} /></Section> : <Audience text={event.whoAttends || ""} />}
-    <Programme title="The Programme" items={event.programme || []} />
-    {completed && <Section title="From OFF AIR"><p>The opening panel examined how television can adapt as audiences, distribution and technology change.</p><p className="mt-4"><a href="/insights/off-air-2026-beyond-broadcast/" className="site-secondary-action">Read the OFF AIR analysis</a></p></Section>}
+    {!completed && <>
+      <Section title="About OFF AIR"><Narrative text={event.description || ""} /></Section>
+      <Audience text={event.whoAttends || ""} />
+    </>}
+    <Programme title={completed ? "What we covered" : "The Programme"} items={event.programme || []} />
+    {completed && <Section title="Thank you">
+      <p>Thank you to everyone who joined the discussion, to our media partner Signal Shift, and to the sponsors who supported the event: Ateme, Appear, Norsk Video and Waldo Consulting.</p>
+    </Section>}
     {!completed && !!event.whyAttend?.length && <Section title="Why Attend"><ul className="list-disc space-y-2 pl-5">{event.whyAttend.map(copy => <li key={copy}>{copy}</li>)}</ul></Section>}
     {!completed && event.details && <Section title="The Conversation Continues"><Narrative text={event.details} /></Section>}
     <Section title={completed ? "Event producers" : "Meet the Hosts"} wide>

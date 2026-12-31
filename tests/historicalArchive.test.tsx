@@ -36,14 +36,14 @@ test("completed pages show historical overview and a forward-looking link withou
     assert.match(html,/Completed event/);
     assert.match(html,/Browse upcoming events/);
     assert.doesNotMatch(html,/>Why Attend<\/h2>|>What To Expect<\/h2>|>Request an Invitation<\/button>|>Register interest<\/button>|Capacity:|Time to be confirmed/);
-    assert.match(html,/(?:Event overview|About OFF AIR)/);
+    assert.match(html,/(?:Event overview|OFF AIR 2026 recap)/);
     assert.doesNotMatch(html,/\b\d+\s+(?:guests|participants|recorded attendees)\b/i);
     assert.doesNotMatch(html,/>Attendance<\/dt>/);
     assert.doesNotMatch(eventSeo(event).description || "",/\b\d+\s+(?:guests|participants|attendees)\b/i);
   }
   const off=renderToStaticMarkup(createElement(EventPageTemplate,{event:getEventById(4)!,onRequest:()=>{}}));
   assert.match(off,/Event producers/);
-  assert.match(off,/\/insights\/off-air-2026-beyond-broadcast\//);
+  assert.match(off,/\/insights\/off-air-2026-beyond-broadcast/);
   assert.doesNotMatch(off,/103 guests attended/);
   assert.match(off,/Panels/);
 });
