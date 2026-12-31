@@ -39,7 +39,8 @@ export function articleSummaryMinutes(article: Article): number | undefined {
 
 export function normalizeArticles(articles: readonly Article[] = blogPosts.posts): Article[] {
   return articles.map(article => {
-    const { areas, topics, keywordIds, ...rest } = article;
+    // Drop legacy keywordIds, which are not part of the approved Article schema.
+    const { areas, topics, keywordIds, ...rest } = article as Article & { keywordIds?: unknown };
     return { ...rest, ...normalizeTaxonomyMetadata({ areas, topics, keywordIds }) };
   });
 }

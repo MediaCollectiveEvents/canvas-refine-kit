@@ -9,7 +9,7 @@ test("Apache source matches the shared canonical inventory exactly", () => {
   const rules = generateApacheRouting(events);
   assert.equal(readFileSync("public/.htaccess", "utf8"), rules);
   const mappings = [...rules.matchAll(/^RewriteRule (\S+) \/(seo-pages\/\S+) \[END,NC\]$/gm)];
-  assert.equal(mappings.length, 14);
+  assert.equal(mappings.length, getCanonicalRoutes(events).length);
   for (const route of getCanonicalRoutes(events)) {
     const matches = mappings.filter(([, pattern]) => new RegExp(pattern, "i").test(route.path.slice(1)));
     assert.equal(matches.length, 1, route.path);
@@ -25,11 +25,13 @@ test("Apache source matches the shared canonical inventory exactly", () => {
 
 test("Apache preserves compatibility routes, manage, files and directories", () => {
   const rules = generateApacheRouting(events);
-  const pattern = rules.match(/^RewriteRule (\S+) \/index.html/gm)?.[0].split(" ")[1];
-  assert.ok(pattern);
-  for (const path of ["about", "events/calendar", "blog", "blog/example", "manage", "manage/"]) {
-    assert.ok(new RegExp(pattern, "i").test(path), path);
+  const patterns = [...rules.matchAll(/^RewriteRule (\S+) \/private-client.html/gm)].map(match => new RegExp(match[1], "i"));
+  for (const path of ["off-air-survey", "off-air-survey/content/", "manage", "manage/"]) {
+    assert.equal(patterns.filter(pattern => pattern.test(path)).length, 1, path);
   }
+  for (const path of ["about", "events", "insights"]) assert.equal(patterns.filter(pattern => pattern.test(path)).length, 0, path);
+  assert.match(rules, /RewriteRule \^blog\/\?\$ \/insights/);
+  assert.match(rules, /RewriteRule \^events\/calendar\/\?\$ \/events/);
   assert.match(rules, /RewriteCond %{REQUEST_FILENAME} -f \[OR\]\nRewriteCond %{REQUEST_FILENAME} -d\nRewriteRule \^ - \[END\]/);
   assert.doesNotMatch(rules, /\[.*QSD|Redirect\s/);
 });
@@ -47,7 +49,7 @@ test("production www/HTTPS redirect precedes all route rewrites and excludes oth
   assert.ok(rules.includes(redirect));
   assert.ok(rules.indexOf(redirect) < rules.indexOf("RewriteRule ^$"));
   assert.ok(rules.indexOf(redirect) < rules.indexOf("%{REQUEST_FILENAME}"));
-  assert.equal((rules.match(/R=301/g) || []).length, 1);
+  assert.equal((rules.match(/R=301/g) || []).length, 3);
   const canonicalBlock = rules.slice(rules.indexOf("RewriteCond %{HTTP_HOST}"), rules.indexOf(redirect) + redirect.length);
   const admin = readFileSync("public/admin/.htaccess", "utf8").split("\n").map(line => line.trimStart()).join("\n");
   assert.ok(admin.includes(canonicalBlock), "The CMS child configuration must not bypass canonical redirects");

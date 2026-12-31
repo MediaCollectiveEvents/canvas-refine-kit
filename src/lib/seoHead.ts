@@ -56,7 +56,7 @@ function escapeHtml(value: string) {
 }
 
 // Helmet uses data-rh ownership to replace these tags on client navigation.
-// Only the head is serialized; no React components or page body are prerendered.
+// This serializer owns only the head. Public page HTML is generated separately.
 export function renderSeoHead(head: ReturnType<typeof createSeoHead>) {
   return [
     ...(head.title ? [`<title data-rh="true">${escapeHtml(head.title)}</title>`] : []),

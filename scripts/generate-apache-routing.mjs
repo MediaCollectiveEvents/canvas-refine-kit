@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { getCanonicalRoutes, ERROR_SHELL_FILE, SITE_ORIGIN } from "../src/lib/canonicalRoutes.mjs";
+import { getCanonicalRoutes, ERROR_SHELL_FILE, PRIVATE_CLIENT_SHELL_FILE, SITE_ORIGIN } from "../src/lib/canonicalRoutes.mjs";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const escapePattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -66,13 +66,13 @@ export function generateApacheRouting(content) {
     "RewriteRule ^eventhub/(?:mpts-reception-2027|partner-password-reset|reset-password|activate|walk-in|speaker-edit|speakers/[^/]+)/?$ /eventhub/index.html [END,NC]",
     "",
     "# OFF AIR attendee-only route uses the client shell; access is checked server-side.",
-    "RewriteRule ^off-air-survey(?:/content)?/?$ /index.html [END,NC]",
+    `RewriteRule ^off-air-survey(?:/content)?/?$ /${PRIVATE_CLIENT_SHELL_FILE} [END,NC]`,
     "",
     "# Existing React compatibility redirects and the Decap launcher remain client-side.",
     "RewriteRule ^blog/?$ /insights [R=301,END,NC]",
     "RewriteRule ^blog/([A-Za-z0-9-]+)/?$ /insights/$1 [R=301,END,NC]",
     "RewriteRule ^events/calendar/?$ /events [R=302,END,NC]",
-    "RewriteRule ^(?:manage)/?$ /index.html [END,NC]",
+    `RewriteRule ^(?:manage)/?$ /${PRIVATE_CLIENT_SHELL_FILE} [END,NC]`,
     "",
     "# Leave real assets and directories (including /admin/) to Apache.",
     "RewriteCond %{REQUEST_FILENAME} -f [OR]",

@@ -1,0 +1,75 @@
+// Verify built site with JavaScript disabled and enabled. Uses a local static
+// server mapping the canonical build inventory; this is not a live Apache test.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import { getCanonicalRoutes, PRIVATE_CLIENT_SHELL_FILE } from '../src/lib/canonicalRoutes.mjs';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const types = {'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2'};
+test('public prerender is readable, the SPA replaces it, and gated paths stay noindex', {timeout:120000}, async () => {
+  const dist = resolve('dist');
+  const events=JSON.parse(await readFile('src/content/events.json','utf8'));
+  const routes = getCanonicalRoutes(events);
+  const map = new Map(routes.map(r=>[r.path,r.file]));
+  const server=createServer(async(req,res)=>{
+    try{
+      const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+      const canonical=path.replace(/\/+$/,'') || '/';
+      const entry=map.get(canonical) || (/^\/(off-air-survey(?:\/content)?|manage)$/.test(canonical) ? PRIVATE_CLIENT_SHELL_FILE : path.slice(1));
+      const file=resolve(dist,entry);
+      if(!file.startsWith(dist+'/')) throw Error('unmapped');
+      const data=await readFile(file);
+      res.writeHead(200, {'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(data);
+    } catch {res.writeHead(404);res.end('Not found');}
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const origin='http://127.0.0.1:'+server.address().port;
+  let browser;
+  try{
+    browser=await chromium.launch({headless:true, ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {}),args:['--no-sandbox','--disable-dev-shm-usage']});
+    for(const js of [false,true]){
+      const context=await browser.newContext({javaScriptEnabled:js,viewport:{width:1366,height:900},reducedMotion:'reduce'});
+      await context.route('**/*', route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+      const page=await context.newPage();
+      const errors=[];page.on('pageerror', e=>errors.push(e.message));
+      for(const item of routes){
+        const response=await page.goto(origin+item.path,{waitUntil:'domcontentloaded'});
+        assert.equal(response.status(),200,item.path);
+        if(js) await page.locator('[data-public-prerender]').waitFor({state:'detached'});
+        else assert.equal(await page.locator('[data-public-prerender]').count(),1,item.path);
+        const h1=page.locator('main h1');
+        await h1.waitFor({state:'visible'});assert.ok((await h1.innerText()).trim(),item.path);
+        assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),item.url,item.path);
+        assert.equal(await page.locator('main').count(),1,item.path);
+        if(!js){
+          const visible=await h1.evaluate(el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n);if(c.opacity==='0'||c.visibility==='hidden'||c.display==='none')return false;}return true;});
+          assert.ok(visible,item.path);
+        }
+      }
+      if(js){
+        await page.goto(origin+'/events/5');await page.locator('[data-public-prerender]').waitFor({state:'detached'});
+        const cookies=page.getByRole('button',{name:'Reject analytics'});
+        if(await cookies.isVisible())await cookies.click();
+        await page.getByRole('button',{name:'Request an Invitation',exact:true}).first().click();
+        await page.getByRole('dialog',{name:'Request an invitation'}).waitFor({state:'visible'});
+        assert.equal(await page.getByRole('textbox',{name:'Full Name *'}).count(),1);
+        await page.getByRole('button',{name:'Close',exact:true}).click();
+        await page.goto(origin+'/events');
+        await page.locator('[data-public-prerender]').waitFor({state:'detached'});
+        await page.getByRole('button',{name:'Browse completed events'}).click();
+        await page.getByRole('heading',{name:'Completed events',exact:true}).waitFor({state:'visible'});
+        assert.equal(errors.length,0,errors.join('\n'));
+      }
+      await context.close();
+    }
+    for(const path of ['/off-air-survey/','/off-air-survey/content/','/manage/']){
+      const response=await fetch(origin+path);assert.equal(response.status,200);
+      const body=await response.text();assert.match(body,/noindex, nofollow, noarchive/);
+      assert.match(body,/<div id="root"><\/div>/);assert.doesNotMatch(body,/data-public-prerender|<main/);
+    }
+    console.log(`${routes.length} public pages tested in both JS modes; 3 protected raw HTML checks; form and archive opened without submission.`);
+  }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});

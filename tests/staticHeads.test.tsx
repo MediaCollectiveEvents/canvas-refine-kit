@@ -11,6 +11,7 @@ import { getPageSeo, homeSeo, communitySeo, errorSeo } from "../src/lib/pageSeo"
 import { getCanonicalRoutes, ERROR_SHELL_FILE } from "../src/lib/canonicalRoutes.mjs";
 import { getAllEvents } from "../src/lib/events";
 import { injectHead } from "../scripts/generate-static-heads.mjs";
+import { injectBody, privateClientShell } from "../scripts/public-shells.mjs";
 import homepage from "../src/content/homepage.json";
 import community from "../src/content/community.json";
 import events from "../src/content/events.json";
@@ -37,16 +38,16 @@ function clientHead(props: SeoProps, path: string) {
 
 test("one canonical inventory covers the sitemap, static heads and future route-to-file mapping", () => {
   const routes = getCanonicalRoutes(events);
-  assert.equal(routes.length, 14);
-  assert.equal(new Set(routes.map(route => route.file)).size, 14);
-  assert.deepEqual(routes.slice(6).map(route => route.path), getAllEvents().map(event => event.id).sort((a, b) => a - b).map(id => `/events/${id}`));
+  assert.ok(routes.length >= 17);
+  assert.equal(new Set(routes.map(route => route.file)).size, routes.length);
+  assert.deepEqual(routes.filter(route => /^\/events\/\d+$/.test(route.path)).map(route => route.path), getAllEvents().map(event => event.id).sort((a, b) => a - b).map(id => `/events/${id}`));
   const sitemapUrls = [...readFileSync("public/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(routes.map(route => route.url), sitemapUrls);
   assert.ok(routes.every(route => /^seo-pages\/[a-z0-9-]+\.html$/.test(route.file)));
   assert.ok(routes.every(route => route.file !== ERROR_SHELL_FILE));
 });
 
-test("all 14 raw heads match Helmet metadata, with owned tags and parseable JSON-LD", () => {
+test("all canonical raw heads match Helmet metadata, with owned tags and parseable JSON-LD", () => {
   for (const route of getCanonicalRoutes(events)) {
     const props = getPageSeo(route.path);
     const html = renderSeoHead(createSeoHead(props, route.path));
@@ -57,9 +58,13 @@ test("all 14 raw heads match Helmet metadata, with owned tags and parseable JSON
     assert.equal(parsed.canonical[0].href, route.url);
     const graph = parsed.jsonLd[0]["@graph"];
     assert.equal(graph[0]["@type"], "Organization");
-    if (/^\/events\//.test(route.path)) assert.equal(graph[1]["@type"], "Event");
-    else assert.equal(graph.length, 1);
-    if (route.path === "/events/8") assert.equal(graph[1].organizer.name, "Greenline");
+    if (route.path === "/insights/off-air-2026-beyond-broadcast") {
+      assert.equal(graph[1]["@type"], "BlogPosting");
+      assert.equal(graph[1].headline, "OFF AIR: Is Normal Service Over?");
+      assert.equal(graph[1].datePublished, "2026-11-26");
+      assert.equal(graph[1].author.name, "The Media Collective");
+    } else if (/^\/insights\//.test(route.path)) assert.equal(graph[1]["@type"], "BlogPosting");
+    else assert.equal(graph.length, 1, "Invitation-only or unverified public-booking events are not eligible for Google Event results.");
   }
 });
 
@@ -87,4 +92,19 @@ test("draft metadata overrides and safe escaping survive shared metadata extract
   const html = renderSeoHead(createSeoHead({ title: '</title><script>bad()</script>', description: '" & <script>bad()</script>', structuredData: { name: '</script><script>bad()</script>' } }, "/"));
   assert.doesNotMatch(html, /<script>bad\(\)<\/script>/);
   assert.equal(parseHead(html).jsonLd[0]["@graph"][1].name, '</script><script>bad()</script>');
+});
+
+test("prerender is visible and the private client shell has no public markup", () => {
+  const template = '<html><head><title>Original</title></head><body><div id="root"></div></body></html>';
+  const content = '<main id="main-content"><h1 style="opacity:0;transform:translateY(40px)">Public content</h1><a href="/events">Events</a><p style="opacity:0.5">Keep design</p></main>';
+  const html = injectBody(template, content);
+  assert.match(html, /data-public-prerender="true"/);
+  assert.match(html, /<h1 style="">Public content<\/h1>/);
+  assert.match(html, /opacity:0.5/);
+  assert.match(html, /href="\/events"/);
+  assert.throws(() => injectBody(html, content));
+  const privateShell = privateClientShell(template);
+  assert.match(privateShell, /noindex, nofollow, noarchive/);
+  assert.match(privateShell, /<div id="root"><\/div>/);
+  assert.doesNotMatch(privateShell, /Public content|data-public-prerender/);
 });

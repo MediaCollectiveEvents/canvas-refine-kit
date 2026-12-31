@@ -6,6 +6,7 @@ import { contentImage } from "@/lib/contentImages";
 import { articleReadingMinutes, articleSummaryMinutes, formatArticleDate, getArticleBySlug, getArticles } from "@/lib/articles";
 import ArticleRelatedEvents from "@/components/shared/ArticleRelatedEvents";
 import Seo from "@/components/shared/Seo";
+import { articleSeo } from "@/lib/pageSeo";
 // src/pages/BlogPost.tsx
 import React from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
@@ -71,7 +72,7 @@ const BlogPostPage: React.FC = () => {
   // -----------------------------------
   return (
     <div className="min-h-screen bg-background">
-      <Seo title={`${post.title} — The Media Collective`} description={post.excerpt} url={`/insights/${post.slug}`} type="article" />
+      <Seo {...articleSeo(post)} />
       <Header />
 
       <main id="main-content" tabIndex={-1} className="bg-[#101d24] site-header-clearance">

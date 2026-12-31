@@ -7,6 +7,7 @@ import yaml from "js-yaml";
 import { deployTarget, routingForTarget, prepareStagingPayload, stagingCmsHtml } from "../scripts/prepare-staging-payload.mjs";
 import { generateApacheRouting } from "../scripts/generate-apache-routing.mjs";
 import { checkDeployPayload } from "../scripts/check-deploy-payload.mjs";
+import { injectBody, privateClientShell } from "../scripts/public-shells.mjs";
 import { generateSitemap } from "../scripts/generate-sitemap.mjs";
 import { getCanonicalRoutes, ERROR_SHELL_FILE } from "../src/lib/canonicalRoutes.mjs";
 import events from "../src/content/events.json";
@@ -94,8 +95,9 @@ test("staging robots header is always applied while production Apache output is 
 test("payload preparation and validation reject cross-target uploads and missing staging noindex", () => {
   const root = mkdtempSync(join(tmpdir(), "staging-payload-test-"));
   try {
-    for (const dir of ["src/content", "dist/seo-pages", "dist/admin"]) mkdirSync(join(root, dir), { recursive: true });
+    for (const dir of ["src/content", "dist/seo-pages", "dist/admin", "dist/eventhub/owner"]) mkdirSync(join(root, dir), { recursive: true });
     writeFileSync(join(root, "src/content/events.json"), JSON.stringify(events));
+    writeFileSync(join(root, "src/content/settings.json"), JSON.stringify({ maintenanceMode: false }));
     const put = (file: string, value: string) => writeFileSync(join(root, "dist", file), value);
     const routes = getCanonicalRoutes(events), base = generateApacheRouting(events);
     put(".htaccess", base);
@@ -103,8 +105,16 @@ test("payload preparation and validation reject cross-target uploads and missing
     put("sitemap.xml", generateSitemap(events));
     put("robots.txt", "Sitemap: https://www.mediacollective.events/sitemap.xml");
     put("admin/index.html", '<head>\n</head><script src="/admin/cms.bundle.js"></script>'); put("admin/cms.bundle.js", "CMS"); put("admin/config.yml", "backend:\n  branch: staging\n");
-    for (const route of routes) put(route.file, `<link rel="canonical" href="${route.url}"><div id="root"></div>`);
-    put(ERROR_SHELL_FILE, '<meta name="robots" content="noindex, follow">');
+    const template = '<html><head><title>Site</title></head><body><div id="root"></div></body></html>';
+    put("index.html", template);
+    put("private-client.html", privateClientShell(template));
+    put("eventhub/index.html", template); put("eventhub/owner/index.html", template);
+    put("eventhub/.htaccess", 'Header always set X-Robots-Tag "noindex, nofollow"');
+    put("admin/index.html", '<head><link rel="cms-config-url" href="/admin/config.yml?v=abc123"/></head><script src="/admin/cms.bundle.js?v=abc123"></script>');
+    put("admin/config.yml", "backend:\n  branch: staging\n");
+    const publicShell = (route: typeof routes[number]) => injectBody(template.replace('</head>', `<link rel="canonical" href="${route.url}"></head>`), '<main id="main-content"><h1>Public text</h1></main>');
+    for (const route of routes) put(route.file, publicShell(route));
+    put(ERROR_SHELL_FILE, template.replace('</head>', '<meta name="robots" content="noindex, follow"></head>'));
     assert.doesNotThrow(() => checkDeployPayload(root, "dist", "production"));
     assert.throws(() => checkDeployPayload(root, "dist", "staging"), /staging root/);
     assert.throws(() => prepareStagingPayload(root, "dist", "production"), /requires DEPLOY_TARGET/);

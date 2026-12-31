@@ -23,3 +23,5 @@ export function getCanonicalRoutes(source) {
 }
 
 export const ERROR_SHELL_FILE = "seo-pages/404.html";
+
+export const PRIVATE_CLIENT_SHELL_FILE = "private-client.html";

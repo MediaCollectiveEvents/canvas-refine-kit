@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/shared/LazyEnquiryForms";
 import PageSection from "@/components/shared/PageSection";
 import { Button } from "@/components/ui/button";
 import Seo from "@/components/shared/Seo";
+import { insightsSeo } from "@/lib/pageSeo";
 // src/pages/Blog.tsx
 
 import Header from "@/components/layout/Header";
@@ -24,7 +25,7 @@ const Blog = ({ content = blogPage }: { content?: typeof blogPage } = {}) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo title={`${hero.title} — The Media Collective`} description={hero.description} url="/insights" />
+      <Seo {...insightsSeo()} />
       <Header />
 
       {/* Match header clearance with other pages */}

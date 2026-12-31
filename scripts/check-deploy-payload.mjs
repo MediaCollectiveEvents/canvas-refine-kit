@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { getCanonicalRoutes, ERROR_SHELL_FILE, SITE_ORIGIN } from "../src/lib/canonicalRoutes.mjs";
+import { getCanonicalRoutes, ERROR_SHELL_FILE, PRIVATE_CLIENT_SHELL_FILE, SITE_ORIGIN } from "../src/lib/canonicalRoutes.mjs";
 import { generateSitemap } from "./generate-sitemap.mjs";
 import { generateApacheRouting } from "./generate-apache-routing.mjs";
+import { privateClientShell } from "./public-shells.mjs";
 import { deployTarget, routingForTarget } from "./prepare-staging-payload.mjs";
 
 export function checkDeployPayload(root = process.cwd(), payload = "dist", target = deployTarget()) {
   target = deployTarget(target);
   const read = file => readFileSync(resolve(root, file), "utf8");
   const content = JSON.parse(read("src/content/events.json"));
+  const maintenance = JSON.parse(read("src/content/settings.json")).maintenanceMode === true;
   const routes = getCanonicalRoutes(content);
   const manifest = JSON.parse(read(`${payload}/seo-pages/manifest.json`));
   assert.deepEqual(manifest, { routes, error: { file: ERROR_SHELL_FILE } }, "Generated route inventory is stale");
@@ -23,10 +25,30 @@ export function checkDeployPayload(root = process.cwd(), payload = "dist", targe
     const html = read(`${payload}/${route.file}`);
     assert.ok(html.includes(`href="${route.url}"`), `Incorrect canonical in ${route.file}`);
     assert.doesNotMatch(html, /content="noindex/);
-    assert.match(html, /<div id="root"><\/div>/);
+    if (maintenance) {
+      assert.match(html, /<div id="root"><\/div>/, `Maintenance must not publish public HTML: ${route.file}`);
+    } else {
+      assert.match(html, /<div id="root"><div data-public-prerender="true">/, `Missing public HTML: ${route.file}`);
+      const body = html.slice(html.indexOf("<body"));
+      assert.match(body, /<main\b[^>]*id="main-content"/, route.file);
+      assert.equal((body.match(/<h1\b/g) || []).length, 1, `Expected one page heading: ${route.file}`);
+      assert.doesNotMatch(body, /<script\b|<form\b|<iframe\b|name="captchaToken"|\/off-air-survey\/content\//i, `Unexpected interactive or gated content in static HTML: ${route.file}`);
+      // A content-identical asset can have a different emitted file name in
+      // the SSR compilation. The static markup must use the client payload.
+      for (const [, value] of body.matchAll(/\b(?:src|srcset)="([^"]*)"/gi)) {
+        for (const [, url] of value.matchAll(/(?:^|[ ,])(\/assets\/[^,\s"]+)/g)) {
+          assert.ok(existsSync(resolve(root, payload, decodeURIComponent(url.slice(1)))), `Missing prerender asset ${url} in ${route.file}`);
+        }
+      }
+    }
   }
+  const template = read(`${payload}/index.html`);
+  assert.match(template, /<div id="root"><\/div>/);
+  assert.doesNotMatch(template, /data-public-prerender/);
+  assert.equal(read(`${payload}/${PRIVATE_CLIENT_SHELL_FILE}`), privateClientShell(template), "Private client shell must remain empty and noindex");
   const error = read(`${payload}/${ERROR_SHELL_FILE}`);
   assert.match(error, /noindex, follow/);
+  assert.match(error, /<div id="root"><\/div>/);
   assert.doesNotMatch(error, /rel="canonical"|property="og:url"/);
   assert.ok(read(`${payload}/admin/index.html`).length, "CMS admin missing");
   assert.ok(read(`${payload}/admin/cms.bundle.js`).length, "CMS bundle missing");

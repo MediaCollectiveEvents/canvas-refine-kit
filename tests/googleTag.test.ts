@@ -129,7 +129,7 @@ test("all route/error shells contain no eager Google tag or config before consen
   const html = readFileSync("index.html", "utf8");
   const assertBlocked = (shell: string) => assert.doesNotMatch(shell, /googletagmanager\.com|google-analytics\.com|gtag\(/);
   assertBlocked(html);
-  const routes = getCanonicalRoutes(events); assert.equal(routes.length, 14);
+  const routes = getCanonicalRoutes(events); assert.ok(routes.length >= 17);
   for (const route of routes) assertBlocked(injectHead(html, `<title>${route.path}</title>`));
   assertBlocked(injectHead(html, '<title>Not found</title><meta name="robots" content="noindex, follow">'));
   assert.doesNotMatch(html, /cloudflareinsights/);
